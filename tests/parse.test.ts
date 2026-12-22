@@ -25,6 +25,7 @@ const POOL = "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS";
 const SNOWBALL = "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const JUPITER_LOCK = "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn";
 
 describe("native SOL transfer", () => {
   const { tx } = load("sol-transfer");
@@ -157,6 +158,89 @@ describe("fee claim routed through program accounts, then split", () => {
     const mine = movementsFor(tx, FEE_WALLET);
     expect(mine.filter((m) => m.direction === "in")).toHaveLength(1);
     expect(mine.filter((m) => m.direction === "out")).toHaveLength(2);
+  });
+});
+
+describe("tokens put into a lock program", () => {
+  const { tx } = load("token-lock");
+  const CREATOR = "6WhSJapvuhmrpG3ZF1aR5kebBWGHfRBDxNnDUpHToDip";
+  const SECOND_SIGNER = "5yqfjkhRF9sEc5pMAvoLgXrDeVSkZiXADPaXHY4rxqsc";
+  const ESCROW = "6cao71zc1g4Bw1G2jrc9fie92yHL3Y4JvF2TXTHsWdBF";
+  const MINT = "DhWU397D9j8BeBhVudrQr5cmJX2VMHABW1gXG6dbT6GH";
+
+  it("is recognised by the lock program it calls", () => {
+    expect(tx.status).toBe("success");
+    expect(tx.category).toBe("lock");
+    expect(tx.programs).toContain(JUPITER_LOCK);
+  });
+
+  it("moves the whole amount from the creator to the account the program opened for it", () => {
+    const tokens = tx.movements.filter((m) => m.asset === MINT);
+    expect(tokens).toHaveLength(1);
+    expect(tokens[0]).toMatchObject({
+      kind: "transfer",
+      basis: "instruction",
+      decimals: 6,
+      amount: "17070784260185",
+      from: CREATOR,
+      to: ESCROW,
+    });
+    expect(tx.tokenChanges[`${CREATOR}:${MINT}`]).toBe("-17070784260185");
+    expect(tx.tokenChanges[`${ESCROW}:${MINT}`]).toBe("17070784260185");
+  });
+
+  it("lists the rent for the three new accounts as account funding, not as payments", () => {
+    const sol = tx.movements.filter((m) => m.asset === SOL_ASSET);
+    expect(sol.map((m) => [m.kind, m.amount, m.from])).toEqual([
+      ["account-funding", "754475", CREATOR],
+      ["account-funding", "1091800", CREATOR],
+      ["account-funding", "522725", CREATOR],
+    ]);
+    expect(tx.movements.filter((m) => m.kind === "transfer")).toHaveLength(1);
+  });
+
+  it("does not make a wallet a sender because it signed", () => {
+    expect(tx.signers).toEqual([CREATOR, SECOND_SIGNER]);
+    expect(roleOf(tx, SECOND_SIGNER)).toBe("signer");
+    expect(roleOf(tx, CREATOR)).toBe("sender");
+    expect(roleOf(tx, ESCROW)).toBe("receiver");
+  });
+});
+
+describe("tokens paid out of a lock program", () => {
+  const { tx } = load("lock-claim");
+  const RECIPIENT = "BK9jm6t8WLxeJgjjc89UU644Z6io3ppLL261zmwEEsUa";
+  const ESCROW = "Gjwxmz8M83WZdKH2Z3R2hxrek5UK76oKJXcy3VeZh7aE";
+  const MINT = "BCTeiaPTa5hGw2UB8Cb54zTvApqkJknuYDhUQ1nfzu7x";
+
+  it("is recognised by the lock program it calls", () => {
+    expect(tx.status).toBe("success");
+    expect(tx.category).toBe("lock");
+    expect(tx.programs).toContain(JUPITER_LOCK);
+  });
+
+  it("moves the paid amount from the program's account to the wallet that asked for it", () => {
+    expect(tx.movements).toHaveLength(1);
+    expect(tx.movements[0]).toMatchObject({
+      kind: "transfer",
+      basis: "instruction",
+      asset: MINT,
+      decimals: 9,
+      amount: "3000000000000000",
+      from: ESCROW,
+      to: RECIPIENT,
+    });
+    // The account paid out although it did not sign: the program moved its tokens.
+    expect(tx.signers).toEqual([RECIPIENT]);
+    expect(roleOf(tx, ESCROW)).toBe("sender");
+    expect(roleOf(tx, RECIPIENT)).toBe("receiver");
+  });
+
+  it("leaves the rest where it was: only the paid part shows as a change", () => {
+    expect(tx.tokenChanges[`${ESCROW}:${MINT}`]).toBe("-3000000000000000");
+    expect(tx.tokenChanges[`${RECIPIENT}:${MINT}`]).toBe("3000000000000000");
+    expect(tx.solChanges[RECIPIENT]).toBe("-5000");
+    expect(tx.fee).toBe("5000");
   });
 });
 
