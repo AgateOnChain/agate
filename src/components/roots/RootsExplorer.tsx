@@ -297,6 +297,10 @@ export function RootsExplorer({ id }: { id: string }) {
 
   const extraFilters = Number(filters.walletsOnly) + Number(filters.transfersOnly) + Number(effective.minAmount !== null);
   const reading = state.accountStatus === "loading" || slices.some((s) => s.status === "loading");
+  // A failed page of the opened address. Once part of the history is drawn, or in the list view, the message
+  // gets a row of its own above the picture: over the network a root would run through it.
+  const failedPage = focusSlice?.status === "error" ? focusSlice : null;
+  const failedAbove = failedPage !== null && (failedPage.pages > 0 || view === "list");
   const showTx = hasNetwork && !!focusSlice && focusSlice.txs.length > 0;
   // Every transfer of a token names its mint, but the mint itself rarely sends or receives anything.
   const quietMint = kind === "mint" && !firstLoad && !reading && filters === DEFAULT_FILTERS && range === "all" && !minText.trim() && sources + destinations === 0;
@@ -543,6 +547,18 @@ export function RootsExplorer({ id }: { id: string }) {
               {notice}
             </p>
 
+            {failedPage && failedAbove && (
+              <div className={styles.failed} role="alert">
+                <p>
+                  {failedPage.pages > 0 && <strong>Older activity was not loaded. </strong>}
+                  {failedPage.error?.message}
+                </p>
+                <button type="button" className="btn btn-primary btn-small" onClick={() => retry(id)}>
+                  Try again
+                </button>
+              </div>
+            )}
+
             <div className={styles.stage}>
               <div className={styles.canvasWrap}>
                 {reading && <span className={styles.sweep} aria-hidden="true" />}
@@ -582,9 +598,9 @@ export function RootsExplorer({ id }: { id: string }) {
                         )}
                       </div>
                     )}
-                    {focusSlice?.status === "error" && (
-                      <div className={styles.empty}>
-                        <p>{focusSlice.error?.message}</p>
+                    {failedPage && !failedAbove && (
+                      <div className={styles.empty} role="alert">
+                        <p>{failedPage.error?.message}</p>
                         <button type="button" className="btn btn-primary btn-small" onClick={() => retry(id)}>
                           Try again
                         </button>

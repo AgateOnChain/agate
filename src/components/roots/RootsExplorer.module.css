@@ -438,6 +438,29 @@
   display: none;
 }
 
+/* A page of history failed while part of it is on screen. A row of its own, so it covers nothing. */
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--bg-2);
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+.failed p {
+  flex: 1 1 18em;
+  min-width: 0;
+}
+
+.failed strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 372px;
