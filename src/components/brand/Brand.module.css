@@ -1,0 +1,340 @@
+/* --- a mark on its two grounds, in one frame ------------------------------- */
+
+.plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 28px;
+  border: 1px solid var(--hair);
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: clamp(200px, 24vw, 330px);
+  padding: 36px 20px;
+}
+
+.stage > svg {
+  width: clamp(104px, 12vw, 164px);
+  height: auto;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 13px 20px 14px;
+  border-top: 1px solid var(--hair);
+  font-size: var(--size-support);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* Under a pair of plates: what it is, and one control. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-top: 20px;
+}
+
+.under p {
+  max-width: 44em;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.still {
+  display: none;
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    display: none;
+  }
+
+  .still {
+    display: block;
+  }
+}
+
+/* --- clear space and smallest sizes ---------------------------------------- */
+
+.space {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 72px;
+  margin-top: 28px;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--fg);
+}
+
+.clear {
+  fill: var(--bg-3);
+}
+
+.box {
+  fill: var(--bg);
+}
+
+.unit {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.sizes {
+  border-top: 1px solid var(--fg);
+}
+
+.sizes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.sizes dt {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.sizes dd {
+  grid-column: 1;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.sizes .sample {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+}
+
+/* --- colours ---------------------------------------------------------------- */
+
+.colours {
+  margin-top: 8px;
+}
+
+.colours li {
+  display: grid;
+  grid-template-columns: 112px minmax(140px, 0.5fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 32px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.swatches {
+  display: flex;
+  border: 1px solid var(--hair-strong);
+}
+
+.swatches span {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 44px;
+}
+
+.swatches i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.colours strong {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.colours p {
+  font-size: var(--size-support);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.hex {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+.hex span:nth-child(odd) {
+  color: var(--fg-3);
+}
+
+/* --- type ------------------------------------------------------------------- */
+
+.type > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 72px;
+  padding: clamp(22px, 3vw, 36px) 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.type dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.type dd {
+  font-size: var(--size-support);
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.type dd strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--fg);
+}
+
+.specimenMono {
+  font-size: clamp(0.8125rem, 0.55rem + 1vw, 1.25rem);
+}
+
+.specimenNum {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  letter-spacing: -0.03em;
+}
+
+/* --- pictures --------------------------------------------------------------- */
+
+.picture {
+  margin: 28px 0 0;
+  border: 1px solid var(--hair);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1.905fr 1fr;
+  gap: 0 28px;
+}
+
+/* A profile picture is cropped to a circle. The ring shows where. */
+.round {
+  position: relative;
+}
+
+.round::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+
+/* --- rules ------------------------------------------------------------------ */
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 56px;
+}
+
+.rules > div {
+  padding: 20px 0 24px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.rules dt {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  margin-bottom: 6px;
+}
+
+.rules dd {
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+@media (max-width: 900px) {
+  .space,
+  .type > div {
+    grid-template-columns: 1fr;
+  }
+
+  .rules {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+  }
+
+  .colours li {
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+  }
+
+  .colours p {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .plates,
+  .pair,
+  .rules {
+    grid-template-columns: 1fr;
+  }
+
+  .colours li {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .colours p,
+  .hex {
+    grid-column: 1 / -1;
+  }
+
+  .hex {
+    justify-content: start;
+  }
+}
