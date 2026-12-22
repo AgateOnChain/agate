@@ -83,4 +83,4 @@ No cookies, no analytics, no third-party scripts, fonts or images. A Content-Sec
 
 ## Status
 
-Early and not yet deployed. Agate's own token does not exist; the treasury page shows a pre-launch state with no figures. The legal pages are drafts that still need an operator and a lawyer's review.
+Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. Agate's own token does not exist; the treasury page shows a pre-launch state with no figures. The legal pages are drafts that still need an operator and a lawyer's review.
