@@ -1,5 +1,6 @@
 import "server-only";
 import { address as toAddress, getAddressEncoder, getProgramDerivedAddress, isOffCurveAddress } from "@solana/kit";
+import type { PageCoverage } from "./coverage";
 import { derivedLabels } from "./derived";
 import { TtlCache } from "../cache";
 import { labelFor, PROGRAMS } from "./labels";
@@ -346,14 +347,7 @@ export interface ActivityPage {
   txs: ActivityTx[];
   /** Opaque cursor for the next older page, null when history is exhausted. */
   cursor: string | null;
-  coverage: {
-    /** Addresses whose history was read for this page: the address itself plus token accounts. */
-    scanned: number;
-    tokenAccounts: number;
-    tokenAccountsScanned: number;
-    /** Transactions that could not be loaded from the provider. */
-    unavailable: number;
-  };
+  coverage: PageCoverage;
   accounts: Record<string, { kind: AccountKind; ownerProgram: string | null }>;
   labels: Record<string, KnownLabel>;
   tokens: Record<string, TokenInfo>;
@@ -407,6 +401,10 @@ export function limits() {
  * wallet itself, so the wallet's own signature list misses incoming token
  * transfers it did not sign. The histories of a limited number of its token
  * accounts are therefore merged in, and the response says how many were read.
+ *
+ * On the first page a token account the provider refuses is left out and not counted as read.
+ * On an older page the same refusal fails the page: skipping the account there would end its
+ * history early, inside a stretch the reader was told is loaded.
  */
 export async function getActivity(
   address: string,
@@ -418,6 +416,7 @@ export async function getActivity(
 
   let cursor = decodeCursor(params.cursor);
   let tokenAccounts = 0;
+  let tokenAccountsListed = true;
   let sources: string[];
 
   if (cursor) {
@@ -440,18 +439,22 @@ export async function getActivity(
       sources = [address, ...ranked.slice(0, lim.tokenAccountScan).map((h) => h.account)];
     } catch (err) {
       if (!(err instanceof RpcError)) throw err;
-      // Holdings are unavailable from this provider right now: read the wallet's own history only.
+      // Holdings are unavailable from this provider right now: read the wallet's own history only, and say so.
+      tokenAccountsListed = false;
     }
   }
 
   // Newest signatures of every live source, then a k-way merge by slot.
-  const lists = await mapLimit(sources, 4, async (source) => {
+  const refused = new Set<number>();
+  const lists = await mapLimit(sources, 4, async (source, i) => {
     const before = cursor?.[source];
     if (before === null) return [] as SignatureRow[]; // exhausted on an earlier page
     try {
       return await getSignatures(source, limit, before || undefined, opts);
     } catch (err) {
-      if (source === address) throw err;
+      // The address itself has to answer, and so does every source once paging has begun.
+      if (source === address || cursor || !(err instanceof RpcError)) throw err;
+      refused.add(i);
       return [] as SignatureRow[];
     }
   });
@@ -550,9 +553,10 @@ export async function getActivity(
     txs: txs.map((tx) => toActivityTx(tx, address)),
     cursor: hasMore ? encodeCursor(next) : null,
     coverage: {
-      scanned: sources.length,
+      scanned: sources.length - refused.size,
       tokenAccounts,
-      tokenAccountsScanned: Math.max(0, sources.length - 1),
+      tokenAccountsScanned: Math.max(0, sources.length - 1 - refused.size),
+      tokenAccountsListed,
       unavailable,
     },
     accounts,

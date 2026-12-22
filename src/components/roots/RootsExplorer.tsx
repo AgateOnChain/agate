@@ -7,6 +7,7 @@ import { COMPACT_LAYOUT, DESKTOP_LAYOUT, layoutAfter, NOTHING_LAID, type Laid } 
 import { findLookAlikes, sharedEnd, sharedStart } from "@/lib/graph/lookalike";
 import { buildGraph, DEFAULT_FILTERS, edgesOf, kindLabel, type Direction, type GEdge, type GNode, type GraphFilters } from "@/lib/graph/model";
 import { documentedWallet, projectByMint } from "@/lib/registry/projects";
+import { readNote } from "@/lib/solana/coverage";
 import { approx, formatCompact, formatUnits, parseUnits, shortAddress, timeAgo, utcStamp } from "@/lib/solana/format";
 import { SOL_ASSET, SOL_DECIMALS } from "@/lib/solana/types";
 import { Address } from "../Address";
@@ -734,11 +735,7 @@ function Overview({
         <h3>What was read</h3>
         <ul className={styles.notes}>
           <li>Finalized transactions on Solana mainnet, read through {keyed ? "a keyed RPC provider" : "public RPC endpoints, which are slow and rate limited"}.</li>
-          {cov && cov.tokenAccounts > 0 && (
-            <li>
-              The address itself and {cov.tokenAccountsScanned} of its {cov.tokenAccounts} token accounts. Incoming token transfers to the other accounts can be missing.
-            </li>
-          )}
+          {cov && readNote(cov) && <li>{readNote(cov)}</li>}
           {cov && cov.unavailable > 0 && <li>{cov.unavailable} transactions could not be loaded from the provider and are not shown.</li>}
         </ul>
       </div>

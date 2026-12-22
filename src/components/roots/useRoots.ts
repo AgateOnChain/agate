@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { AccountResponse } from "@/app/api/account/[address]/route";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import type { Direction } from "@/lib/graph/model";
+import { addCoverage, type Coverage } from "@/lib/solana/coverage";
 import type { ActivityPage, ActivityTx, TokenInfo } from "@/lib/solana/fetch";
 import type { AccountKind, ApiError, KnownLabel } from "@/lib/solana/types";
 
@@ -14,7 +15,8 @@ export interface Slice {
   cursor: string | null;
   status: "loading" | "ready" | "error";
   error?: ApiError["error"];
-  coverage: ActivityPage["coverage"] | null;
+  /** What was read for this address over all its pages. Null until the first page is in. */
+  coverage: Coverage | null;
   pages: number;
 }
 
@@ -112,7 +114,7 @@ function reducer(state: RootsState, action: Action): RootsState {
             txs: [...s.txs, ...p.txs.filter((t) => !seen.has(t.sig))],
             cursor: p.cursor,
             status: "ready",
-            coverage: p.coverage,
+            coverage: addCoverage(s.coverage, p.coverage),
             pages: s.pages + 1,
           };
         }),

@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+# test reports written by a reporter name absolute paths of the machine they ran on
+/.vitest/
 
 # next.js
 /.next/

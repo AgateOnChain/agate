@@ -741,8 +741,14 @@ export function TreasuryDashboard({ project }: { project: Project }) {
                     <span className="t-label num">
                       {stats?.counted ?? 0} transactions counted{stats?.failed ? `, ${stats.failed} failed ones left out` : ""}, {h.txs.length} loaded
                       {isExhausted(h) ? ", nothing older exists" : ""}.{" "}
-                      {h.tokenAccounts > 0 ? `Token accounts read: ${h.tokenAccountsScanned} of ${h.tokenAccounts}.` : ""}
-                      {h.address === treasury.income && h.tokenAccountsScanned < h.tokenAccounts ? " Tokens sent to its other token accounts are not listed." : ""}
+                      {h.tokenAccounts === null ? "Its token accounts could not be listed." : h.tokenAccounts > 0 ? `Token accounts read: ${h.tokenAccountsScanned} of ${h.tokenAccounts}.` : ""}
+                      {h.address !== treasury.income
+                        ? ""
+                        : h.tokenAccounts === null
+                          ? " Tokens sent to them are not listed."
+                          : h.tokenAccountsScanned < h.tokenAccounts
+                            ? " Tokens sent to its other token accounts are not listed."
+                            : ""}
                     </span>
                   </li>
                 );

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { ApiFailure, getJson } from "@/lib/client/api";
+import { addCoverage } from "@/lib/solana/coverage";
 import type { ActivityPage, ActivityTx } from "@/lib/solana/fetch";
 import type { ApiError } from "@/lib/solana/types";
 import type { Meta } from "../roots/useRoots";
@@ -13,8 +14,9 @@ export interface History {
   status: "waiting" | "loading" | "ready" | "error";
   error?: ApiError["error"];
   pages: number;
-  /** Token accounts the wallet has and how many of their histories were read, from the first page. */
-  tokenAccounts: number;
+  /** Token accounts the wallet has, from the first page. Null when they could not be listed. */
+  tokenAccounts: number | null;
+  /** How many of their histories were read. */
   tokenAccountsScanned: number;
   /** Transactions the provider listed but did not return, over all pages. They are missing from every total. */
   unavailable: number;
@@ -67,6 +69,10 @@ function reducer(state: HistoriesState, action: Action): HistoriesState {
         ownerPrograms[a] = v.ownerProgram;
       }
       const seen = new Set(h.txs.map((t) => t.sig));
+      const read = addCoverage(
+        h.pages === 0 ? null : { tokenAccounts: h.tokenAccounts, tokenAccountsScanned: h.tokenAccountsScanned, unavailable: h.unavailable },
+        p.coverage,
+      );
       return {
         ...state,
         keyedProvider: p.keyedProvider,
@@ -80,9 +86,9 @@ function reducer(state: HistoriesState, action: Action): HistoriesState {
             cursor: p.cursor,
             status: "ready",
             pages: h.pages + 1,
-            tokenAccounts: h.pages === 0 ? p.coverage.tokenAccounts : h.tokenAccounts,
-            tokenAccountsScanned: h.pages === 0 ? p.coverage.tokenAccountsScanned : h.tokenAccountsScanned,
-            unavailable: h.unavailable + p.coverage.unavailable,
+            tokenAccounts: read.tokenAccounts,
+            tokenAccountsScanned: read.tokenAccountsScanned,
+            unavailable: read.unavailable,
           },
         },
       };
