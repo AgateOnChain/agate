@@ -1,0 +1,242 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import reading from "@/components/Reading.module.css";
+import sheet from "@/components/Sheet.module.css";
+import { PROJECTS } from "@/lib/registry/projects";
+import { REQUEST_LIMITS } from "@/lib/server/respond";
+import { PROVIDER_LABEL } from "@/lib/site";
+import { limits } from "@/lib/solana/fetch";
+import { shortAddress } from "@/lib/solana/format";
+import { allBuiltInLabels } from "@/lib/solana/labels";
+import { hasKeyedProvider, providerNames, TTL } from "@/lib/solana/rpc";
+import type { LabelKind } from "@/lib/solana/types";
+
+export const metadata: Metadata = {
+  title: "Data sources",
+  description: "Which servers Agate reads Solana through, how fresh each kind of data is, how far back it reads and which limits apply.",
+};
+
+const CONTENTS: [string, string][] = [
+  ["providers", "Where the data comes from"],
+  ["finality", "Finalized only"],
+  ["freshness", "How fresh it is"],
+  ["history", "How far back it reads"],
+  ["limits", "Limits"],
+  ["failures", "When something cannot be read"],
+  ["tokens", "Token names"],
+  ["projects", "Listed projects"],
+  ["labels", "Names kept in the code"],
+];
+
+const LABEL_KIND: Record<LabelKind, string> = {
+  program: "Program",
+  dex: "Exchange or liquidity program",
+  lock: "Lock or vesting program",
+  mint: "Token mint",
+  treasury: "Treasury",
+  burn: "Burn",
+  exchange: "Exchange",
+  vault: "Derived account",
+  system: "Basic program",
+};
+
+function span(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s} seconds`;
+  if (s < 3600) return s === 60 ? "1 minute" : `${Math.round(s / 60)} minutes`;
+  return s === 3600 ? "1 hour" : `${Math.round(s / 3600)} hours`;
+}
+
+export default function Page() {
+  const providers = providerNames();
+  const keyed = hasKeyedProvider();
+  const lim = limits();
+  const labels = Object.entries(allBuiltInLabels()).sort((a, b) => a[1].kind.localeCompare(b[1].kind) || a[1].name.localeCompare(b[1].name));
+
+  return (
+    <article>
+      <header className={reading.top}>
+        <h1 className="t-section">Data sources</h1>
+        <p className="t-lead">Which servers Agate reads Solana through, how fresh each kind of data is, how far back it reads and which limits apply.</p>
+      </header>
+
+      <nav aria-label="On this page">
+        <ol className={reading.contents}>
+          {CONTENTS.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className={`${sheet.prose} ${reading.text}`}>
+        <h2 id="providers">Where the data comes from</h2>
+        <p>
+          Agate reads Solana mainnet through RPC nodes, the servers that answer questions about the chain. Your browser never talks to a node. It asks Agate&apos;s server, and the server asks the node. That keeps provider
+          keys on the server and out of the page.
+        </p>
+        <p>This deployment reads through:</p>
+        <ul>
+          {providers.map((p) => (
+            <li key={p.name}>{PROVIDER_LABEL[p.name] ?? p.name}</li>
+          ))}
+        </ul>
+        {!keyed && (
+          <p>
+            <strong>No keyed provider is configured.</strong> The public endpoints are slow, limit requests tightly and do not serve every method. Pages take longer to fill, and the largest accounts of a token cannot be
+            shown.
+          </p>
+        )}
+        <p>Agate has no database of its own for chain data. Nothing is collected in advance: an address is read when someone opens it.</p>
+
+        <h2 id="finality">Finalized only</h2>
+        <p>
+          Every read asks for the finalized state: transactions, balances and token data. A finalized block can no longer be undone by the network. A transaction you sent a moment ago can be missing for a short while until
+          it is finalized.
+        </p>
+
+        <h2 id="freshness">How fresh it is</h2>
+        <p>The server keeps an answer for a short time, so that several visitors opening the same address do not each cost the provider a request.</p>
+        <div className={sheet.table} role="region" aria-label="How long each kind of data is kept" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">Kept for</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A finalized transaction</td>
+                <td>{span(TTL.transaction)}</td>
+                <td>It can no longer change.</td>
+              </tr>
+              <tr>
+                <td>The list of an address&apos;s transactions</td>
+                <td>{span(TTL.signatures)}</td>
+                <td>New ones arrive all the time.</td>
+              </tr>
+              <tr>
+                <td>An account and its balance</td>
+                <td>{span(TTL.account)}</td>
+                <td>Balances change with every transfer.</td>
+              </tr>
+              <tr>
+                <td>The largest accounts of a token</td>
+                <td>{span(TTL.holders)}</td>
+                <td>The request is costly for a node.</td>
+              </tr>
+              <tr>
+                <td>A token&apos;s name and symbol</td>
+                <td>{span(TTL.metadata)}</td>
+                <td>They rarely change.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Answers can also come from the hosting network&apos;s shared cache. There an answer counts as fresh for between 15 seconds and one hour, depending on how quickly that kind of data changes. For up to three times as
+          long after that, the cache may hand out the old answer once more while it fetches a new one. Explorer pages show the time of their last read, and reloading the page reads again.
+        </p>
+
+        <h2 id="history">How far back it reads</h2>
+        <p>
+          A history is read newest first, {lim.pageSize} transactions at a time. The page says how many are loaded and which period they cover, and &quot;Load older activity&quot; extends it. A total always refers to the
+          loaded period. Agate never calls a figure all-time unless the whole history is loaded.
+        </p>
+        <p>
+          A token transfer to a wallet touches the wallet&apos;s token account and not the wallet itself, so the wallet&apos;s own list misses incoming token transfers it did not sign. Agate therefore also reads the lists of
+          up to {lim.tokenAccountScan} of its token accounts, wrapped SOL and the large stablecoins first, then by balance, and says how many it read. Transfers into the remaining token accounts can be missing.
+        </p>
+        <p>
+          <strong>Not every node keeps the whole ledger.</strong> A node that has dropped old blocks answers with what it still has, and nothing in the answer says that the rest is missing. Agate asks each provider for the
+          oldest block it serves and reads lists of transactions only from providers that report the whole ledger. A single transaction that one provider no longer has is asked from the next.
+        </p>
+
+        <h2 id="limits">Limits</h2>
+        <p>
+          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups and {REQUEST_LIMITS.token} token lookups per minute. The
+          count is held in the server&apos;s memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
+        </p>
+
+        <h2 id="failures">When something cannot be read</h2>
+        <p>
+          <strong>Agate does not fill a gap with older or invented figures.</strong> When a provider limits requests, does not answer in time or does not serve a method, the affected part of the page says so and offers to try
+          again. The rest of the page keeps what was read. A signature that no provider has as a finalized transaction is reported as not found.
+        </p>
+
+        <h2 id="tokens">Token names</h2>
+        <p>
+          A token&apos;s name and symbol are read from its mint, for a Token-2022 token that stores them there, or from its Metaplex metadata account. They are whatever the token&apos;s creator wrote. Agate marks them as
+          self-given and checks by hand only the tokens in its project list.
+        </p>
+        <p>Agate does not load token images or the metadata files a token links to. Opening a page therefore never contacts a server chosen by a token&apos;s creator.</p>
+
+        <h2 id="projects">Listed projects</h2>
+        <p>
+          <Link href="/projects">The project list</Link> is kept by hand in Agate&apos;s code. For each entry the mint was read from Solana and its on-chain name and symbol were compared with what the project shows. Wallets and
+          their roles are taken from the project&apos;s own pages and quoted with the source. A listing is not an endorsement, a rating or a partnership.
+        </p>
+        <div className={sheet.table} role="region" aria-label="Listed projects" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Project</th>
+                <th scope="col">Mint</th>
+                <th scope="col">Checked on</th>
+                <th scope="col">Source of the mint</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PROJECTS.map((p) => (
+                <tr key={p.slug}>
+                  <td>
+                    <Link href={`/projects/${p.slug}`}>{p.name}</Link>
+                  </td>
+                  <td>
+                    <Link href={`/roots/${p.mint}`} className="mono">
+                      {shortAddress(p.mint, 6, 6)}
+                    </Link>
+                  </td>
+                  <td className="num">{p.checkedOn}</td>
+                  <td>{p.provenance.mint.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="labels">Names kept in the code</h2>
+        <p>These are all the programs and mints Agate names on its own. Each name comes from the documentation given next to it. Addresses not in this list or in the project list are shown as addresses.</p>
+        <div className={sheet.table} role="region" aria-label="Names kept in the code" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Address</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Taken from</th>
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map(([address, label]) => (
+                <tr key={address}>
+                  <td>{label.name}</td>
+                  <td>
+                    <Link href={`/roots/${address}`} className="mono">
+                      {shortAddress(address, 6, 6)}
+                    </Link>
+                  </td>
+                  <td>{LABEL_KIND[label.kind]}</td>
+                  <td>{label.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  );
+}
