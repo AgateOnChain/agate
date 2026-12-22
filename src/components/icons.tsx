@@ -1,0 +1,107 @@
+import type { SVGProps } from "react";
+
+type P = SVGProps<SVGSVGElement> & { size?: number };
+
+function Svg({ size = 16, children, ...rest }: P) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconSearch = (p: P) => (
+  <Svg {...p}>
+    <circle cx="7" cy="7" r="4.5" />
+    <path d="m10.5 10.5 3 3" />
+  </Svg>
+);
+export const IconMenu = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 5.5h11M2.5 10.5h11" />
+  </Svg>
+);
+export const IconClose = (p: P) => (
+  <Svg {...p}>
+    <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
+  </Svg>
+);
+export const IconCopy = (p: P) => (
+  <Svg {...p}>
+    <rect x="5.5" y="5.5" width="8" height="8" rx="1.8" />
+    <path d="M10.5 5.5V4.3a1.8 1.8 0 0 0-1.8-1.8H4.3a1.8 1.8 0 0 0-1.8 1.8v4.4a1.8 1.8 0 0 0 1.8 1.8h1.2" />
+  </Svg>
+);
+export const IconCheck = (p: P) => (
+  <Svg {...p}>
+    <path d="m3 8.5 3.2 3.2L13 4.8" />
+  </Svg>
+);
+export const IconExternal = (p: P) => (
+  <Svg {...p}>
+    <path d="M6.5 3.5h-2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2M9.5 2.5h4v4M13.2 2.8 7.5 8.5" />
+  </Svg>
+);
+export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p} fill={filled ? "currentColor" : "none"}>
+    <path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5Z" />
+  </Svg>
+);
+export const IconPlus = (p: P) => (
+  <Svg {...p}>
+    <path d="M8 3v10M3 8h10" />
+  </Svg>
+);
+export const IconMinus = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 8h10" />
+  </Svg>
+);
+export const IconFit = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 6V3.5a1 1 0 0 1 1-1H6M10 2.5h2.5a1 1 0 0 1 1 1V6M13.5 10v2.5a1 1 0 0 1-1 1H10M6 13.5H3.5a1 1 0 0 1-1-1V10" />
+  </Svg>
+);
+export const IconBack = (p: P) => (
+  <Svg {...p}>
+    <path d="M6.5 3.5 2.5 7.5l4 4M2.5 7.5h7a4 4 0 0 1 4 4v1" />
+  </Svg>
+);
+export const IconArrowIn = (p: P) => (
+  <Svg {...p}>
+    <path d="M13 3 5 11M5 5v6h6" />
+  </Svg>
+);
+export const IconArrowOut = (p: P) => (
+  <Svg {...p}>
+    <path d="m3 13 8-8M5 5h6v6" />
+  </Svg>
+);
+export const IconChevron = (p: P) => (
+  <Svg {...p}>
+    <path d="m6 3.5 4.5 4.5L6 12.5" />
+  </Svg>
+);
+export const IconList = (p: P) => (
+  <Svg {...p}>
+    <path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />
+  </Svg>
+);
+export const IconGraph = (p: P) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="2.2" />
+    <path d="M2 4.5c2 0 2.6 2 4 2.6M2 11.5c2 0 2.6-2 4-2.6M14 3.5c-2 0-2.6 3-4 3.6M14 8h-3.8M14 12.5c-2 0-2.6-3-4-3.6" />
+  </Svg>
+);

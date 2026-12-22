@@ -1,0 +1,153 @@
+/*
+ * A white bar that floats over whatever is behind it: paper on product
+ * pages, the dark hero on the home page.
+ */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nav-height);
+  padding-top: 12px;
+  pointer-events: none;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -60px;
+  z-index: 60;
+  padding: 10px 14px;
+  background: #0b0b0c;
+  color: #ffffff;
+  font-weight: 450;
+  pointer-events: auto;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.capsule {
+  pointer-events: auto;
+  width: var(--page);
+  margin-inline: auto;
+  border: 1px solid var(--hair);
+  box-shadow: 0 14px 34px -22px rgba(11, 11, 12, 0.32);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 50px;
+  padding: 0 7px 0 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin-right: 18px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+  color: var(--fg);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.links a:hover,
+.links a[aria-current="page"] {
+  background: var(--bg-3);
+}
+
+.search {
+  width: min(320px, 30vw);
+}
+
+.toggle,
+.searchLink {
+  display: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--fg);
+  background: var(--bg-3);
+}
+
+.searchLink {
+  margin-left: auto;
+}
+
+.toggle:hover,
+.searchLink:hover {
+  background: var(--bg-4);
+}
+
+/* The bar itself grows into the menu. */
+.menu {
+  display: none;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-panel) var(--ease-out);
+}
+
+.menuInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.menu nav {
+  border-top: 1px solid var(--hair);
+}
+
+.menu nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 14px;
+  font-size: 1.0625rem;
+}
+
+.menu nav a + a {
+  border-top: 1px solid var(--hair);
+}
+
+.menu nav a small {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.menu nav a[aria-current="page"] {
+  background: var(--bg-2);
+}
+
+@media (max-width: 860px) {
+  .links,
+  .search {
+    display: none;
+  }
+
+  .toggle,
+  .searchLink {
+    display: grid;
+  }
+
+  .menu {
+    display: grid;
+  }
+
+  .open .menu {
+    grid-template-rows: 1fr;
+  }
+}

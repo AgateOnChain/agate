@@ -1,0 +1,430 @@
+/*
+ * Agate design tokens: paper and ink.
+ *
+ * Pages are white with black type, hairlines and square corners. The hero and
+ * the footer are "night": the same system with the two tones swapped.
+ * Colour is kept for meaning only: green is value arriving, red is supply
+ * destroyed, teal marks what a program holds. Everything else is ink.
+ */
+:root,
+.paper {
+  --bg: #ffffff;
+  --bg-2: #f5f6f4;
+  --bg-3: #eceeeb;
+  --bg-4: #e2e6e3;
+  --fg: #0b0b0c;
+  --fg-2: #4d5553;
+  --fg-3: #6a7370;
+  --hair: #e1e5e3;
+  --hair-strong: #c4cbc8;
+
+  /* The filled control: ink on paper, white at night. */
+  --solid: #0b0b0c;
+  --solid-hover: #2a2d2c;
+  --on-solid: #ffffff;
+
+  --in: #0b7a55;
+  --in-wash: #e7f4ee;
+  --burn: #c9432a;
+  --burn-wash: #fbece7;
+  --held: #3c787e;
+  --held-wash: #e8f1f2;
+
+  color-scheme: light;
+}
+
+.paper {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.night {
+  --bg: #0b0b0c;
+  --bg-2: #141516;
+  --bg-3: #1e2021;
+  --bg-4: #2a2d2e;
+  --fg: #ffffff;
+  --fg-2: #a9b0ae;
+  --fg-3: #8b9592;
+  --hair: rgba(255, 255, 255, 0.13);
+  --hair-strong: rgba(255, 255, 255, 0.28);
+
+  --solid: #ffffff;
+  --solid-hover: #e2e8e6;
+  --on-solid: #0b0b0c;
+
+  --in: #3fcf8e;
+  --in-wash: rgba(63, 207, 142, 0.14);
+  --burn: #f0694c;
+  --burn-wash: rgba(240, 105, 76, 0.16);
+  --held: #86bcc1;
+  --held-wash: rgba(134, 188, 193, 0.16);
+
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+:root {
+  /* Type */
+  --font-sans: var(--font-inter), "SF Pro Display", "SF Pro Text", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --size-hero: clamp(2.75rem, 1.1rem + 6.2vw, 6rem);
+  --size-section: clamp(2.125rem, 1.35rem + 3.3vw, 3.875rem);
+  --size-product: clamp(2rem, 1.55rem + 1.2vw, 2.75rem);
+  --size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --size-body: 1rem;
+  --size-support: 0.875rem;
+  --size-label: 0.8125rem;
+
+  /* Space */
+  --gutter: clamp(20px, 4.45vw, 64px);
+  --page: min(1312px, 100% - 2 * var(--gutter));
+  --gap-section: clamp(88px, 12vw, 176px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-hover: 150ms;
+  --t-press: 100ms;
+  --t-menu: 230ms;
+  --t-panel: 340ms;
+  --t-reveal: 700ms;
+
+  --nav-height: 76px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-hover: 0ms;
+    --t-press: 0ms;
+    --t-menu: 0ms;
+    --t-panel: 0ms;
+    --t-reveal: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-height) + 24px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11", "calt";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 450;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #0b0b0c;
+  color: #ffffff;
+}
+
+.night ::selection {
+  background: #ffffff;
+  color: #0b0b0c;
+}
+
+.night .paper ::selection {
+  background: #0b0b0c;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* --- shared type roles --------------------------------------------------- */
+
+.t-hero {
+  font-size: var(--size-hero);
+  line-height: 0.99;
+  letter-spacing: -0.045em;
+  font-weight: 450;
+  font-variation-settings: "opsz" 32;
+}
+
+.t-section {
+  font-size: var(--size-section);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  font-weight: 450;
+  font-variation-settings: "opsz" 32;
+}
+
+.t-product {
+  font-size: var(--size-product);
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+  font-weight: 450;
+  font-variation-settings: "opsz" 32;
+}
+
+.t-lead {
+  font-size: var(--size-lead);
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 34em;
+}
+
+.t-support {
+  font-size: var(--size-support);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.t-label {
+  font-size: var(--size-label);
+  line-height: 1.4;
+  color: var(--fg-3);
+}
+
+/* Second line of a two-tone headline. */
+.quiet {
+  color: var(--fg-3);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "ss01", "cv11";
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
+}
+
+.page {
+  width: var(--page);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- controls ------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 1rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.btn-primary:hover {
+  background: var(--solid-hover);
+}
+
+.btn-quiet {
+  background: var(--bg-3);
+  color: var(--fg);
+}
+
+.btn-quiet:hover {
+  background: var(--bg-4);
+}
+
+.btn-line {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.btn-line:hover {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: var(--size-support);
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-hover) var(--ease-out);
+}
+
+.link:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* --- shared surface: one frame, rows inside ------------------------------- */
+
+.surface {
+  background: var(--bg);
+  border: 1px solid var(--hair);
+}
+
+.rows > * + * {
+  border-top: 1px solid var(--hair);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 0.78125rem;
+  color: var(--fg-2);
+  background: var(--bg-3);
+  white-space: nowrap;
+}
+
+.chip-in {
+  color: var(--in);
+  background: var(--in-wash);
+}
+
+.chip-burn {
+  color: var(--burn);
+  background: var(--burn-wash);
+}
+
+.chip-held {
+  color: var(--held);
+  background: var(--held-wash);
+}
+
+/* --- reveal on scroll: content is visible by default ---------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity var(--t-reveal) var(--ease-out),
+      transform var(--t-reveal) var(--ease-out);
+    transition-delay: calc(var(--reveal-order, 0) * 70ms);
+  }
+
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+}

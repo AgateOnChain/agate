@@ -1,0 +1,406 @@
+/*
+ * The plain page: a statement and a short text at the top, then sections under a ruled title.
+ * The treasury page before launch, the project pages, the docs and the legal pages are all set on it.
+ */
+.sheet {
+  padding-bottom: 8px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 72px;
+  padding: clamp(56px, 8vw, 120px) 0 clamp(40px, 5vw, 72px);
+}
+
+.head :global(.t-lead) {
+  padding-bottom: 0.4em;
+}
+
+.section {
+  padding-top: clamp(40px, 5vw, 72px);
+}
+
+.title {
+  font-size: var(--size-support);
+  font-weight: 400;
+  color: var(--fg-3);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--fg);
+}
+
+.bare {
+  border-bottom: 0;
+  padding-bottom: 12px;
+}
+
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.note {
+  max-width: 54em;
+  padding-top: 14px;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.flow {
+  margin-top: 30px;
+}
+
+.shows.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.meanwhile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(40px, 5vw, 72px);
+  border-top: 1px solid var(--fg);
+}
+
+.meanwhile > div {
+  max-width: 46em;
+}
+
+.meanwhile :global(.t-lead) {
+  margin-top: 14px;
+  color: var(--fg-2);
+}
+
+.shows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--hair);
+}
+
+.shows > div {
+  padding: 22px 28px 30px;
+  border-left: 1px solid var(--hair);
+}
+
+.shows > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.shows dt {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  margin-bottom: 8px;
+}
+
+.shows dd {
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+@media (max-width: 900px) {
+  .head {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .shows,
+  .shows.three {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shows > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .shows > div:nth-child(n + 3) {
+    border-top: 1px solid var(--hair);
+  }
+}
+
+@media (max-width: 560px) {
+  .shows,
+  .shows.three {
+    grid-template-columns: 1fr;
+  }
+
+  .shows > div {
+    padding: 18px 0 22px;
+    border-left: 0;
+  }
+
+  .shows > div + div {
+    border-top: 1px solid var(--hair);
+  }
+}
+
+/* --- facts: a label, its value, and where the value comes from ------------ */
+
+.facts {
+  border-bottom: 1px solid var(--hair);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.3fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: baseline;
+  gap: 4px 32px;
+  padding: 16px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.facts > div:first-child {
+  border-top: 0;
+}
+
+.facts dt {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.facts dd {
+  min-width: 0;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+/* Where a value comes from: read from the chain, or stated by someone. */
+.from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: var(--size-support);
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--fg-2);
+}
+
+/* --- rows that lead somewhere: a name, a line of text, a short note ------- */
+
+.links > li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.links a {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.42fr) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 32px;
+  margin: 0 calc(-1 * clamp(10px, 1.4vw, 20px));
+  padding: 16px clamp(10px, 1.4vw, 20px);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.links a:hover {
+  background: var(--bg-2);
+}
+
+.links strong {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+.links span {
+  color: var(--fg-2);
+}
+
+.links small {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+/* --- running text: docs and legal pages ----------------------------------- */
+
+/* The text keeps a readable measure. A table may use the full column. */
+.prose > :not(.table) {
+  max-width: 44em;
+}
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 450;
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose dl {
+  margin-top: 0.9em;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.prose a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.prose dt {
+  margin-top: 1.1em;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.prose dd {
+  margin-top: 0.25em;
+}
+
+/* A table inside running text. It may be wider than the text column. */
+.table {
+  max-width: 62em;
+  margin-top: 1.4em;
+  overflow-x: auto;
+}
+
+.table :global(.mono),
+.table :global(.num) {
+  white-space: nowrap;
+}
+
+.table:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: var(--size-support);
+  line-height: 1.5;
+}
+
+.table th {
+  padding: 0 20px 10px 0;
+  border-bottom: 1px solid var(--fg);
+  text-align: left;
+  font-weight: 400;
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 20px 12px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--fg-2);
+}
+
+.table td:first-child {
+  color: var(--fg);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+/* A notice at the top of a page: a draft, a limit, something to know first. */
+.notice {
+  max-width: 54em;
+  padding: 14px 18px;
+  border: 1px solid var(--hair-strong);
+  background: var(--bg-2);
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.notice strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.search {
+  max-width: 720px;
+}
+
+@media (max-width: 900px) {
+  .facts > div {
+    grid-template-columns: minmax(120px, 0.4fr) minmax(0, 1fr);
+  }
+
+  .facts .from {
+    grid-column: 2;
+  }
+
+  .links a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .links span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .facts > div {
+    grid-template-columns: 1fr;
+  }
+
+  .facts .from {
+    grid-column: 1;
+  }
+}

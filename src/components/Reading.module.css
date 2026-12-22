@@ -1,0 +1,147 @@
+/*
+ * Pages that are read from top to bottom: docs and legal texts.
+ * The pages of the section on the left, one column of text on the right.
+ */
+.reading {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 clamp(32px, 7vw, 112px);
+  padding-top: clamp(48px, 7vw, 104px);
+  padding-bottom: 16px;
+}
+
+.side {
+  position: sticky;
+  top: calc(var(--nav-height) + 28px);
+}
+
+.side h2 {
+  padding-bottom: 12px;
+  font-size: var(--size-label);
+  font-weight: 400;
+  color: var(--fg-3);
+}
+
+.side a {
+  display: block;
+  margin-left: -14px;
+  padding: 7px 0 7px 12px;
+  border-left: 2px solid transparent;
+  color: var(--fg-2);
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+.side a:hover {
+  color: var(--fg);
+}
+
+.side a[aria-current="page"] {
+  border-left-color: var(--fg);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.body {
+  min-width: 0;
+}
+
+.top {
+  padding-bottom: clamp(28px, 4vw, 48px);
+  border-bottom: 1px solid var(--fg);
+}
+
+.top :global(.t-lead) {
+  max-width: 34em;
+  margin-top: 18px;
+  color: var(--fg-2);
+}
+
+.updated {
+  margin-top: 18px;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+/* What is on a long page, as links to its parts. */
+.contents {
+  columns: 2;
+  column-gap: 48px;
+  max-width: 44em;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--size-support);
+}
+
+.contents li {
+  break-inside: avoid;
+  padding: 4px 0;
+}
+
+.contents a {
+  color: var(--fg-2);
+}
+
+.contents a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text {
+  padding-top: 4px;
+}
+
+/* A heading reached through a link must not hide under the navigation. */
+.text :global(h2[id]),
+.text :global(h3[id]) {
+  scroll-margin-top: calc(var(--nav-height) + 24px);
+}
+
+.draft {
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .reading {
+    grid-template-columns: 1fr;
+    padding-top: clamp(28px, 6vw, 48px);
+  }
+
+  .side {
+    position: static;
+    margin-bottom: 36px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .side ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+
+  .side a {
+    margin-left: 0;
+    padding: 6px 0;
+    border-left: 0;
+  }
+
+  .side a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .contents {
+    columns: 1;
+  }
+}
+
+.example {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+  color: var(--fg-3) !important;
+}
