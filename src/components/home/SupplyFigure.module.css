@@ -1,0 +1,407 @@
+/* --- what the example is, and its four events ----------------------------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hair-strong);
+}
+
+.source {
+  font-size: var(--size-support);
+  color: var(--fg-2);
+  max-width: 46em;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.steps li + li {
+  margin-left: -1px;
+}
+
+.steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  font-size: 0.875rem;
+  color: var(--fg-2);
+  background: var(--bg);
+  border: 1px solid var(--hair-strong);
+  transition:
+    background var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    border-color var(--t-hover) var(--ease-out);
+}
+
+.steps button :global(.num) {
+  font-size: 0.75rem;
+  color: var(--fg-3);
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+.steps button[data-done] {
+  color: var(--fg);
+}
+
+.steps button:hover {
+  color: var(--fg);
+  background: var(--bg-2);
+}
+
+.steps button[aria-pressed="true"] {
+  position: relative;
+  color: var(--on-solid);
+  background: var(--solid);
+  border-color: var(--solid);
+}
+
+.steps button[aria-pressed="true"] :global(.num) {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.steps button:active {
+  transform: translateY(1px);
+}
+
+/* --- the squares ---------------------------------------------------------- */
+
+.figure {
+  padding-top: clamp(28px, 3.4vw, 44px);
+  min-height: 380px;
+}
+
+.grid {
+  display: block;
+  overflow: visible;
+}
+
+.band rect {
+  fill: var(--bg-4);
+  stroke: transparent;
+  stroke-width: 1;
+  transition:
+    fill 480ms var(--ease-out),
+    stroke 480ms var(--ease-out);
+}
+
+.figure[data-bought] .band .burned,
+.figure[data-bought] .band .locked,
+.figure[data-bought] .band .kept {
+  fill: var(--fg);
+}
+
+.figure[data-burned] .band .burned {
+  fill: transparent;
+  stroke: var(--burn);
+}
+
+.figure[data-locked] .band .locked {
+  fill: var(--held);
+}
+
+.frame {
+  stroke: var(--fg);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.figure[data-bought] .frame {
+  opacity: 1;
+}
+
+/* --- the bought squares again, enlarged, and the words ------------------- */
+
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 32px 72px;
+  margin-top: 52px; /* DROP in SupplyFigure.tsx */
+}
+
+.enlarged {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 118px;
+}
+
+.enlarged svg {
+  display: block;
+  overflow: visible;
+}
+
+.wedge {
+  stroke: var(--fg-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.bigCell {
+  fill: var(--fg);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition:
+    fill 480ms var(--ease-out),
+    stroke 480ms var(--ease-out),
+    opacity 360ms var(--ease-out);
+  transition-delay: calc(var(--k) * 34ms);
+}
+
+.figure[data-bought] .bigCell,
+.figure[data-bought] .wedge {
+  opacity: 1;
+}
+
+.figure[data-burned] .bigCell.burned {
+  fill: transparent;
+  stroke: var(--burn);
+  stroke-dasharray: 3 3;
+}
+
+.figure[data-locked] .bigCell.locked {
+  fill: var(--held);
+  stroke: var(--held);
+}
+
+.groups {
+  display: flex;
+  margin-top: 12px;
+  min-height: 3.2em;
+}
+
+.groups li {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding-top: 8px;
+  border-top: 1px solid var(--fg);
+  font-size: var(--size-label);
+  line-height: 1.35;
+  color: var(--fg-2);
+}
+
+.groups li:last-child {
+  margin-right: 0 !important;
+}
+
+.groups li :global(.num) {
+  font-size: var(--size-support);
+  color: var(--fg);
+}
+
+.groups li[data-tone="burn"] {
+  border-top-color: var(--burn);
+}
+
+.groups li[data-tone="burn"] :global(.num) {
+  color: var(--burn);
+}
+
+.groups li[data-tone="held"] {
+  border-top-color: var(--held);
+}
+
+.panel {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: 660px;
+}
+
+.title {
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 450;
+}
+
+.text {
+  margin-top: 12px;
+  max-width: 34em;
+  min-height: 4.65em;
+  font-size: var(--size-body);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+/* --- the supply after this event: one row, five figures -------------------- */
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: clamp(28px, 3.4vw, 44px);
+  border-top: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--hair);
+}
+
+.ledger > div {
+  padding: 18px 20px 20px;
+  border-left: 1px solid var(--hair);
+}
+
+.ledger > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ledger dt {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.ledger dd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: clamp(1.125rem, 0.95rem + 0.55vw, 1.4375rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.ledger dd small {
+  font-size: var(--size-label);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+
+.ledger > div[data-tone="burn"] dd :global(.num) {
+  color: var(--burn);
+}
+
+.ledger > div[data-tone="held"] dd :global(.num) {
+  color: var(--held);
+}
+
+/* --- narrow: the enlarged squares first, then the words ------------------ */
+
+.figure[data-mode="narrow"] .lower {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.figure[data-mode="narrow"] .enlarged,
+.figure[data-mode="narrow"] .panel {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+.figure[data-mode="narrow"] .enlarged {
+  min-height: 0;
+}
+
+.figure[data-mode="narrow"] .text {
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .ledger {
+    grid-template-columns: 1fr;
+    border-bottom: 0;
+  }
+
+  .ledger > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 24px;
+    padding: 12px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .ledger dt {
+    white-space: nowrap;
+  }
+
+  .ledger dd {
+    align-items: flex-end;
+    margin-top: 0;
+    text-align: right;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .steps {
+    width: 100%;
+  }
+
+  .steps li {
+    flex: 1 1 0;
+  }
+
+  .steps button {
+    width: 100%;
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  /* Four in a row leave no room for the numbers. The order still reads from left to right. */
+  .steps button :global(.num) {
+    display: none;
+  }
+}
+
+/* --- drawing in ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .band {
+    opacity: 0;
+  }
+
+  .figure[data-seen] .band {
+    animation: appear 420ms var(--ease-out) both;
+    animation-delay: calc(var(--d) * 7ms);
+  }
+
+  .figure[data-mode="narrow"][data-seen] .band {
+    animation-delay: calc(var(--d) * 26ms);
+  }
+
+  .title,
+  .text {
+    animation: settle 360ms var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band rect,
+  .bigCell,
+  .wedge,
+  .frame {
+    transition: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,692 @@
+{
+  "note": "One reading of public Solana mainnet data, made by tests/live/record-treasury.live.ts. Amounts are base units as text.",
+  "project": "snowball",
+  "recordedAt": "2026-12-22T17:32:34.384Z",
+  "period": {
+    "after": 1797894612,
+    "until": 1797959059,
+    "wholeHistory": false
+  },
+  "wallets": {
+    "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT": {
+      "counted": 28,
+      "loaded": 32,
+      "tokenAccounts": 14,
+      "tokenAccountsScanned": 3,
+      "unavailable": 0
+    },
+    "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4": {
+      "counted": 88,
+      "loaded": 92,
+      "tokenAccounts": 1,
+      "tokenAccountsScanned": 1,
+      "unavailable": 0
+    }
+  },
+  "claims": {
+    "count": 27,
+    "claimed": "2399678024",
+    "sources": [
+      "HEXHQrxzsPTGUvzUd9vZfrSSaJj9xizYw1eTrYA6iNgR"
+    ],
+    "sent": {
+      "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4": "959814000",
+      "AZ8A7mXcfuTR9WenYaMiU8po67qEc3eURuE4Q1adNQy5": "480937000"
+    },
+    "sentIn": {
+      "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4": 27,
+      "AZ8A7mXcfuTR9WenYaMiU8po67qEc3eURuE4Q1adNQy5": 15
+    },
+    "sentElsewhere": "0",
+    "stayed": "958927024"
+  },
+  "burns": {
+    "wallet": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+    "count": 9,
+    "burned": "58607959947",
+    "bought": "475221238479",
+    "spent": "1665488697",
+    "paid": "197259865",
+    "received": "959814000",
+    "matched": {
+      "burns": 8,
+      "received": "925152000",
+      "paid": "184655968"
+    },
+    "list": [
+      {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "burned": "6397874978",
+        "bought": "6362289340",
+        "spent": "20490599",
+        "paid": "20490599"
+      },
+      {
+        "sig": "4nGSsQuKYxPrE88sxMTCCxx4tam9anpBnT3buxF2D9JN3aNK8aubB6VE2hULQYpX6z79T6NHH2azYfNzH4oP59VC",
+        "blockTime": 1797951428,
+        "burned": "8849016436",
+        "bought": "8880986375",
+        "spent": "27317398",
+        "paid": "27219060"
+      },
+      {
+        "sig": "B9Cqtv9yNCbEKqsDH7cjG1V9BNp6aJroYsp3hJTyMbKQ9K24Yjp7eTxe9ixUtoB4N2Z8J7fhsd8TVmRhefJQ8nm",
+        "blockTime": 1797935965,
+        "burned": "6649960155",
+        "bought": "6619160427",
+        "spent": "22124798",
+        "paid": "22124798"
+      },
+      {
+        "sig": "HBnBD4YWHSg5637SntK5TX7SLjxRmzxtwUsv7k7MQiAWrved5NsujKRDM182Xii56ZDqPmCkAfahBydtEDqAMRS",
+        "blockTime": 1797917966,
+        "burned": "8779309533",
+        "bought": "8796784950",
+        "spent": "28325798",
+        "paid": "28269526"
+      },
+      {
+        "sig": "JTEvAzt8uBAnRfRcmMfPv31vJecP8AHi6QMYLzFoiZrQSHPxQUtUtpgWWuKAu5Go2SAASAo69PdmRLWtPSLmAEg",
+        "blockTime": 1797903838,
+        "burned": "7482268341",
+        "bought": "7554593925",
+        "spent": "25542199",
+        "paid": "25297665"
+      },
+      {
+        "sig": "3cSW3fLdHfpFcS2FezkufETfn8d2ur1yWkWW9JwRvPAurfLCTrk2AwcRGMf73CatGYHFEWEYaorWJgfX8Xn2Ttab",
+        "blockTime": 1797903463,
+        "burned": "2493827547",
+        "bought": "202091523514",
+        "spent": "682770632",
+        "paid": "8425450"
+      },
+      {
+        "sig": "cWgDYtbpX3s2VVWzNZMG3XTjEczRGpTAbbfDELtj9Jz9TjLnKaekYZjL4C594QgzjW2c7nhBt2LnSvgQ3yC7Moj",
+        "blockTime": 1797901838,
+        "burned": "8722184943",
+        "bought": "8761030158",
+        "spent": "30551199",
+        "paid": "30415739"
+      },
+      {
+        "sig": "7GDyWHkfBijeDdLiQRmVgMVrnNTohmMcEkoGYSCtQ7Txt1CZNv8dAwNviqyuZfqfvD5SJm8MYiGcuvPF61Udxk4",
+        "blockTime": 1797899373,
+        "burned": "5787264637",
+        "bought": "5823947646",
+        "spent": "22555199",
+        "paid": "22413131"
+      },
+      {
+        "sig": "5odsUpsufAv6zGnjumyxYttn9BKsasEEnjFFrxepLW8yWttfRVTH7RhareGq3sNo6dSNbcYqEyDAtu9onk84dMN9",
+        "blockTime": 1797895657,
+        "burned": "3446253377",
+        "bought": "220330922144",
+        "spent": "805810875",
+        "paid": "12603897"
+      }
+    ]
+  },
+  "supply": {
+    "amount": "939143572984637",
+    "decimals": 6,
+    "mintAuthority": null
+  },
+  "edges": [
+    {
+      "from": "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
+      "to": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "kind": "transfer",
+      "asset": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+      "decimals": 6,
+      "amount": "1247506157551",
+      "transfers": 37,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "4311908910",
+      "transfers": 37,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "3xaeYR3KpXTMZwVCxaV8gaCWy35QCc8YGnjh6ucmKJdu",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "36566925",
+      "transfers": 37,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "HEXHQrxzsPTGUvzUd9vZfrSSaJj9xizYw1eTrYA6iNgR",
+      "to": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+      "kind": "transfer",
+      "asset": "SOL",
+      "decimals": 9,
+      "amount": "2399678024",
+      "transfers": 27,
+      "latest": {
+        "sig": "3AGhM1P6Q84ZYC2GxJg62maeMBwEvk97y1vYMWGaVdH7gbEGf5KkrTgt2amvFqWNB1kVLRFqK3a7r1NBxXLNUkMF",
+        "blockTime": 1797959001,
+        "slot": 484675974
+      }
+    },
+    {
+      "from": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+      "to": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "kind": "transfer",
+      "asset": "SOL",
+      "decimals": 9,
+      "amount": "959814000",
+      "transfers": 27,
+      "latest": {
+        "sig": "3AGhM1P6Q84ZYC2GxJg62maeMBwEvk97y1vYMWGaVdH7gbEGf5KkrTgt2amvFqWNB1kVLRFqK3a7r1NBxXLNUkMF",
+        "blockTime": 1797959001,
+        "slot": 484675974
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
+      "kind": "transfer",
+      "asset": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+      "decimals": 6,
+      "amount": "389579287825",
+      "transfers": 23,
+      "latest": {
+        "sig": "5pUpEp2LUDQN8W19ZyG28J32PhrqQ6ygE4BHSnGof9fV43XFA9i54mqw4u2wRGHTyPitCpSGm4DuxMeuutbZGm7g",
+        "blockTime": 1797899803,
+        "slot": 484402652
+      }
+    },
+    {
+      "from": "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS",
+      "to": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "1471811121",
+      "transfers": 23,
+      "latest": {
+        "sig": "5pUpEp2LUDQN8W19ZyG28J32PhrqQ6ygE4BHSnGof9fV43XFA9i54mqw4u2wRGHTyPitCpSGm4DuxMeuutbZGm7g",
+        "blockTime": 1797899803,
+        "slot": 484402652
+      }
+    },
+    {
+      "from": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+      "to": "AZ8A7mXcfuTR9WenYaMiU8po67qEc3eURuE4Q1adNQy5",
+      "kind": "transfer",
+      "asset": "SOL",
+      "decimals": 9,
+      "amount": "480937000",
+      "transfers": 15,
+      "latest": {
+        "sig": "3nFCNrQeLjrWkdYvrb1vfkzgaFaeRmTCLRHczGnMYJ9jDBmWEBGM6EpZrA2AfxEeAmvPJj9WiCCU2GBVbFi1skY2",
+        "blockTime": 1797958218,
+        "slot": 484672376
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": null,
+      "kind": "burn",
+      "asset": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+      "decimals": 6,
+      "amount": "58607959947",
+      "transfers": 9,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "94569",
+      "transfers": 7,
+      "latest": {
+        "sig": "4nGSsQuKYxPrE88sxMTCCxx4tam9anpBnT3buxF2D9JN3aNK8aubB6VE2hULQYpX6z79T6NHH2azYfNzH4oP59VC",
+        "blockTime": 1797951428,
+        "slot": 484641103
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "466425",
+      "transfers": 7,
+      "latest": {
+        "sig": "JTEvAzt8uBAnRfRcmMfPv31vJecP8AHi6QMYLzFoiZrQSHPxQUtUtpgWWuKAu5Go2SAASAo69PdmRLWtPSLmAEg",
+        "blockTime": 1797903838,
+        "slot": 484421260
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "BWNNnhN6id5j71h5wfkzmXjnV2fgF9zA61FqGJJjnakw",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "113282",
+      "transfers": 7,
+      "latest": {
+        "sig": "2awDbnfgg21KmCKPxKDMj8pDiRGRMFNFwry7E8dUxJkefoesuZpQHNpSkmB2aqTR2wJYsAAdZn9ZB4UetNPhEJH4",
+        "blockTime": 1797902428,
+        "slot": 484414759
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "9M4giFFMxmFGXtc3feFzRai56WbBqehoSeRE5GK7gf7",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "93423",
+      "transfers": 6,
+      "latest": {
+        "sig": "63RYF5xH7sye2tWkf5fS3Fn55ra2xrEpgFvXy3LqHViMgDUSpJ39q6QZ5NVQHz2XWmmYih5G1tQAGxM9j5MAVzsy",
+        "blockTime": 1797902669,
+        "slot": 484415865
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "Eh7hTLi6iMbT55jAEYVgtN5QaSb6z9Ytzwxs2LGG5qg4",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "70331",
+      "transfers": 5,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "5eHhjP8JaYkz83CWwvGU2uMUXefd3AazWGx4gpcuEEYD",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "408228",
+      "transfers": 5,
+      "latest": {
+        "sig": "2y93cXqYu9k31AqNgiTrNfRxpW5a7SzVogYFJrAN8rc1X4mNn9pimeG7aKDbn8WDbvk97KuRE8cRZE3zyLLk2XiN",
+        "blockTime": 1797959059,
+        "slot": 484676241
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "68230",
+      "transfers": 5,
+      "latest": {
+        "sig": "B9Cqtv9yNCbEKqsDH7cjG1V9BNp6aJroYsp3hJTyMbKQ9K24Yjp7eTxe9ixUtoB4N2Z8J7fhsd8TVmRhefJQ8nm",
+        "blockTime": 1797935965,
+        "slot": 484569745
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "3Mqk6qHEj7r3TFNFYjCP85a5venbp2mefYQTSKVVchBC",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "86028",
+      "transfers": 5,
+      "latest": {
+        "sig": "5oU7VBRBE42Zcn1LW2hsW2WcdxfJn8W1doxE3umkP626mdccpmNVfMFYGjuXwmZb7GKEuTDbXC6SPKmwHTCv1JJV",
+        "blockTime": 1797902909,
+        "slot": 484416964
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "90147",
+      "transfers": 5,
+      "latest": {
+        "sig": "11BgQWeeGZA63jNkU24RoEDmbmtsEoN3zYUc6CaMz4G4iAN9VBaeXSEZ4ejwDHeRTK4gTSCL8f82B7fdSKB8t8H",
+        "blockTime": 1797902548,
+        "slot": 484415308
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "EAN7utdjyxhKVaqA69DRyxW5ffBhnidRZfifmfhwUgPm",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "198325",
+      "transfers": 4,
+      "latest": {
+        "sig": "4nGSsQuKYxPrE88sxMTCCxx4tam9anpBnT3buxF2D9JN3aNK8aubB6VE2hULQYpX6z79T6NHH2azYfNzH4oP59VC",
+        "blockTime": 1797951428,
+        "slot": 484641103
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "A3cm36KqisUXVTSRCK6VQ7kvXLene4gsbQedhcd5MujQ",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "69954",
+      "transfers": 4,
+      "latest": {
+        "sig": "3G7eX4tJCfzQbomN8vXnHMvK43rtf43LQEnsoygMomaddBokfjF9Vbm4cenmTfonJ1GD32ZcEXSBrwv1h1KY9CY9",
+        "blockTime": 1797903534,
+        "slot": 484419844
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "3BpXnfJaUTiwXnJNe7Ej1rcbzqTTQUvLShZaWazebsVR",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "246991",
+      "transfers": 4,
+      "latest": {
+        "sig": "5H3eqii1gb86MjrgsS5hKhYfjDaH6gcFa5yoVvxGVjChPkkzQiaNHQSRYeQPN5j96b1msSujWaM2ZKiVWWtRGbpg",
+        "blockTime": 1797903028,
+        "slot": 484417508
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "67921",
+      "transfers": 4,
+      "latest": {
+        "sig": "5oU7VBRBE42Zcn1LW2hsW2WcdxfJn8W1doxE3umkP626mdccpmNVfMFYGjuXwmZb7GKEuTDbXC6SPKmwHTCv1JJV",
+        "blockTime": 1797902909,
+        "slot": 484416964
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "Fso3Ggq2Um1pQT6Uzq8wDicgRh62vANYZUT8uqJd2fXh",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "39064",
+      "transfers": 3,
+      "latest": {
+        "sig": "HBnBD4YWHSg5637SntK5TX7SLjxRmzxtwUsv7k7MQiAWrved5NsujKRDM182Xii56ZDqPmCkAfahBydtEDqAMRS",
+        "blockTime": 1797917966,
+        "slot": 484486599
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "DrcDxWxLi3i7Yd7cTyCyd44DE7pwS9BvFxSsPx1c7XTv",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "32437",
+      "transfers": 2,
+      "latest": {
+        "sig": "4yMtyfAjsRjp61aNt6EudcxmfJKNoEJvLH4PPdazFZz9EsQE5K12fmav5enrBChGU4LoVYhb4GB3wDdZxMdq6vyT",
+        "blockTime": 1797902968,
+        "slot": 484417236
+      }
+    },
+    {
+      "from": "GZgHW4roEUh3Z7WT8R7g2ji2HfRQaHeEGoLAga4qK4Cm",
+      "to": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+      "kind": "transfer",
+      "asset": "SOL",
+      "decimals": 9,
+      "amount": "1",
+      "transfers": 1,
+      "latest": {
+        "sig": "4AujjywEmQXCZHF3QrBsynrEGsHTATMX9ynQutZ242eGFR9TS4YfXZN3B8qDshybYkMkqUprANLu78hsaaq9tNym",
+        "blockTime": 1797918072,
+        "slot": 484487085
+      }
+    },
+    {
+      "from": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "to": "GXPFM2caqTtQYC2cJ5yJRi9VDkpsYZXzYdwYpGnLmtDL",
+      "kind": "transfer",
+      "asset": "So11111111111111111111111111111111111111112",
+      "decimals": 9,
+      "amount": "6316",
+      "transfers": 1,
+      "latest": {
+        "sig": "JTEvAzt8uBAnRfRcmMfPv31vJecP8AHi6QMYLzFoiZrQSHPxQUtUtpgWWuKAu5Go2SAASAo69PdmRLWtPSLmAEg",
+        "blockTime": 1797903838,
+        "slot": 484421260
+      }
+    },
+    {
+      "from": "99e4PXXgAT3pqY3hrCDrqwVWMpsZtt6BmYxNrLiRaMxj",
+      "to": "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4",
+      "kind": "transfer",
+      "asset": "SOL",
+      "decimals": 9,
+      "amount": "1",
+      "transfers": 1,
+      "latest": {
+        "sig": "5LYkw51WWEAdNcr568eir4jm1ixsMQgZgYesnuwrCm9T2tJ7CyEZr5CAG7ZKkomqtLke2UvYCt48vFREkZEE921y",
+        "blockTime": 1797901473,
+        "slot": 484410350
+      }
+    }
+  ],
+  "accounts": {
+    "HEXHQrxzsPTGUvzUd9vZfrSSaJj9xizYw1eTrYA6iNgR": {
+      "kind": "pda",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": {
+        "name": "pump.fun creator vault",
+        "kind": "vault",
+        "source": "Derived by the pump.fun program from the text \"creator-vault\" and the address HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT. Anyone can repeat the calculation.",
+        "derived": {
+          "wallet": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+          "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+          "programName": "pump.fun",
+          "seed": "creator-vault"
+        }
+      }
+    },
+    "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT": {
+      "kind": "wallet",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": null
+    },
+    "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4": {
+      "kind": "wallet",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": null
+    },
+    "AZ8A7mXcfuTR9WenYaMiU8po67qEc3eURuE4Q1adNQy5": {
+      "kind": "wallet",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": null
+    },
+    "GZgHW4roEUh3Z7WT8R7g2ji2HfRQaHeEGoLAga4qK4Cm": {
+      "kind": "wallet",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": null
+    },
+    "4KfHWqcSJWsrTq19FLzFYm3cGN4oASAj7ZCiUoFx16KS": {
+      "kind": "program-account",
+      "ownerProgram": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "ownerName": "PumpSwap AMM",
+      "label": null
+    },
+    "Eh7hTLi6iMbT55jAEYVgtN5QaSb6z9Ytzwxs2LGG5qg4": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "3xaeYR3KpXTMZwVCxaV8gaCWy35QCc8YGnjh6ucmKJdu": {
+      "kind": "pda",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": {
+        "name": "PumpSwap creator vault",
+        "kind": "vault",
+        "source": "Derived by the PumpSwap AMM program from the text \"creator_vault\" and the address HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT. Anyone can repeat the calculation.",
+        "derived": {
+          "wallet": "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT",
+          "program": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programName": "PumpSwap AMM",
+          "seed": "creator_vault"
+        }
+      }
+    },
+    "5eHhjP8JaYkz83CWwvGU2uMUXefd3AazWGx4gpcuEEYD": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "EAN7utdjyxhKVaqA69DRyxW5ffBhnidRZfifmfhwUgPm": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "Fso3Ggq2Um1pQT6Uzq8wDicgRh62vANYZUT8uqJd2fXh": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "GXPFM2caqTtQYC2cJ5yJRi9VDkpsYZXzYdwYpGnLmtDL": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "A3cm36KqisUXVTSRCK6VQ7kvXLene4gsbQedhcd5MujQ": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "3BpXnfJaUTiwXnJNe7Ej1rcbzqTTQUvLShZaWazebsVR": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "DrcDxWxLi3i7Yd7cTyCyd44DE7pwS9BvFxSsPx1c7XTv": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "3Mqk6qHEj7r3TFNFYjCP85a5venbp2mefYQTSKVVchBC": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "9M4giFFMxmFGXtc3feFzRai56WbBqehoSeRE5GK7gf7": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "BWNNnhN6id5j71h5wfkzmXjnV2fgF9zA61FqGJJjnakw": {
+      "kind": "program-account",
+      "ownerProgram": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "ownerName": null,
+      "label": null
+    },
+    "99e4PXXgAT3pqY3hrCDrqwVWMpsZtt6BmYxNrLiRaMxj": {
+      "kind": "wallet",
+      "ownerProgram": null,
+      "ownerName": null,
+      "label": null
+    }
+  },
+  "tokens": {
+    "So11111111111111111111111111111111111111112": {
+      "symbol": "wSOL",
+      "decimals": 9
+    },
+    "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump": {
+      "symbol": "snowball",
+      "decimals": 6
+    }
+  }
+}
