@@ -28,6 +28,7 @@ Without any configuration Agate reads from public Solana endpoints. They are slo
 | `SOLANA_RPC_URL` | Any other Solana mainnet JSON-RPC URL. |
 | `AGATE_DISABLE_PUBLIC_RPC` | Set to `1` to stop falling back to public endpoints. |
 | `AGATE_SITE_URL` | Public address of the site once it has its own domain. |
+| `AGATE_ALLOW_INDEXING` | Set to `1` to let search engines list the site. Without it every answer asks them not to. |
 
 These are read on the server only. Never prefix them with `NEXT_PUBLIC_`.
 

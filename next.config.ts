@@ -37,12 +37,20 @@ const securityHeaders = [
   ...(dev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
 
+/*
+ * Search engines are asked not to list this copy unless AGATE_ALLOW_INDEXING is 1. A preview with
+ * draft legal texts is for the people who were given its address. The header rides on every answer,
+ * pages and files alike. Crawlers may still fetch the pages: that is how they get to see it.
+ */
+const allowIndexing = process.env.AGATE_ALLOW_INDEXING?.trim() === "1";
+const indexingHeaders = allowIndexing ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: [...securityHeaders, ...indexingHeaders] }];
   },
 };
 
