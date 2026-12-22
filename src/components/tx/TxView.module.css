@@ -1,0 +1,587 @@
+.tx {
+  padding-bottom: 8px;
+}
+
+.status {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+/* --- identity ------------------------------------------------------------- */
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 28px 64px;
+  padding: clamp(28px, 2.8vw, 40px) 0 clamp(28px, 2.6vw, 40px);
+  border-bottom: 1px solid var(--fg);
+}
+
+.identity {
+  min-width: 0;
+}
+
+.kindLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  margin-top: 12px;
+  max-width: 46em;
+  font-size: 0.9375rem;
+  color: var(--fg-2);
+}
+
+.failed {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid var(--burn);
+  max-width: 44em;
+  font-size: var(--size-support);
+  line-height: 1.5;
+}
+
+.headerSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 22px;
+}
+
+.facts {
+  display: flex;
+}
+
+.facts > div {
+  padding: 0 28px;
+  border-left: 1px solid var(--hair);
+}
+
+.facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.facts > div:last-child {
+  padding-right: 0;
+}
+
+.facts dt {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.facts dd {
+  margin-top: 2px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-weight: 450;
+  white-space: nowrap;
+}
+
+.facts dd small {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(56px, 9vw, 120px) 0;
+  color: var(--fg-2);
+}
+
+.state :global(.btn) {
+  margin-top: 10px;
+}
+
+/* --- what the transaction is in a listed project's treasury ------------------- */
+
+.context {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 28px 72px;
+  padding: clamp(26px, 2.8vw, 40px) 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.contextText {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.contextLead {
+  max-width: 30em;
+  font-size: var(--size-lead);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+
+.contextText :global(.t-label) {
+  max-width: 40em;
+}
+
+.contextText :global(.btn) {
+  margin-top: 8px;
+}
+
+/* One bar for the whole claim, banded by where it went. */
+.bar {
+  display: flex;
+  height: 12px;
+  margin-bottom: 6px;
+}
+
+.bar > span {
+  flex-basis: 0;
+  min-width: 2px;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar > span {
+    animation: travel 640ms var(--ease-out) both;
+    animation-delay: calc(80ms + var(--i) * 140ms);
+  }
+}
+
+.parts {
+  border-top: 1px solid var(--fg);
+}
+
+.bar + .parts {
+  border-top: 0;
+}
+
+.parts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+}
+
+.parts dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.parts dd {
+  white-space: nowrap;
+}
+
+.parts dd small {
+  display: inline-block;
+  min-width: 4.4em;
+  text-align: right;
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+}
+
+.ink {
+  background: var(--fg);
+}
+
+.mid {
+  background: var(--fg-3);
+}
+
+.pale {
+  background: var(--bg-4);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.dotted {
+  background: repeating-linear-gradient(135deg, var(--fg) 0 2px, var(--bg) 2px 5px);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+/* --- sections --------------------------------------------------------------- */
+
+.block {
+  padding-top: clamp(44px, 5.4vw, 76px);
+}
+
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: 22px;
+}
+
+.blockHead :global(.t-support) {
+  max-width: 46em;
+}
+
+.sectionTitle {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 450;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 56px 72px;
+  padding-top: clamp(56px, 7vw, 96px);
+}
+
+.pair section > :global(.t-support) {
+  margin-top: 8px;
+  max-width: 40em;
+}
+
+.pair section > :global(.t-label) {
+  margin-top: 14px;
+  max-width: 44em;
+}
+
+.pair section > :global(.btn) {
+  margin-top: 16px;
+}
+
+.emptyRow {
+  padding: 18px 0;
+  border-top: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair);
+  color: var(--fg-2);
+}
+
+.pair .emptyRow {
+  margin-top: 22px;
+}
+
+/* --- what moved: one row per movement, sender on the left, receiver on the right --- */
+
+.moves {
+  border-top: 1px solid var(--fg);
+}
+
+.moves > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.moves > .movesHead {
+  padding: 10px 0;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.movesHead span:nth-child(3) {
+  text-align: center;
+}
+
+.order {
+  align-self: start;
+  padding-top: 3px;
+}
+
+.party {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.party > :first-child {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 450;
+}
+
+.unknown {
+  color: var(--fg-2);
+}
+
+.burnWord {
+  color: var(--burn);
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.amount > :first-child {
+  font-size: 1.0625rem;
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+
+/* The line the value travelled along. It is drawn from the sender's side once. */
+.amount i {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--fg);
+  transform-origin: left center;
+}
+
+.burnRow .amount i {
+  background: var(--burn);
+}
+
+.burnRow .amount > :first-child {
+  color: var(--burn);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .amount i {
+    animation: travel 620ms var(--ease-out) both;
+    animation-delay: calc(120ms + var(--i) * 110ms);
+  }
+}
+
+@keyframes travel {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* --- balance changes and details ------------------------------------------------- */
+
+.table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  border-top: 1px solid var(--fg);
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: 12px 0 12px 20px;
+  border-bottom: 1px solid var(--hair);
+  text-align: right;
+  vertical-align: baseline;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.table thead th {
+  font-size: var(--size-label);
+  font-weight: 400;
+  color: var(--fg-3);
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.pos {
+  color: var(--in);
+}
+
+.details {
+  margin-top: 22px;
+  border-top: 1px solid var(--fg);
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+}
+
+.details dt {
+  color: var(--fg-3);
+  font-size: var(--size-support);
+  padding-top: 1px;
+}
+
+.details dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-width: 0;
+}
+
+.details .stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.stack > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.memo {
+  overflow-wrap: anywhere;
+}
+
+/* --- smaller screens --------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 880px) {
+  .header {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .headerSide {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .movesHead {
+    display: none !important;
+  }
+
+  .moves > li {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .moves > li > :nth-child(1) {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .moves > li > :nth-child(3) {
+    grid-row: 1;
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .moves > li > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .moves > li > :nth-child(4) {
+    grid-row: 3;
+    grid-column: 2;
+  }
+
+  /* Sender and receiver, one under the other, each with its word in front. */
+  .moves > li > .party {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 1px 0;
+  }
+
+  .moves > li > .party::before {
+    grid-row: 1 / span 2;
+    padding-top: 2px;
+    font-size: var(--size-label);
+    color: var(--fg-3);
+  }
+
+  .moves > li > :nth-child(2)::before {
+    content: "From";
+  }
+
+  .moves > li > :nth-child(4)::before {
+    content: "To";
+  }
+
+  .moves > li > .party > * {
+    grid-column: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 880px) {
+  .context {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .facts {
+    width: 100%;
+  }
+
+  .facts > div {
+    flex: 1;
+    padding: 0 14px;
+  }
+
+  .facts dd {
+    font-size: 1.0625rem;
+  }
+
+  .details > div {
+    grid-template-columns: 1fr;
+  }
+}

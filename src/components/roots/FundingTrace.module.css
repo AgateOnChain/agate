@@ -1,0 +1,178 @@
+.trace {
+  padding-top: clamp(56px, 7vw, 96px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 40px;
+}
+
+.title {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 450;
+}
+
+.lead {
+  margin-top: 8px;
+  max-width: 46em;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.acts {
+  display: flex;
+  gap: 8px;
+}
+
+/* --- the chain: one root running down, a node for every address ----------- */
+
+.chain {
+  margin-top: 26px;
+  border-top: 1px solid var(--fg);
+  padding-top: 26px;
+}
+
+.chain > li {
+  position: relative;
+  padding: 0 0 30px 34px;
+}
+
+.chain > li:last-child {
+  padding-bottom: 6px;
+}
+
+/* The node. */
+.chain > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  background: var(--bg);
+  animation: node var(--t-panel) var(--ease-out) both;
+}
+
+.chain > li[data-first]::before {
+  background: var(--fg);
+}
+
+.chain > li[data-end]::before {
+  border-color: var(--held);
+}
+
+/* The root from this node down to the next one. */
+.chain > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 20px;
+  bottom: -1px;
+  width: 1.5px;
+  background: var(--fg);
+  transform-origin: top;
+  animation: root 700ms var(--ease-out) both;
+}
+
+@keyframes root {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes node {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.who {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+
+.who > strong,
+.who > a {
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.who > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.step {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.addr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: var(--size-support);
+}
+
+.fact,
+.reading,
+.problem,
+.ending {
+  margin-top: 10px;
+  max-width: 50em;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.fact strong {
+  font-weight: 500;
+  color: var(--in);
+}
+
+.reading {
+  color: var(--fg-3);
+}
+
+.problem {
+  color: var(--burn);
+}
+
+.problem button {
+  color: var(--fg);
+}
+
+.ending {
+  padding: 10px 14px;
+  border: 1px solid var(--hair-strong);
+  background: var(--bg-2);
+}
+
+.caution {
+  margin-top: 22px;
+  max-width: 50em;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain > li::before,
+  .chain > li::after {
+    animation: none;
+  }
+}
