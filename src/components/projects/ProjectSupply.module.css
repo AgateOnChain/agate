@@ -1,0 +1,70 @@
+.reading {
+  padding: 28px 0;
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.figure {
+  padding: 26px 0 30px;
+}
+
+.segment {
+  display: inline-flex;
+  margin-bottom: 18px;
+}
+
+.segment button {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 0.875rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--hair-strong);
+  transition:
+    background var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    border-color var(--t-hover) var(--ease-out);
+}
+
+.segment button + button {
+  margin-left: -1px;
+}
+
+.segment button:hover {
+  background: var(--bg-2);
+}
+
+.segment button[aria-pressed="true"] {
+  position: relative;
+  color: var(--on-solid);
+  background: var(--solid);
+  border-color: var(--solid);
+}
+
+.big {
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+
+.big small {
+  font-family: var(--font-mono);
+  font-size: var(--size-support);
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--fg-3);
+}
+
+.caption {
+  margin-top: 12px;
+  max-width: 50em;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.burn {
+  color: var(--burn);
+}

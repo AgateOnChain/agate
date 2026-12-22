@@ -1,0 +1,39 @@
+.facts {
+  border-top: 1px solid var(--fg);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.32fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.facts dt {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  letter-spacing: -0.012em;
+}
+
+.facts dd small {
+  flex-basis: 100%;
+  font-size: var(--size-support);
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--fg-2);
+}
+
+@media (max-width: 560px) {
+  .facts > div {
+    grid-template-columns: 1fr;
+  }
+}
