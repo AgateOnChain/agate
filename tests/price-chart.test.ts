@@ -1,10 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Candle } from "@/lib/market/candles";
-import { candleSize, candleWords, layoutChart, mergeCandles, nearestMark, priceTicks, shortUtc, sizeLabel, summarize, timeTicks } from "@/lib/market/chart";
+import { axisPrice, candleSize, candleWords, cursorLabels, cursorStep, layoutChart, mergeCandles, nearestMark, priceDecimals, priceTicks, shortUtc, sizeLabel, summarize, timeTicks, type ChartLayout } from "@/lib/market/chart";
 import { climb, HOUR, NOW } from "./support/market-answers";
 
 const DAY = 24 * HOUR;
+/** The price a label of the axis says. */
+const said = (label: string) => Number(label.replace(/[$,]/g, ""));
 /** Candles oldest first, as the chart gets them. */
 const rising = (count: number, step = HOUR, end = NOW) => climb(count, step, end).reverse();
 
@@ -197,6 +199,27 @@ describe("words", () => {
   });
 });
 
+describe("priceDecimals", () => {
+  const at = (...lows: number[]): Candle[] => lows.map((low, i) => [NOW + i * HOUR, low * 1.1, low * 1.2, low, low * 1.05, 1]);
+
+  it("gives the lowest price of a history four digits that count, so every price in a column lines up", () => {
+    expect(priceDecimals(at(0.003869, 0.061))).toBe(6);
+    expect(priceDecimals(at(0.061, 0.003869, 0.5))).toBe(6);
+    expect(priceDecimals(at(1.234))).toBe(3);
+    // It is the low of a candle that counts, however far above it the candle reached.
+    expect(priceDecimals([[NOW, 0.5, 2, 0.008, 1, 1]])).toBe(6);
+    expect(priceDecimals(at(0.00000001234))).toBe(11);
+    expect(axisPrice(0.00395, priceDecimals(at(0.003869)))).toBe("$0.003950");
+  });
+
+  it("never writes money with fewer than two decimals, or with more than a browser can", () => {
+    expect(priceDecimals(at(152.3))).toBe(2);
+    expect(priceDecimals(at(98000))).toBe(2);
+    expect(priceDecimals(at(1e-30))).toBe(18);
+    expect(priceDecimals([])).toBe(2);
+  });
+});
+
 describe("layoutChart", () => {
   const BOX = { width: 1300, height: 360 };
 
@@ -264,7 +287,7 @@ describe("layoutChart", () => {
       HOUR,
       BOX,
     )!;
-    expect(layout.priceTicks.map((tick) => tick.label)).toEqual(["$0", "$25", "$50", "$75", "$100"]);
+    expect(layout.priceTicks.map((tick) => tick.label)).toEqual(["$0", "$20", "$40", "$60", "$80", "$100"]);
     expect(layout.priceTicks[0].y).toBeCloseTo(layout.plot.top + layout.plot.height, 5);
   });
 
@@ -279,7 +302,7 @@ describe("layoutChart", () => {
       BOX,
     )!;
     for (const m of steady.marks) expect(m.wickBottom - m.wickTop).toBeLessThan(steady.plot.height * 0.05);
-    expect(steady.priceTicks.map((tick) => tick.label)).toEqual(["$0.9950", "$0.9975", "$1.0000", "$1.0025", "$1.0050"]);
+    expect(steady.priceTicks.map((tick) => tick.label)).toEqual(["$0.996", "$0.998", "$1.000", "$1.002", "$1.004"]);
 
     // Two prices that differ in the last digit a computer can hold are one price.
     const hair = layoutChart([[t, 1e-9, 1.0000000000000003e-9, 1e-9, 1e-9, 0]], HOUR, { width: 277, height: 220 })!;
@@ -287,6 +310,61 @@ describe("layoutChart", () => {
       expect(tick.y).toBeGreaterThanOrEqual(hair.plot.top);
       expect(tick.y).toBeLessThanOrEqual(hair.plot.top + hair.plot.height);
       expect(tick.label.length).toBeLessThan(20);
+    }
+  });
+
+  it("draws more lines on a tall chart than on a low one, and more marks of time on a wide one", () => {
+    const candles = rising(168);
+    const tall = layoutChart(candles, HOUR, { width: 1300, height: 460 })!;
+    const low = layoutChart(candles, HOUR, { width: 1300, height: 220 })!;
+    expect(tall.priceTicks.length).toBeGreaterThan(low.priceTicks.length);
+    expect(low.priceTicks.length).toBeGreaterThanOrEqual(2);
+
+    const narrow = layoutChart(candles, HOUR, { width: 350, height: 260 })!;
+    expect(tall.timeTicks.length).toBeGreaterThan(narrow.timeTicks.length);
+    // A phone still names more than one day of a week.
+    expect(narrow.timeTicks.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("still lays out a box far smaller than any screen gives it", () => {
+    const tiny = layoutChart(rising(24), HOUR, { width: 90, height: 60 })!;
+    expect(tiny.priceTicks.length).toBeGreaterThanOrEqual(1);
+    for (const tick of tiny.priceTicks) {
+      expect(Number.isFinite(tick.y)).toBe(true);
+      // Its lines are still at round prices, and each label says the price of its line.
+      expect(said(tick.label)).toBe(tick.value);
+    }
+    for (const m of tiny.marks) expect(Number.isFinite(m.x) && Number.isFinite(m.wickTop) && Number.isFinite(m.bodyTop)).toBe(true);
+  });
+
+  it("writes the prices of its axis with one number of decimals, and has room for a price one digit finer", () => {
+    expect(axisPrice(1.23456, 2)).toBe("$1.23");
+    expect(axisPrice(1234.5, 0)).toBe("$1,235");
+    expect(axisPrice(0.00045, 5)).toBe("$0.00045");
+    // No browser is asked for more decimals than every one of them can write.
+    expect(axisPrice(1e-22, 25)).toBe("$0." + "0".repeat(20));
+    expect(axisPrice(5, -1)).toBe("$5");
+
+    const t = NOW - 3 * HOUR;
+    const histories: Candle[][] = [
+      rising(168),
+      // The price climbs past the highest line of the axis and gains a digit before the point.
+      [
+        [t, 8.6, 9.4, 8.5, 9.2, 10],
+        [t + HOUR, 9.2, 10.4, 9.1, 10.3, 10],
+      ],
+      [
+        [t, 0.0004512, 0.00047, 0.00044, 0.0004611, 10],
+        [t + HOUR, 0.0004611, 0.00049, 0.00045, 0.0004499, 10],
+      ],
+      [[t, 71000, 990000, 70500, 985123, 10]],
+    ];
+    for (const candles of histories) {
+      const layout = layoutChart(candles, HOUR, BOX)!;
+      expect(layout.priceTicks.map((tick) => tick.label)).toEqual(layout.priceTicks.map((tick) => axisPrice(tick.value, layout.decimals)));
+      for (const c of candles) {
+        for (const price of [c[1], c[2], c[3], c[4]]) expect(axisPrice(price, layout.decimals + 1).length * 7 + 14).toBeLessThanOrEqual(layout.gutter);
+      }
     }
   });
 
@@ -336,6 +414,12 @@ describe("layoutChart", () => {
             expect(tick.y).toBeLessThanOrEqual(plot.top + plot.height + EPS);
           }
           expect(new Set(layout.priceTicks.map((t) => t.label)).size).toBe(layout.priceTicks.length);
+          for (const tick of layout.priceTicks) expect(Math.abs(said(tick.label) - tick.value)).toBeLessThanOrEqual(1e-9 * tick.value);
+          // Lines of the price axis keep room for their labels, and so do the marks of time.
+          for (let i = 1; i < layout.priceTicks.length; i++) expect(layout.priceTicks[i - 1].y - layout.priceTicks[i].y).toBeGreaterThanOrEqual(24);
+          for (let i = 1; i < layout.timeTicks.length; i++) expect(layout.timeTicks[i].x - layout.timeTicks[i - 1].x).toBeGreaterThanOrEqual(40);
+          // The strip at the right holds every label of a line, unless it had to stop at 45% of a narrow chart.
+          if (layout.gutter < Math.floor(width * 0.45)) for (const tick of layout.priceTicks) expect(tick.label.length * 7 + 14).toBeLessThanOrEqual(layout.gutter);
           for (const tick of layout.timeTicks) {
             expect(tick.x).toBeGreaterThanOrEqual(plot.left - EPS);
             expect(tick.x).toBeLessThanOrEqual(plot.left + plot.width + EPS);
@@ -357,5 +441,183 @@ describe("nearestMark", () => {
     const between = (layout.marks[2].x + layout.marks[3].x) / 2;
     expect([2, 3]).toContain(nearestMark(layout, between));
     expect(nearestMark(layout, between + 1)).toBe(3);
+  });
+});
+
+describe("cursorLabels", () => {
+  const BOX = { width: 1000, height: 320 };
+  const t = NOW - 2 * HOUR;
+  /** The height a price is drawn at, read off two lines of the price axis. */
+  const heightOf = (layout: ChartLayout, price: number) => {
+    const [a, b] = layout.priceTicks;
+    return a.y + ((price - a.value) / (b.value - a.value)) * (b.y - a.y);
+  };
+  /** From where to where a label of the time axis reaches, at seven pixels a character. */
+  const reach = (tick: ChartLayout["timeTicks"][number]) => {
+    const wide = tick.label.length * 7;
+    return tick.anchor === "start" ? [tick.x, tick.x + wide] : tick.anchor === "end" ? [tick.x - wide, tick.x] : [tick.x - wide / 2, tick.x + wide / 2];
+  };
+
+  it("draws its level at the close of the candle under it, whichever way the candle went", () => {
+    const two = layoutChart(
+      [
+        [t, 1, 1.2, 0.9, 1.1, 10],
+        [t + HOUR, 1.1, 1.15, 0.5, 0.6, 30],
+      ],
+      HOUR,
+      BOX,
+    )!;
+    expect(cursorLabels(two, 0, BOX.width).y).toBeCloseTo(heightOf(two, 1.1), 6);
+    expect(cursorLabels(two, 1, BOX.width).y).toBeCloseTo(heightOf(two, 0.6), 6);
+  });
+
+  it("keeps its price label inside the price strip when the close sits at the strip's edge", () => {
+    // The price fell to nearly nothing: the close is at the very foot of the strip.
+    const fell = layoutChart(
+      [
+        [t, 100, 100, 99, 99, 1],
+        [t + HOUR, 99, 99, 0.001, 0.001, 1],
+      ],
+      HOUR,
+      BOX,
+    )!;
+    expect(cursorLabels(fell, 1, BOX.width).y).toBe(fell.plot.top + fell.plot.height - 9);
+    // A chart too low to leave that much air above its highest close.
+    const low = layoutChart([[t, 1, 2, 1, 2, 1]], HOUR, { width: 1000, height: 120 })!;
+    expect(cursorLabels(low, 0, 1000).y).toBe(low.plot.top + 9);
+  });
+
+  it("writes the close one digit finer than the axis", () => {
+    const layout = layoutChart(rising(48), HOUR, BOX)!;
+    expect(layout.decimals).toBe(1);
+    expect(cursorLabels(layout, 47, BOX.width).price).toBe("$1.48");
+    const large = layoutChart([[t, 71000, 990000, 70500, 985123.25, 10]], HOUR, BOX)!;
+    expect(cursorLabels(large, 0, BOX.width).price).toBe("$985,123.3");
+  });
+
+  it("names the candle's time under it, and keeps that label inside the chart at both ends", () => {
+    const layout = layoutChart(rising(48), HOUR, BOX)!;
+    const mid = cursorLabels(layout, 20, BOX.width);
+    expect(mid.time.text).toBe("22 Dec, 08:00");
+    expect(mid.time.width).toBe(13 * 7 + 14);
+    expect(mid.time.left + mid.time.width / 2).toBeCloseTo(layout.marks[20].x, 6);
+    expect(cursorLabels(layout, 0, BOX.width).time.left).toBe(0);
+    // One candle in a chart barely wider than the label: it sits at the right, and the label stops at the edge.
+    const slim = layoutChart([[t, 1, 2, 1, 2, 1]], HOUR, { width: 110, height: 320 })!;
+    const last = cursorLabels(slim, 0, 110);
+    expect(last.time.left + last.time.width).toBe(110);
+  });
+
+  it("has a label of the price axis make way where its own would sit on it, and no other", () => {
+    const layout = layoutChart(rising(48), HOUR, BOX)!;
+    const line = layout.priceTicks[1];
+    // The candle that closed on that line, and one that closed midway between two lines.
+    const on = layout.candles.findIndex((c) => Math.abs(c[4] - line.value) < 1e-9);
+    expect(on).toBeGreaterThan(0);
+    expect(cursorLabels(layout, on, BOX.width).hiddenPrices).toEqual([line.value]);
+    const midway = (layout.priceTicks[1].value + layout.priceTicks[2].value) / 2;
+    const between = layout.candles.findIndex((c) => Math.abs(c[4] - midway) < 1e-9);
+    expect(between).toBeGreaterThan(0);
+    expect(cursorLabels(layout, between, BOX.width).hiddenPrices).toEqual([]);
+  });
+
+  it("has the labels of the time axis under its own make way, and keeps the others", () => {
+    const layout = layoutChart(rising(168), HOUR, { width: 1300, height: 360 })!;
+    const newest = cursorLabels(layout, 167, 1300);
+    const lastTick = layout.timeTicks[layout.timeTicks.length - 1];
+    expect(newest.hiddenTimes).toContain(lastTick.time);
+    expect(newest.hiddenTimes).not.toContain(layout.timeTicks[0].time);
+    expect(newest.hiddenTimes.length).toBeLessThanOrEqual(2);
+
+    // The first label starts at its mark instead of being centred on it, and makes way by where it really stands:
+    // here the cursor's label begins inside its second half, which a centred label would not reach.
+    const first = layout.timeTicks[0];
+    expect(first.anchor).toBe("start");
+    const half = (first.label.length * 7) / 2;
+    const near = layout.marks.findIndex((m) => m.x - 52.5 > first.x + half + 6 && m.x - 52.5 < first.x + 2 * half);
+    expect(near).toBeGreaterThan(-1);
+    expect(cursorLabels(layout, near, 1300).hiddenTimes).toContain(first.time);
+  });
+
+  it("anchors the first and the last label of the time axis so that neither leaves the plot", () => {
+    for (const width of [350, 700, 1300]) {
+      const layout = layoutChart(rising(168), HOUR, { width, height: 300 })!;
+      for (const tick of layout.timeTicks) {
+        const [from, to] = reach(tick);
+        expect(from).toBeGreaterThanOrEqual(layout.plot.left);
+        expect(to).toBeLessThanOrEqual(layout.plot.left + layout.plot.width);
+      }
+    }
+  });
+
+  it("never lets a label of an axis and one of its own share a place, and never hides one without need", async () => {
+    const price = fc.double({ min: 1e-6, max: 1e5, noNaN: true });
+    await fc.assert(
+      fc.property(
+        fc.array(fc.tuple(price, price, price, price), { minLength: 1, maxLength: 168 }),
+        fc.integer({ min: 320, max: 1500 }),
+        fc.integer({ min: 240, max: 460 }),
+        fc.nat(),
+        (values, width, height, pick) => {
+          const candles: Candle[] = values.map((four, i) => {
+            const [l, o, c, h] = [...four].sort((x, y) => x - y);
+            return [NOW - (values.length - i) * HOUR, i % 2 ? o : c, h, l, i % 2 ? c : o, 5];
+          });
+          const layout = layoutChart(candles, HOUR, { width, height })!;
+          const index = pick % layout.marks.length;
+          const labels = cursorLabels(layout, index, width);
+          const { plot } = layout;
+
+          expect(labels.y).toBeGreaterThanOrEqual(plot.top + 9);
+          expect(labels.y).toBeLessThanOrEqual(plot.top + plot.height - 9);
+          expect(labels.time.left).toBeGreaterThanOrEqual(0);
+          expect(labels.time.left + labels.time.width).toBeLessThanOrEqual(width);
+          // Under the candle unless an edge of the chart is in the way.
+          const centred = layout.marks[index].x - labels.time.width / 2;
+          if (centred >= 0 && centred + labels.time.width <= width) expect(labels.time.left).toBeCloseTo(centred, 6);
+
+          for (const tick of layout.priceTicks) {
+            // A label of the axis is 12 pixels high around its line, the cursor's reaches 9 above and 10 below its level.
+            const apart = tick.y + 6 <= labels.y - 9 || tick.y - 6 >= labels.y + 10;
+            if (!labels.hiddenPrices.includes(tick.value)) expect(apart).toBe(true);
+            else expect(Math.abs(tick.y - labels.y)).toBeLessThan(16);
+          }
+          for (const tick of layout.timeTicks) {
+            const [from, to] = reach(tick);
+            const apart = to <= labels.time.left || from >= labels.time.left + labels.time.width;
+            if (!labels.hiddenTimes.includes(tick.time)) expect(apart).toBe(true);
+            // Hidden only when it comes within six pixels of the cursor's label.
+            else expect(to > labels.time.left - 6 && from < labels.time.left + labels.time.width + 6).toBe(true);
+          }
+        },
+      ),
+      { numRuns: 300 },
+    );
+  });
+});
+
+describe("cursorStep", () => {
+  it("steps to the neighbouring candle with the arrow keys, and stops at either end", () => {
+    expect(cursorStep(5, "ArrowLeft", 10)).toBe(4);
+    expect(cursorStep(5, "ArrowRight", 10)).toBe(6);
+    expect(cursorStep(0, "ArrowLeft", 10)).toBe(0);
+    expect(cursorStep(9, "ArrowRight", 10)).toBe(9);
+    // Up and down move the way a slider does: up is the later candle.
+    expect(cursorStep(5, "ArrowUp", 10)).toBe(6);
+    expect(cursorStep(5, "ArrowDown", 10)).toBe(4);
+  });
+
+  it("jumps to the first and the newest candle, and by ten with the page keys", () => {
+    expect(cursorStep(5, "Home", 30)).toBe(0);
+    expect(cursorStep(5, "End", 30)).toBe(29);
+    expect(cursorStep(15, "PageUp", 30)).toBe(25);
+    expect(cursorStep(15, "PageDown", 30)).toBe(5);
+    expect(cursorStep(25, "PageUp", 30)).toBe(29);
+    expect(cursorStep(5, "PageDown", 30)).toBe(0);
+  });
+
+  it("leaves every other key to the page", () => {
+    for (const key of ["Tab", "Enter", " ", "a", "Escape", "constructor", "toString"]) expect(cursorStep(5, key, 10)).toBeNull();
+    expect(cursorStep(0, "ArrowRight", 0)).toBeNull();
   });
 });

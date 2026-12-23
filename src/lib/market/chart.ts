@@ -149,6 +149,22 @@ export function candleWords(candle: Candle, size: number): string {
   return `${shortUtc(time)}, ${sizeLabel(size)}: open ${usdPrice(open)}, high ${usdPrice(high)}, low ${usdPrice(low)}, close ${usdPrice(close)}, volume ${usdCompact(volume)}`;
 }
 
+/** A price as the axis writes it: always with the same number of decimals, so its labels line up. */
+export function axisPrice(value: number, decimals: number): string {
+  const digits = Math.min(20, Math.max(0, decimals));
+  return "$" + value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/**
+ * The decimals to write every price of a history with: enough to give its lowest price four digits
+ * that count, so the prices of a column line up and a figure under a moving cursor keeps its width.
+ */
+export function priceDecimals(candles: Candle[]): number {
+  let low = Infinity;
+  for (const c of candles) low = Math.min(low, c[3]);
+  return Math.min(18, Math.max(2, 3 - Math.floor(Math.log10(low))));
+}
+
 export interface ChartBox {
   width: number;
   height: number;
@@ -179,21 +195,28 @@ export interface ChartLayout {
   plot: { left: number; top: number; width: number; height: number };
   /** The strip below it for the volume bars. */
   volume: { top: number; height: number };
-  /** Width of the strip at the right that holds the price labels. */
+  /** Width of the strip at the right that holds the price labels. Any price of the chart fits it with one decimal more. */
   gutter: number;
+  /** The decimals the price axis is written with. */
+  decimals: number;
   /** The period the width stands for, in seconds. */
   from: number;
   to: number;
   priceTicks: { value: number; y: number; label: string }[];
-  timeTicks: { time: number; x: number; label: string }[];
+  /** Each label is centred on its mark, except where that would take it out of the plot. */
+  timeTicks: { time: number; x: number; label: string; anchor: "start" | "middle" | "end" }[];
 }
 
 /** Room under the chart for the time labels. */
 export const CHART_AXIS = 24;
 const TOP = 8;
 const GAP = 10;
-/** About the width of a digit of the axis labels, in pixels. */
+/** About the width of a character of the axis labels, in pixels. */
 const CHAR = 7;
+/** The room a label of the cursor keeps on each side of its text. */
+const LABEL_PAD = 7;
+/** How near a label of an axis may come to one of the cursor's before it makes way. */
+const LABEL_AIR = 6;
 
 /**
  * Places `source`, candles of `step` seconds oldest first, in a chart of the given size.
@@ -213,15 +236,20 @@ export function layoutChart(source: Candle[], step: number, box: ChartBox): Char
   const air = Math.max((high - low) * 0.08, high * 0.005);
   const ceiling = high + air;
   const floor = Math.max(0, low - air);
-  const ticks = priceTicks(floor, ceiling);
-  const format = new Intl.NumberFormat("en-US", { minimumFractionDigits: ticks.decimals, maximumFractionDigits: ticks.decimals });
-  const labels = ticks.values.map((v) => "$" + format.format(v));
 
-  const longest = labels.reduce((n, label) => Math.max(n, label.length), 0);
-  const gutter = Math.min(Math.ceil(longest * CHAR + 14), Math.floor(box.width * 0.45));
+  // From the top: the prices, a gap, the volume bars, the time labels.
   const inner = box.height - CHART_AXIS - TOP;
   const volumeHeight = Math.round(inner * 0.18);
-  const plot = { left: 0, top: TOP, width: box.width - gutter, height: inner - volumeHeight - GAP };
+  const plotHeight = inner - volumeHeight - GAP;
+  // A taller chart has room for more lines: about one for every 56 pixels.
+  const ticks = priceTicks(floor, ceiling, Math.max(2, Math.round(plotHeight / 56)));
+  const labels = ticks.values.map((v) => axisPrice(v, ticks.decimals));
+
+  // The price under the cursor is written one digit finer than the lines. The longest such price is the highest,
+  // and no label of a line is longer than it.
+  const longest = axisPrice(ceiling, ticks.decimals + 1).length;
+  const gutter = Math.min(Math.ceil(longest * CHAR + 2 * LABEL_PAD), Math.floor(box.width * 0.45));
+  const plot = { left: 0, top: TOP, width: box.width - gutter, height: plotHeight };
   const volume = { top: plot.top + plot.height + GAP, height: volumeHeight };
 
   const span = Math.max(source[source.length - 1][0] + step - source[0][0], MIN_SLOTS * step);
@@ -261,10 +289,64 @@ export function layoutChart(source: Candle[], step: number, box: ChartBox): Char
     plot,
     volume,
     gutter,
+    decimals: ticks.decimals,
     from,
     to,
     priceTicks: ticks.values.map((value, i) => ({ value, y: y(value), label: labels[i] })),
-    timeTicks: timeTicks(from, to, Math.max(2, Math.floor(plot.width / 84))).map((tick) => ({ ...tick, x: plot.left + ((tick.time - from) / (to - from)) * plot.width })),
+    timeTicks: timeTicks(from, to, Math.floor(plot.width / 64)).map((tick) => {
+      const x = plot.left + ((tick.time - from) / (to - from)) * plot.width;
+      const half = (tick.label.length * CHAR) / 2;
+      return { ...tick, x, anchor: x - half < plot.left ? "start" : x + half > plot.left + plot.width ? "end" : "middle" };
+    }),
+  };
+}
+
+/** From where to where the label of a mark of the time axis reaches. */
+function reach(tick: ChartLayout["timeTicks"][number]): [number, number] {
+  const wide = tick.label.length * CHAR;
+  if (tick.anchor === "start") return [tick.x, tick.x + wide];
+  if (tick.anchor === "end") return [tick.x - wide, tick.x];
+  return [tick.x - wide / 2, tick.x + wide / 2];
+}
+
+/** What the cursor writes onto the two axes, and which of the axes' own labels make way for it. */
+export interface CursorLabels {
+  /** The height of the cursor's level and of its price label: the close of the candle under it, kept inside the price strip. */
+  y: number;
+  /** The close, one digit finer than the axis. Its label fills the strip beside the plot at that height. */
+  price: string;
+  /** The candle's time in UTC, under the candle. */
+  time: { text: string; left: number; width: number };
+  /** Lines of the price axis, by value, whose labels the price label would sit on. */
+  hiddenPrices: number[];
+  /** Marks of the time axis, by time, whose labels the time label would sit on. */
+  hiddenTimes: number[];
+}
+
+export function cursorLabels(layout: ChartLayout, index: number, boxWidth: number): CursorLabels {
+  const { plot } = layout;
+  const mark = layout.marks[index];
+  const candle = layout.candles[index];
+
+  // The label is 19 pixels high around its level, and stays inside the strip.
+  const close = mark.rising ? mark.bodyTop : mark.bodyTop + mark.bodyHeight;
+  const y = Math.min(plot.top + plot.height - 9, Math.max(plot.top + 9, close));
+
+  const time = shortUtc(candle[0]).replace(" UTC", "");
+  const timeWidth = time.length * CHAR + 2 * LABEL_PAD;
+  const left = Math.min(boxWidth - timeWidth, Math.max(0, mark.x - timeWidth / 2));
+
+  return {
+    y,
+    price: axisPrice(candle[4], layout.decimals + 1),
+    time: { text: time, left, width: timeWidth },
+    hiddenPrices: layout.priceTicks.filter((tick) => Math.abs(tick.y - y) < 16).map((tick) => tick.value),
+    hiddenTimes: layout.timeTicks
+      .filter((tick) => {
+        const [from, to] = reach(tick);
+        return to > left - LABEL_AIR && from < left + timeWidth + LABEL_AIR;
+      })
+      .map((tick) => tick.time),
   };
 }
 
@@ -280,4 +362,23 @@ export function nearestMark(layout: ChartLayout, x: number): number {
     else hi = mid;
   }
   return lo > 0 && x - marks[lo - 1].x <= marks[lo].x - x ? lo - 1 : lo;
+}
+
+const STEPS = new Map<string, number>([
+  ["ArrowLeft", -1],
+  ["ArrowDown", -1],
+  ["ArrowRight", 1],
+  ["ArrowUp", 1],
+  ["PageDown", -10],
+  ["PageUp", 10],
+  ["Home", -Infinity],
+  ["End", Infinity],
+]);
+
+/** Where a key moves the cursor from candle `index` of `count`. Null for a key that is not the chart's to answer. */
+export function cursorStep(index: number, key: string, count: number): number | null {
+  if (count <= 0) return null;
+  const by = STEPS.get(key);
+  if (by === undefined) return null;
+  return Math.min(count - 1, Math.max(0, index + by));
 }
