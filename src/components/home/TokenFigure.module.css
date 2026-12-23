@@ -299,12 +299,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* As tall as it is wide: the stone is fitted to the width, so a fixed height would leave air above and below it. */
+  /*
+   * About as tall as a phone is wide: the stone is fitted to the width there, so a fixed height would
+   * leave air above and below it. On a wider screen the picture keeps the full width and stops growing taller.
+   */
   .picture {
-    height: auto;
-    aspect-ratio: 1 / 1;
-    min-height: 320px;
-    max-height: 430px;
+    height: clamp(320px, 100vw - 40px, 430px);
   }
 
   .aside {
