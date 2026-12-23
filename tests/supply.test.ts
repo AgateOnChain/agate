@@ -65,8 +65,8 @@ describe("supply accounting", () => {
       fc.record({ created: fc.constant(created), boughtBack: fc.constant(boughtBack), burned: fc.constant(burned), locked: fc.bigInt({ min: big(0), max: boughtBack - burned }) }),
     );
 
-  it("never loses or invents a token", () => {
-    fc.assert(
+  it("never loses or invents a token", async () => {
+    await fc.assert(
       fc.property(state, (s) => {
         const r = readSupply(s);
         // Everything created is either burned or part of the total.
@@ -83,8 +83,8 @@ describe("supply accounting", () => {
     );
   });
 
-  it("leaves the float untouched by burning or locking what the treasury bought", () => {
-    fc.assert(
+  it("leaves the float untouched by burning or locking what the treasury bought", async () => {
+    await fc.assert(
       fc.property(state, (s) => {
         const before = readSupply({ ...s, burned: big(0), locked: big(0) });
         const after = readSupply(s);

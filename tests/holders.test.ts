@@ -31,9 +31,9 @@ describe("largest accounts of a token", () => {
     expect(c.groups[0].share).toBeNull();
   });
 
-  it("never counts a token twice and never orders a smaller owner first", () => {
+  it("never counts a token twice and never orders a smaller owner first", async () => {
     const rows = fc.array(fc.record({ account: fc.uuid(), owner: fc.option(fc.constantFrom("a", "b", "c", "d", "e", "f", "g"), { nil: null }), amount: fc.bigInt({ min: BigInt(0), max: BigInt("18446744073709551615") }).map(String) }), { maxLength: 20 });
-    fc.assert(
+    await fc.assert(
       fc.property(rows, (list) => {
         const total = list.reduce((s, r) => s + BigInt(r.amount), BigInt(0));
         const c = concentration(list, total + BigInt(1), { a: { kind: "pda" }, b: { kind: "wallet" } });

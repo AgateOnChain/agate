@@ -38,8 +38,8 @@ describe("TtlCache", () => {
     expect(cache.get("c")?.value).toBe(3);
   });
 
-  it("never holds more entries than its cap", () => {
-    fc.assert(
+  it("never holds more entries than its cap", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 8 }), fc.array(fc.string({ maxLength: 3 }), { maxLength: 60 }), (cap, keys) => {
         const cache = new TtlCache<number>(cap);
         for (const k of keys) {
@@ -103,8 +103,8 @@ describe("RateLimiter", () => {
     expect(limiter.check("late")).toBeGreaterThan(0);
   });
 
-  it("never holds a key whose window ended before the previous window began", () => {
-    fc.assert(
+  it("never holds a key whose window ended before the previous window began", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(fc.integer({ min: 0, max: 5 }), fc.integer({ min: 0, max: 90_000 })), { minLength: 1, maxLength: 80 }), (steps) => {
         const c = clock();
         const windowMs = 60_000;

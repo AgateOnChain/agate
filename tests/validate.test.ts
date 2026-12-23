@@ -32,8 +32,8 @@ describe("detectInput", () => {
     expect(detectInput("<script>alert(1)</script>").kind).toBe("invalid");
   });
 
-  it("never throws and never calls arbitrary text an address", () => {
-    fc.assert(
+  it("never throws and never calls arbitrary text an address", async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 120 }), (s) => {
         const d = detectInput(s);
         if (d.kind === "address") expect(isSolanaAddress(d.value)).toBe(true);

@@ -22,8 +22,8 @@ describe("formatUnits", () => {
     expect(formatUnits("-999", 6, { maxFraction: 2 })).toBe("0");
   });
 
-  it("round-trips through parseUnits for any amount and any decimals", () => {
-    fc.assert(
+  it("round-trips through parseUnits for any amount and any decimals", async () => {
+    await fc.assert(
       fc.property(fc.bigInt({ min: big(0), max: big(10) ** big(30) }), fc.integer({ min: 0, max: 18 }), (amount, decimals) => {
         const text = formatUnits(amount, decimals);
         expect(parseUnits(text, decimals)).toBe(amount);
@@ -31,8 +31,8 @@ describe("formatUnits", () => {
     );
   });
 
-  it("never shows more than the real amount when digits are cut", () => {
-    fc.assert(
+  it("never shows more than the real amount when digits are cut", async () => {
+    await fc.assert(
       fc.property(
         fc.bigInt({ min: big(0), max: big(10) ** big(24) }),
         fc.integer({ min: 0, max: 12 }),
@@ -67,8 +67,8 @@ describe("percentOf", () => {
     expect(percentOf("5", "0")).toBeNull();
   });
 
-  it("stays within 0 and 100 for a part of a whole", () => {
-    fc.assert(
+  it("stays within 0 and 100 for a part of a whole", async () => {
+    await fc.assert(
       fc.property(fc.bigInt({ min: big(1), max: big(10) ** big(27) }), fc.double({ min: 0, max: 1, noNaN: true }), (whole, share) => {
         const part = (whole * BigInt(Math.floor(share * 1e6))) / BigInt(1e6);
         const pct = Number(percentOf(part, whole, 4));
@@ -78,8 +78,8 @@ describe("percentOf", () => {
     );
   });
 
-  it("is additive up to truncation: shares of a split never exceed the whole", () => {
-    fc.assert(
+  it("is additive up to truncation: shares of a split never exceed the whole", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.bigInt({ min: big(0), max: big(10) ** big(18) }), { minLength: 1, maxLength: 12 }), (parts) => {
         const whole = parts.reduce((a, b) => a + b, big(0));
         if (whole === big(0)) return;

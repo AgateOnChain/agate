@@ -59,8 +59,8 @@ describe("findLookAlikes", () => {
     expect(findLookAlikes([TEAM, TEAM, OTHER]).size).toBe(0);
   });
 
-  it("agrees with comparing every pair", () => {
-    fc.assert(
+  it("agrees with comparing every pair", async () => {
+    await fc.assert(
       fc.property(
         fc.array(base58(32, 44), { maxLength: 20 }),
         base58(3, 5),
@@ -107,8 +107,8 @@ describe("distinctShort", () => {
     expect(distinctShort(b, [a])).toBe("AAAA…y2BBBB");
   });
 
-  it("never gives two members of a group the same short form, and only ever shows real characters", () => {
-    fc.assert(
+  it("never gives two members of a group the same short form, and only ever shows real characters", async () => {
+    await fc.assert(
       fc.property(base58(4, 4), base58(4, 4), fc.uniqueArray(base58(24, 36), { minLength: 2, maxLength: 5 }), fc.integer({ min: 0, max: 20 }), (head, tail, middles, common) => {
         // Give some middles a common start as well, so the short forms have to grow by different amounts.
         const shared = middles[0].slice(0, common);

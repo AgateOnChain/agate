@@ -248,8 +248,8 @@ function build(list: { slot: number; blockTime: number | null; status: "success"
 }
 
 describe("deriveTreasury on generated histories", () => {
-  it("accounts for every lamport of a claim: sent, sent elsewhere and stayed add up to it", () => {
-    fc.assert(
+  it("accounts for every lamport of a claim: sent, sent elsewhere and stayed add up to it", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { maxLength: 12 }), (list) => {
         const txs = build(list);
         const view = deriveTreasury(ROLES, { [FEE]: whole(txs) }, GEN_KINDS);
@@ -267,8 +267,8 @@ describe("deriveTreasury on generated histories", () => {
     );
   });
 
-  it("puts every transfer of the fee wallet in a claim or in the other list, never in both, and none from failed transactions", () => {
-    fc.assert(
+  it("puts every transfer of the fee wallet in a claim or in the other list, never in both, and none from failed transactions", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { maxLength: 12 }), (list) => {
         const txs = build(list);
         const view = deriveTreasury(ROLES, { [FEE]: whole(txs) }, GEN_KINDS);
@@ -288,8 +288,8 @@ describe("deriveTreasury on generated histories", () => {
     );
   });
 
-  it("is not changed by loading the same transactions again or in another wallet's history", () => {
-    fc.assert(
+  it("is not changed by loading the same transactions again or in another wallet's history", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { maxLength: 10 }), (list) => {
         const txs = build(list);
         const once = deriveTreasury(ROLES, { [FEE]: whole(txs), [BOT]: whole(txs) }, GEN_KINDS);
@@ -303,8 +303,8 @@ describe("deriveTreasury on generated histories", () => {
     );
   });
 
-  it("burn totals equal the burn instructions of the wallets that were read", () => {
-    fc.assert(
+  it("burn totals equal the burn instructions of the wallets that were read", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { maxLength: 12 }), (list) => {
         const txs = build(list);
         const view = deriveTreasury(ROLES, { [FEE]: whole(txs), [BOT]: whole(txs) }, GEN_KINDS);
@@ -323,8 +323,8 @@ describe("deriveTreasury on generated histories", () => {
     );
   });
 
-  it("every lamport the bot received is before a burn or after the latest one, never both", () => {
-    fc.assert(
+  it("every lamport the bot received is before a burn or after the latest one, never both", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { maxLength: 14 }), (list) => {
         const txs = build(list);
         const view = deriveTreasury(ROLES, { [FEE]: whole(txs), [BOT]: whole(txs) }, GEN_KINDS);
@@ -340,8 +340,8 @@ describe("deriveTreasury on generated histories", () => {
     );
   });
 
-  it("the period is the newest of the wallets' oldest loaded slots, and nothing at or before it is counted", () => {
-    fc.assert(
+  it("the period is the newest of the wallets' oldest loaded slots, and nothing at or before it is counted", async () => {
+    await fc.assert(
       fc.property(fc.array(transaction, { minLength: 1, maxLength: 10 }), fc.array(transaction, { minLength: 1, maxLength: 10 }), fc.boolean(), (a, b, botDone) => {
         const feeTxs = build(a);
         const botTxs = build(b).map((t) => ({ ...t, sig: "b" + t.sig }));

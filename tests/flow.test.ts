@@ -11,8 +11,8 @@ describe("allotLines", () => {
     expect(allotLines([big(512320000), big(247322480), big(521157520)], 50)).toEqual([20, 10, 20]);
   });
 
-  it("gives every line away when anything was claimed, and none when nothing was", () => {
-    fc.assert(
+  it("gives every line away when anything was claimed, and none when nothing was", async () => {
+    await fc.assert(
       fc.property(fc.array(amount, { minLength: 1, maxLength: 5 }), fc.integer({ min: 5, max: 80 }), (amounts, lines) => {
         const counts = allotLines(amounts, lines);
         const total = amounts.reduce((a, b) => a + b, big(0));
@@ -22,8 +22,8 @@ describe("allotLines", () => {
     );
   });
 
-  it("draws a part that is not zero with at least one line, and a zero part with none", () => {
-    fc.assert(
+  it("draws a part that is not zero with at least one line, and a zero part with none", async () => {
+    await fc.assert(
       fc.property(fc.array(amount, { minLength: 1, maxLength: 5 }), fc.integer({ min: 5, max: 80 }), (amounts, lines) => {
         const counts = allotLines(amounts, lines);
         amounts.forEach((a, i) => {
@@ -34,8 +34,8 @@ describe("allotLines", () => {
     );
   });
 
-  it("never gives a larger part fewer lines than a smaller one", () => {
-    fc.assert(
+  it("never gives a larger part fewer lines than a smaller one", async () => {
+    await fc.assert(
       fc.property(fc.array(amount, { minLength: 2, maxLength: 5 }), fc.integer({ min: 5, max: 80 }), (amounts, lines) => {
         const counts = allotLines(amounts, lines);
         for (let i = 0; i < amounts.length; i++) {
@@ -47,8 +47,8 @@ describe("allotLines", () => {
     );
   });
 
-  it("stays within one line of the exact share unless a small part had to be kept visible", () => {
-    fc.assert(
+  it("stays within one line of the exact share unless a small part had to be kept visible", async () => {
+    await fc.assert(
       fc.property(fc.array(amount, { minLength: 1, maxLength: 5 }), fc.integer({ min: 5, max: 80 }), (amounts, lines) => {
         const total = amounts.reduce((a, b) => a + b, big(0));
         fc.pre(total > big(0));
@@ -73,8 +73,8 @@ describe("continuingLines", () => {
     expect(continuingLines(20, big(94500000), big(471800000))).toBe(4);
   });
 
-  it("is zero only when nothing moved on, and never more than the part has", () => {
-    fc.assert(
+  it("is zero only when nothing moved on, and never more than the part has", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 60 }), amount, amount, (partLines, portion, whole) => {
         const n = continuingLines(partLines, portion, whole);
         expect(n).toBeGreaterThanOrEqual(0);
@@ -85,8 +85,8 @@ describe("continuingLines", () => {
     );
   });
 
-  it("does not shrink when more moved on", () => {
-    fc.assert(
+  it("does not shrink when more moved on", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 60 }), amount, amount, amount, (partLines, a, b, whole) => {
         fc.pre(whole > big(0));
         const [small, large] = a < b ? [a, b] : [b, a];
