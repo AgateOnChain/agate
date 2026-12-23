@@ -1287,3 +1287,12 @@
     text-align: left;
   }
 }
+
+/* A phone zooms into the page when a field with text under 16px takes focus, and stays zoomed in afterwards. */
+@media (pointer: coarse) {
+  .select select,
+  .find input,
+  .min input {
+    font-size: 1rem;
+  }
+}

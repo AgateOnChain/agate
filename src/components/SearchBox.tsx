@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMedia } from "@/lib/client/media";
 import { addRecent, getRecent, onStorage, type SavedItem } from "@/lib/client/storage";
 import { EXAMPLES, projectByMint, searchProjects } from "@/lib/registry/projects";
 import { shortAddress } from "@/lib/solana/format";
@@ -26,6 +27,9 @@ function recentSnapshot(): SavedItem[] {
   return recentCache.list;
 }
 
+/** What the field asks for, in as many words as the field has room for, so the hint is never cut off. */
+const HINT = { wide: "Wallet, token mint or transaction signature", phone: "Wallet, mint or signature", narrow: "Address or signature" };
+
 export function hrefFor(id: string, kind: "address" | "signature"): string {
   return kind === "signature" ? `/tx/${id}` : `/roots/${id}`;
 }
@@ -48,6 +52,8 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
   const [active, setActive] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const recent = useSyncExternalStore(onStorage, recentSnapshot, () => EMPTY);
+  const phone = useMedia("(max-width: 540px)");
+  const narrow = useMedia("(max-width: 385px)");
 
   const options = useMemo<Option[]>(() => {
     const d = detectInput(value);
@@ -193,7 +199,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
               setActive(-1);
             }
           }}
-          placeholder={placeholder ?? (variant === "nav" ? "Search address or project" : "Wallet, token mint or transaction signature")}
+          placeholder={placeholder ?? (variant === "nav" ? "Search address or project" : narrow ? HINT.narrow : phone ? HINT.phone : HINT.wide)}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"

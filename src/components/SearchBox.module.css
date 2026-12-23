@@ -189,3 +189,23 @@
     display: none;
   }
 }
+
+/* On the narrowest phones the button says what the field is for, and the hint needs the icon's room. */
+@media (max-width: 340px) {
+  .hero .icon,
+  .page .icon {
+    display: none;
+  }
+
+  .hero .submit,
+  .page .submit {
+    padding: 0 10px;
+  }
+}
+
+/* A phone zooms into the page when a field with text under 16px takes focus, and stays zoomed in afterwards. */
+@media (pointer: coarse) {
+  .nav .field input {
+    font-size: 1rem;
+  }
+}
