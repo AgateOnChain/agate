@@ -790,8 +790,9 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const shownSub = found.sub;
       const twoLines = shownSub !== "";
       placed.push(box);
-      if (strong) {
-        ctx.fillStyle = alpha(T.plate, 0.94);
+      // A program account stands where its lines meet, so its label gets a plate and the lines pass behind it.
+      if (strong || n.tier === "hub") {
+        ctx.fillStyle = alpha(T.plate, strong ? 0.94 : 0.9 * a);
         ctx.fillRect(box.x0 - 3, box.y0 - 2, box.x1 - box.x0 + 6, box.y1 - box.y0 + 4);
       }
       ctx.textAlign = align;
