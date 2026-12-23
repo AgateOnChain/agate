@@ -12,9 +12,10 @@ export type PriceResponse = PriceHistory & { source: { name: string; url: string
 const STAND_IN_SECONDS = 30;
 
 /**
- * A token's price history as candles from its first-listed pool. Market data from a
- * third party, not read from the chain: the answer always names its source, its pool
- * and its time. The source allows few calls, so this route can answer "wait".
+ * A token's price history as candles from one pool: the pool the source lists first, or
+ * the one the token's row on the trending list is taken from. Market data from a third
+ * party, not read from the chain: the answer always names its source, its pool and its
+ * time. The source allows few calls, so this route can answer "wait".
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/token/[mint]/price">) {
   const limited = guard(request, "price");
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/token/[m
   try {
     const history = await getPriceHistory(mint);
     const body: PriceResponse = { ...history, source: { ...MARKET_SOURCE } };
-    // A shared cache keeps the answer only as long as this server would: until it is five minutes old.
+    // A shared cache takes the answer for fresh only as long as this server would: until it is five minutes old.
     const left = Math.ceil((history.fetchedAt + PRICE_FRESH_MS - Date.now()) / 1000);
     return ok(body, Math.max(STAND_IN_SECONDS, Math.min(left, PRICE_FRESH_MS / 1000)));
   } catch (err) {

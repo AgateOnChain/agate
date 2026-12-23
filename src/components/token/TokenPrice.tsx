@@ -44,7 +44,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
         Price
       </h2>
       <p className={tokenStyles.intro}>
-        Read from GeckoTerminal for the top pool it lists for this token
+        Read from GeckoTerminal for one pool this token trades in
         {found && (
           <>
             :{" "}
@@ -159,7 +159,7 @@ function Figures({ data }: { data: Traded }) {
         <dt>Traded</dt>
         <dd className="num">{usdCompact(sum.volume)}</dd>
         <dd className={styles.note}>
-          in the {data.candles.length} candles shown, each {data.plan.stepLabel}
+          in the {data.candles.length} candles read, each {data.plan.stepLabel}
         </dd>
       </div>
     </dl>
