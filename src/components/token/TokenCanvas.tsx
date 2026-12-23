@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { alpha, BRAND_COLOURS, TONES } from "@/lib/agate/palette";
 import { bandPoints, seedOf, type StoneShape } from "@/lib/agate/shape";
 import type { GEdge } from "@/lib/graph/model";
+import { DETAIL_SCALE, fitMap, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
 import { flowAt, flowDistance, flowPath, flowTangent, type Point } from "@/lib/token/flow";
 import { firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
 import type { Placed, TokenLayoutOptions } from "@/lib/token/layout";
@@ -98,8 +99,6 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const touches = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
-/** From this zoom up, labels carry their second line. */
-const DETAIL = 0.8;
 /** Below this zoom only the label of the address under the pointer is drawn. */
 const READS = 0.46;
 /** How long one transfer travels during a replay, in transfers. */
@@ -176,25 +175,10 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
   // --- camera ---------------------------------------------------------------
 
   /** How far the map reaches from the core, in world units. */
-  const reachOf = (): number => {
-    let reach = live.current.options.core;
-    for (const p of live.current.positions.values()) reach = Math.max(reach, Math.hypot(p.x, p.y));
-    return reach + 14;
-  };
+  const reachOf = (): number => reachOfMap(live.current.positions.values(), live.current.options.core);
 
   /** The camera that shows the whole map with room for the labels around it. */
-  const cameraForAll = (): Camera | null => {
-    const s = state.current;
-    const { w, h } = s.size;
-    if (w === 0 || h === 0) return null;
-    const reach = reachOf();
-    const lonely = live.current.positions.size <= 1;
-    const padX = lonely ? 24 : w < 560 ? 58 : 118;
-    const padTop = 40;
-    const padBottom = 66;
-    const z = lonely ? 1 : clamp(Math.min((w - padX * 2) / (reach * 2), (h - padTop - padBottom) / (reach * 2)), 0.2, 1.25);
-    return { z, x: w / 2, y: padTop + (h - padTop - padBottom) / 2 };
-  };
+  const cameraForAll = (): Camera | null => fitMap(state.current.size, reachOf(), live.current.positions.size <= 1);
 
   const moveCamera = (target: Camera, animate: boolean) => {
     const s = state.current;
@@ -219,7 +203,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     const s = state.current;
     const px = cx ?? s.size.w / 2;
     const py = cy ?? s.size.h / 2;
-    const z = clamp(s.cam.z * factor, 0.2, 2.8);
+    const z = clamp(s.cam.z * factor, MIN_SCALE, 2.8);
     const k = z / s.cam.z;
     s.cam = { z, x: px - (px - s.cam.x) * k, y: py - (py - s.cam.y) * k };
     s.camTo = null;
@@ -776,7 +760,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       .filter((l) => l.n.tier !== "core")
       .sort((x, y) => Number(y.strong) - Number(x.strong) || RING_ORDER[x.n.tier] - RING_ORDER[y.n.tier] || (x.n.rank ?? 999) - (y.n.rank ?? 999) || weightOfLabel(y.n) - weightOfLabel(x.n));
     const showAll = cam.z >= READS;
-    const showSub = cam.z >= DETAIL;
+    const showSub = cam.z >= DETAIL_SCALE;
     const crowded = isCrowded(L.net.nodes.size);
     for (const item of order) {
       const { n, sx, sy, r, ux, uy, lit, strong } = item;
@@ -1132,7 +1116,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         const cx = (a.x + b.x) / 2;
         const cy = (a.y + b.y) / 2;
-        const z = clamp((pinch.z * dist) / pinch.dist, 0.2, 2.8);
+        const z = clamp((pinch.z * dist) / pinch.dist, MIN_SCALE, 2.8);
         const k = z / s.cam.z;
         s.cam = { z, x: cx - (cx - s.cam.x) * k, y: cy - (cy - s.cam.y) * k };
         s.camTo = null;
