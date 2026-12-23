@@ -436,3 +436,10 @@
     --around-h: clamp(570px, 631px - (100vw - 370px) * 0.55, 653px);
   }
 }
+
+/* On the narrowest phones the lines around the chart wrap once more. */
+@media (max-width: 333px) {
+  .frame {
+    --around-h: 690px;
+  }
+}
