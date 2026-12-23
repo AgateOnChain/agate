@@ -58,6 +58,11 @@ interface Props {
   label: string;
   /** Changing this value fits the whole map into view again. */
   fitKey?: number | string;
+  /**
+   * The map fits its frame and stays there: it has no zoom buttons, is neither dragged nor pinched,
+   * and leaves the wheel to the page. Selecting an address or a line works as ever.
+   */
+  fixed?: boolean;
 }
 
 interface Camera {
@@ -107,15 +112,15 @@ const LANE = 22;
 const RING_ORDER = { core: 0, hub: 1, holder: 2, active: 3 } as const;
 
 /** A token's network as one cut stone: the token at the core, addresses on its bands. */
-export function TokenCanvas({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, replay, onReplay, label, fitKey }: Props) {
+export function TokenCanvas({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, replay, onReplay, label, fitKey, fixed = false }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [announce, setAnnounce] = useState("");
 
   // Everything the animation loop reads lives in one ref, so React renders never restart the loop.
-  const live = useRef({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, onReplay });
+  const live = useRef({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, onReplay, fixed });
   useEffect(() => {
-    live.current = { net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, onReplay };
+    live.current = { net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, onReplay, fixed };
   });
 
   const state = useRef({
@@ -222,11 +227,11 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     s.redraw();
   };
 
-  /** Moves the view only as far as it takes to bring one address into it. */
+  /** Moves the view only as far as it takes to bring one address into it. A fixed map shows them all. */
   const reveal = (id: string) => {
     const s = state.current;
     const p = live.current.positions.get(id);
-    if (!p || s.size.w === 0) return;
+    if (!p || s.size.w === 0 || live.current.fixed) return;
     const cam = s.camTo ?? s.cam;
     const sx = p.x * cam.z + cam.x;
     const sy = p.y * cam.z + cam.y;
@@ -1095,17 +1100,21 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const r = canvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
+    /** The pointer over empty paper: a hand where the map can be dragged. */
+    const idle = () => (live.current.fixed ? "default" : "grab");
     const setHover = (next: TokenSelection | null) => {
       const cur = s.hover;
       if (cur?.type === next?.type && cur?.id === next?.id) return;
       s.hover = next;
       s.redraw();
-      canvas.style.cursor = next ? "pointer" : "grab";
+      canvas.style.cursor = next ? "pointer" : idle();
     };
 
     const onDown = (e: PointerEvent) => {
       const p = local(e);
       pointers.set(e.pointerId, p);
+      // A fixed map is neither dragged nor pinched. The press is still the start of a click.
+      if (live.current.fixed) return;
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), z: s.cam.z };
@@ -1158,7 +1167,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const wasDrag = drag?.moved;
       drag = null;
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-      canvas.style.cursor = s.hover ? "pointer" : "grab";
+      canvas.style.cursor = s.hover ? "pointer" : idle();
       if (wasDrag) return;
       const target = pick(p.x, p.y);
       const now = performance.now();
@@ -1180,7 +1189,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     };
     const onWheel = (e: WheelEvent) => {
       // Plain scrolling belongs to the page. Zoom only on pinch or with Ctrl / Cmd held.
-      if (!(e.ctrlKey || e.metaKey)) return;
+      if (live.current.fixed || !(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       const p = local(e);
       zoomAt(Math.exp(-e.deltaY * 0.01), p.x, p.y);
@@ -1270,19 +1279,19 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         break;
       case "+":
       case "=":
-        zoomAt(1.25);
+        if (!L.fixed) zoomAt(1.25);
         break;
       case "-":
-        zoomAt(0.8);
+        if (!L.fixed) zoomAt(0.8);
         break;
       case "0":
-        fitCamera(true);
+        if (!L.fixed) fitCamera(true);
         break;
     }
   };
 
   return (
-    <div ref={wrapRef} className={styles.wrap}>
+    <div ref={wrapRef} className={fixed ? `${styles.wrap} ${styles.ambient}` : styles.wrap}>
       <canvas
         ref={canvasRef}
         className={styles.canvas}
@@ -1295,17 +1304,19 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
           state.current.redraw();
         }}
       />
-      <div className={styles.zoom}>
-        <button type="button" onClick={() => zoomAt(1.25)} aria-label="Zoom in">
-          <IconPlus />
-        </button>
-        <button type="button" onClick={() => zoomAt(0.8)} aria-label="Zoom out">
-          <IconMinus />
-        </button>
-        <button type="button" onClick={() => fitCamera(true)} aria-label="Fit the map to the view">
-          <IconFit />
-        </button>
-      </div>
+      {!fixed && (
+        <div className={styles.zoom}>
+          <button type="button" onClick={() => zoomAt(1.25)} aria-label="Zoom in">
+            <IconPlus />
+          </button>
+          <button type="button" onClick={() => zoomAt(0.8)} aria-label="Zoom out">
+            <IconMinus />
+          </button>
+          <button type="button" onClick={() => fitCamera(true)} aria-label="Fit the map to the view">
+            <IconFit />
+          </button>
+        </div>
+      )}
       <p className="visually-hidden" aria-live="polite">
         {announce}
       </p>
