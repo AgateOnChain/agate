@@ -3,7 +3,7 @@ import { Emblem } from "@/components/Emblem";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
 import { SupplyFigure } from "@/components/home/SupplyFigure";
-import { ProjectRows } from "@/components/projects/ProjectRows";
+import { TrendingRows } from "@/components/projects/TrendingRows";
 import { SearchBox } from "@/components/SearchBox";
 import { Strata } from "@/components/Strata";
 import { LaunchFacts, PlannedFlow } from "@/components/treasury/OwnTreasury";
@@ -91,6 +91,25 @@ export default function Home() {
         <RootFigure data={own?.roots ?? ROOTS_ILLUSTRATION} recorded={own?.recorded} />
       </section>
 
+      <section className={`page ${styles.section}`} aria-labelledby="trending-title">
+        <header className={styles.head}>
+          <h2 id="trending-title" className="t-section">
+            See what is trading
+            <br />
+            this hour.
+          </h2>
+          <div className={styles.headSide}>
+            <p className="t-lead">The tokens trading hottest on Solana in the last hour. Open one and Agate draws who holds it, who bought and who sold.</p>
+            <p className={styles.headActions}>
+              <Link className="btn btn-line" href="/projects">
+                All projects
+              </Link>
+            </p>
+          </div>
+        </header>
+        <TrendingRows limit={5} />
+      </section>
+
       <section className={`page ${styles.section}`} aria-labelledby="treasury-title">
         <header className={styles.head}>
           <h2 id="treasury-title" className="t-section">
@@ -133,24 +152,6 @@ export default function Home() {
           </div>
         </header>
         <SupplyFigure {...supply} />
-      </section>
-
-      <section className={`page ${styles.section}`} aria-labelledby="projects-title">
-        <header className={styles.head}>
-          <h2 id="projects-title" className="t-section">
-            Discover projects.
-          </h2>
-          <div className={styles.headSide}>
-            <p className="t-lead">Tokens Agate lists by name. Each mint is checked on chain, and each wallet shown is one the project has published itself.</p>
-            <p className={styles.headActions}>
-              <Link className="btn btn-line" href="/projects">
-                All projects
-              </Link>
-            </p>
-          </div>
-        </header>
-        <ProjectRows limit={6} />
-        <p className={styles.footnote}>A listing is not an endorsement. Agate rates no project and is not a partner of any project shown.</p>
       </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="method-title">

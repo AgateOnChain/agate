@@ -8,6 +8,11 @@ export class MarketError extends Error {
   }
 }
 
+/** How long one reading of the source is served to everyone. */
+export const TRENDING_FRESH_MS = 5 * 60_000;
+/** How old a list may be when it stands in for a source that fails. Past that it is no longer "the last hour". */
+export const TRENDING_KEEP_MS = 60 * 60_000;
+
 export interface TrendingSnapshot {
   tokens: TrendingToken[];
   /** When the source was read, in ms. A copy served later keeps this time. */
@@ -35,8 +40,8 @@ export interface ReaderOptions {
  */
 export function createTrendingReader(opts: ReaderOptions): () => Promise<TrendingSnapshot> {
   const now = opts.now ?? Date.now;
-  const freshMs = opts.freshMs ?? 5 * 60_000;
-  const keepMs = opts.keepMs ?? 60 * 60_000;
+  const freshMs = opts.freshMs ?? TRENDING_FRESH_MS;
+  const keepMs = opts.keepMs ?? TRENDING_KEEP_MS;
   const retryMs = opts.retryMs ?? 30_000;
   const maxPages = opts.maxPages ?? 3;
   const limit = opts.limit ?? TRENDING_LIMIT;

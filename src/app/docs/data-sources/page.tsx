@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
+import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
+import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
 import { PROJECTS } from "@/lib/registry/projects";
 import { REQUEST_LIMITS } from "@/lib/server/respond";
 import { PROVIDER_LABEL } from "@/lib/site";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 
 const CONTENTS: [string, string][] = [
   ["providers", "Where the data comes from"],
+  ["market", "Market data"],
   ["finality", "Finalized only"],
   ["freshness", "How fresh it is"],
   ["history", "How far back it reads"],
@@ -90,6 +93,27 @@ export default function Page() {
         )}
         <p>Agate has no database of its own for chain data. Nothing is collected in advance: an address is read when someone opens it.</p>
 
+        <h2 id="market">Market data</h2>
+        <p>
+          One list on Agate is not read from the chain: the {TRENDING_LIMIT} tokens trending in the last hour, on <Link href="/projects">the Projects page</Link> and the home page. Its ranking, prices, volumes and counts of
+          buyers and sellers come from the public interface of{" "}
+          <a href={TRENDING_SOURCE.url} target="_blank" rel="noopener noreferrer">
+            {TRENDING_SOURCE.name}
+          </a>
+          . Agate&apos;s server asks for the list and keeps the answer for {span(TRENDING_FRESH_MS)}, so visitors share one reading and your browser still talks to Agate only.
+        </p>
+        <p>
+          {TRENDING_SOURCE.name} ranks pools, and one token can have many. Agate shows each token once, at the place of its best-ranked pool and with that pool&apos;s figures. Wrapped SOL and the dollar coins are left out,
+          because on such a list they are only the other side of a pair. Names and symbols are passed on as the source reports them.
+        </p>
+        <p>
+          <strong>These figures are a third party&apos;s, not a reading of the chain.</strong> That is why none of them is shown in green, and why a place on the list is neither a recommendation nor a statement about a
+          token. Opening a row reads the token from Solana like any other address.
+        </p>
+        <p>
+          If the list cannot be read, the last one stays up for at most {span(TRENDING_KEEP_MS)}, with the time it was read. After that the page says the list is unavailable and shows no figures.
+        </p>
+
         <h2 id="finality">Finalized only</h2>
         <p>
           Every read asks for the finalized state: transactions, balances and token data. A finalized block can no longer be undone by the network. A transaction you sent a moment ago can be missing for a short while until
@@ -133,6 +157,11 @@ export default function Page() {
                 <td>{span(TTL.metadata)}</td>
                 <td>They rarely change.</td>
               </tr>
+              <tr>
+                <td>The list of trending tokens</td>
+                <td>{span(TRENDING_FRESH_MS)}</td>
+                <td>Its source is free and asks for few requests.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -157,9 +186,9 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups and{" "}
-          {REQUEST_LIMITS.launch} readings of a creation block per minute. The
-          count is held in the server&apos;s memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
+          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups,{" "}
+          {REQUEST_LIMITS.launch} readings of a creation block and {REQUEST_LIMITS.trending} requests for the trending list per minute. The count is held in the server&apos;s memory only and is removed once its minute has
+          passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>
 
         <h2 id="failures">When something cannot be read</h2>

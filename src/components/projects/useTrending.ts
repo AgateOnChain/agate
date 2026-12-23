@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import type { TrendingResponse } from "@/app/api/trending/route";
 import { getJson } from "@/lib/client/api";
+import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 
 /** The server reads the source every five minutes at most, so asking more often shows nothing new. */
-const REFRESH_MS = 5 * 60_000;
+const REFRESH_MS = TRENDING_FRESH_MS;
 /** Past this age a list no longer describes "the last hour" and is taken down. */
-const KEEP_MS = 60 * 60_000;
+const KEEP_MS = TRENDING_KEEP_MS;
 
 export interface TrendingState {
   data: TrendingResponse | null;

@@ -53,6 +53,7 @@ export default function Page() {
           <li>Agate has no accounts and no sign-in, and it never connects to a wallet.</li>
           <li>Agate&apos;s code sets no cookies and loads no analytics, advertising or scripts from other companies.</li>
           <li>An address you look up is sent to Agate&apos;s server, and from there to a Solana RPC provider.</li>
+          <li>The list of trending tokens is fetched by Agate&apos;s server. That request is the same for every visitor and says nothing about you.</li>
           <li>Recent searches and your watchlist are kept in your own browser, not on the server.</li>
         </ul>
 
@@ -91,6 +92,10 @@ export default function Page() {
         <p>
           To show an address, Agate&apos;s server asks a Solana RPC provider about it. The provider receives the address or signature and sees Agate&apos;s server as the sender. It does not receive your IP address or anything
           about your browser. <Link href="/docs/data-sources#providers">The data sources page</Link> lists the providers this deployment uses.
+        </p>
+        <p>
+          The list of trending tokens comes from GeckoTerminal, a market data service. Agate&apos;s server fetches it and shares one copy among all visitors for a few minutes. The request contains no address you looked up,
+          no IP address and nothing else about you, and GeckoTerminal sees Agate&apos;s server as the sender. <Link href="/docs/data-sources#market">The data sources page</Link> describes what is read.
         </p>
 
         <h2 id="cache">The shared cache</h2>
@@ -153,7 +158,7 @@ export default function Page() {
           points={[
             OPEN_LEGAL_POINTS.operator,
             "The legal basis for each kind of processing described above.",
-            "How long the host keeps its logs, and the agreements with the host and the RPC provider.",
+            "How long the host keeps its logs, and the agreements with the host, the RPC provider and the market data source.",
             "Whether data leaves the country or region of the operator, and on what basis.",
             "Whether remembering recent searches by default needs consent in advance.",
             OPEN_LEGAL_POINTS.review,
