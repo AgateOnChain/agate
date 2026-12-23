@@ -31,12 +31,12 @@ A useful report says what you did, what happened and what you expected, with the
 | Every API route checks its input before a request leaves the server. | `src/lib/solana/validate.ts`, `src/app/api/` |
 | Requests are limited per connection. Errors have one fixed shape, and every answer says how long it may be cached. | `src/lib/server/respond.ts` |
 | A provider's own error text goes to the server log. The visitor gets a message written for them. | `src/lib/server/respond.ts` |
-| The server contacts fixed hosts only. It never fetches an address taken from a request, and never loads a token's image or the metadata file a token links to. | `src/lib/solana/rpc.ts`, `src/lib/market/geckoterminal.ts` |
+| The server contacts fixed hosts only. It never fetches a web address taken from a request, and never loads a token's image or the metadata file a token links to. What a request can put into a call to the market source is a Solana address that passed the check. | `src/lib/solana/rpc.ts`, `src/lib/market/geckoterminal.ts` |
 | Every answer carries a Content-Security-Policy that allows this origin and nothing else, and a referrer policy that keeps a looked-up address from other sites. | `next.config.ts`, checked by `tests/headers.test.ts` |
 | No cookies. The browser stores at most three `localStorage` keys, and they never leave the device. | `src/lib/client/storage.ts` |
 
 ## Known limits
 
-- The request limit is counted in the memory of one server process. A host that runs several processes gives a connection its budget on each of them.
+- The request limit is counted in the memory of one server process. A host that runs several processes gives a connection its budget on each of them. The count of calls to the market source is kept the same way, so several processes together can send it more than one would.
 - A connection is recognised by the address the host's proxy reports (`X-Vercel-Forwarded-For`, then `X-Forwarded-For`, then `X-Real-IP`). Behind a proxy that passes on a header the visitor wrote, the limit can be dodged. Run Agate behind a proxy that sets these headers itself.
 - The Content-Security-Policy allows inline scripts, because pages are prerendered and have no request in which a nonce could be made. `docs/decisions.md` has the reasoning.
