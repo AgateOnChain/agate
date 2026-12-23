@@ -59,12 +59,23 @@ export const EMBLEM_BANDS: { outer: number; inner: number; tone: "emerald" | "ja
   { outer: 0.26, inner: 0, tone: "soft" },
 ];
 
-/** Path data for the emblem bands in a square viewBox. Use with fill-rule="evenodd". */
-export function emblemPaths(size = 100, pad = 0.1): { d: string; tone: "emerald" | "jade" | "soft" }[] {
+/**
+ * Room a stone needs around it so that no outline leaves its box. The widest stone the
+ * generator can draw reaches about 1.13 of its radius.
+ */
+export const STONE_PAD = 0.13;
+
+/** Path data for the bands of any stone in a square viewBox, drawn the way the emblem is. Use with fill-rule="evenodd". */
+export function stonePaths(shape: StoneShape, size = 100, pad = STONE_PAD): { d: string; tone: "emerald" | "jade" | "soft" }[] {
   return EMBLEM_BANDS.map((b) => ({
     tone: b.tone,
-    d: bandPath(EMBLEM_SHAPE, b.outer, size, pad) + (b.inner > 0 ? bandPath(EMBLEM_SHAPE, b.inner, size, pad) : ""),
+    d: bandPath(shape, b.outer, size, pad) + (b.inner > 0 ? bandPath(shape, b.inner, size, pad) : ""),
   }));
+}
+
+/** Path data for the emblem bands in a square viewBox. Use with fill-rule="evenodd". */
+export function emblemPaths(size = 100, pad = 0.1): { d: string; tone: "emerald" | "jade" | "soft" }[] {
+  return stonePaths(EMBLEM_SHAPE, size, pad);
 }
 
 export function stoneShape(seed: number): StoneShape {
@@ -132,4 +143,53 @@ export function smoothPath(pts: [number, number][], digits = 2): string {
 export function bandPath(shape: StoneShape, t: number, size = 100, pad = 0.06, samples = 40): string {
   const radius = (size / 2) * (1 - pad);
   return smoothPath(bandPoints(shape, t, size / 2, size / 2, radius, samples));
+}
+
+/** One band of a stone: the area between two outlines. Positions run from the rim (1) to the centre (0). */
+export interface StoneBand {
+  outer: number;
+  inner: number;
+}
+
+export interface StoneMark {
+  shape: StoneShape;
+  /** From the rim inward. The last one is the solid core. */
+  bands: StoneBand[];
+}
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * The mark of an address: a small stone that can be told from its neighbours in a list.
+ * The outline varies too little to read at the size of a row, so a mark varies what can be
+ * read there: whether it has one ring or two, how heavy they are, how large the core is and
+ * in which direction it sits off the middle. The same address always gives the same mark.
+ */
+export function markOf(text: string): StoneMark {
+  const seed = seedOf(text);
+  const r = mulberry32((seed ^ 0x9e3779b9) >>> 0);
+  const shape: StoneShape = { ...stoneShape(seed), drift: 0.2 + r() * 0.14 };
+  const bands: StoneBand[] = [];
+  if (r() < 0.5) {
+    const rim = 0.16 + r() * 0.14;
+    const gap = 0.13 + r() * 0.1;
+    const room = 1 - rim - gap;
+    const core = Math.min(room, 0.2 + r() * 0.34);
+    bands.push({ outer: 1, inner: round3(1 - rim) }, { outer: round3(core), inner: 0 });
+  } else {
+    const rim = 0.13 + r() * 0.08;
+    const ringOuter = 1 - rim - (0.1 + r() * 0.04);
+    const ringInner = ringOuter - (0.125 + r() * 0.1);
+    const room = ringInner - (0.1 + r() * 0.04);
+    const core = Math.min(room, 0.15 + r() * 0.2);
+    bands.push({ outer: 1, inner: round3(1 - rim) }, { outer: round3(ringOuter), inner: round3(ringInner) }, { outer: round3(core), inner: 0 });
+  }
+  return { shape, bands };
+}
+
+/** Path data for a mark in a square viewBox, one path per band. Use with fill-rule="evenodd". */
+export function markPaths(mark: StoneMark, size = 100, pad = STONE_PAD, samples = 28): string[] {
+  const radius = (size / 2) * (1 - pad);
+  const outline = (t: number) => smoothPath(bandPoints(mark.shape, t, size / 2, size / 2, radius, samples), 1);
+  return mark.bands.map((b) => outline(b.outer) + (b.inner > 0 ? outline(b.inner) : ""));
 }
