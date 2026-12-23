@@ -58,7 +58,7 @@ These are read on the server only. Never prefix them with `NEXT_PUBLIC_`.
 
 The browser talks to this site's own API and to nothing else. The API reads finalized transactions over JSON-RPC, turns each one into movements between owners, and returns them with cache headers and a per-connection request limit.
 
-One list is not read from the chain: the trending tokens come from GeckoTerminal's public API. The server fetches that list, checks every field of it and keeps it for five minutes, so all visitors share one reading.
+One list is not read from the chain: the trending tokens come from GeckoTerminal's public API. The server fetches that list, checks every field of it and keeps it for five minutes, so all visitors share one reading. The API is used without a key, which allows a few calls a minute: enough for a preview, see Limits.
 
 ```
 src/app/            pages and the read-only API
@@ -89,7 +89,7 @@ The method is described in full on the site under Docs, and the reasons behind t
 
 ## Checks
 
-- `npm test` needs no network. Parsing, treasury and network tests read recorded mainnet transactions from `tests/fixtures/`. Arithmetic and layout rules are held by property tests. The provider layer runs against stand-ins that limit, fail, hang, answer nothing or keep only part of the history.
+- `npm test` needs no network. Parsing, treasury and network tests read recorded mainnet transactions from `tests/fixtures/`. The market tests read a made-up answer in the source's shape, because the source's terms do not allow keeping its data. Arithmetic and layout rules are held by property tests. The provider layer runs against stand-ins that limit, fail, hang, answer nothing or keep only part of the history.
 - `npm run test:live` reads Solana mainnet. It checks the built-in names and every listed project against the chain and is not part of the default run.
 - On GitHub, [.github/workflows/checks.yml](.github/workflows/checks.yml) runs the type check, the lint, the tests and a production build on every push to `main` and on every pull request. None of them needs a key, and the build reads nothing from the chain.
 - Interface work is looked at in a browser before it is committed: on a narrow and a wide screen, with the keyboard alone and with reduced motion. The scripts for those checks are not part of this repository.
@@ -109,6 +109,7 @@ Keys stay on the server, every API route validates its input and limits requests
 - Public endpoints refuse some requests, the largest accounts of a token among them. The page says so instead of showing a guess.
 - The creation block is read for tokens launched on pump.fun only.
 - The trending list with its prices, volumes and counts is GeckoTerminal's, not a reading of the chain. A place on it is neither a recommendation nor a statement about a token.
+- The trending list is read without a key. Its source allows about five calls a minute for each sending address and does not recommend the keyless interface for production. A public launch needs a CoinGecko key sent from the server, which is not built yet.
 - Agate does not identify people, rate projects or predict prices.
 
 ## Hosting

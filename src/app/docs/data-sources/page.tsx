@@ -113,6 +113,10 @@ export default function Page() {
         <p>
           If the list cannot be read, the last one stays up for at most {span(TRENDING_KEEP_MS)}, with the time it was read. After that the page says the list is unavailable and shows no figures.
         </p>
+        <p>
+          Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. One reading in{" "}
+          {span(TRENDING_FRESH_MS)} stays far below it. The source does not recommend the keyless interface for a launched product, so a key for it is on the list of things to do before launch.
+        </p>
 
         <h2 id="finality">Finalized only</h2>
         <p>
