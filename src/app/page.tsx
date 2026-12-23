@@ -3,6 +3,7 @@ import { Emblem } from "@/components/Emblem";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
 import { SupplyFigure } from "@/components/home/SupplyFigure";
+import { TokenFigure } from "@/components/home/TokenFigure";
 import { TrendingRows } from "@/components/projects/TrendingRows";
 import { SearchBox } from "@/components/SearchBox";
 import { Strata } from "@/components/Strata";
@@ -70,25 +71,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={`page ${styles.section}`} aria-labelledby="roots-title">
+      <section className={`page ${styles.section}`} aria-labelledby="token-title">
         <header className={styles.head}>
-          <h2 id="roots-title" className="t-section">
-            From one wallet
+          <h2 id="token-title" className="t-section">
+            See who holds a token,
             <br />
-            to the wider network.
+            and who just bought.
           </h2>
           <div className={styles.headSide}>
             <p className="t-lead">
-              Paste an address and Agate reads its transactions. Every root is a pair of addresses that exchanged value, with the amounts, the times and the signatures behind it.
+              Paste a mint and Agate draws the token as a cut stone: its pools at the core, the largest holders around them, and every wallet that bought or sold in the transactions it read.
             </p>
             <p className={styles.headActions}>
               <Link className="btn btn-primary" href="/roots">
-                Explore a wallet
+                Open a token
               </Link>
             </p>
           </div>
         </header>
-        <RootFigure data={own?.roots ?? ROOTS_ILLUSTRATION} recorded={own?.recorded} />
+        <TokenFigure />
       </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="trending-title">
@@ -108,6 +109,27 @@ export default function Home() {
           </div>
         </header>
         <TrendingRows limit={5} />
+      </section>
+
+      <section className={`page ${styles.section}`} aria-labelledby="roots-title">
+        <header className={styles.head}>
+          <h2 id="roots-title" className="t-section">
+            From one wallet
+            <br />
+            to the wider network.
+          </h2>
+          <div className={styles.headSide}>
+            <p className="t-lead">
+              Paste an address and Agate reads its transactions. Every root is a pair of addresses that exchanged value, with the amounts, the times and the signatures behind it.
+            </p>
+            <p className={styles.headActions}>
+              <Link className="btn btn-primary" href="/roots">
+                Explore a wallet
+              </Link>
+            </p>
+          </div>
+        </header>
+        <RootFigure data={own?.roots ?? ROOTS_ILLUSTRATION} recorded={own?.recorded} />
       </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="treasury-title">

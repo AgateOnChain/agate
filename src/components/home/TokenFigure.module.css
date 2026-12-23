@@ -1,0 +1,331 @@
+/* The bar, the controls, the caption and the table are the wallet figure's, so the two read as one family. */
+
+.block {
+  --aside: 340px;
+}
+
+/* --- one line for what the picture is doing ------------------------------- */
+
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 3.2em;
+  padding-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.hint,
+.count {
+  color: var(--fg-3);
+}
+
+.hint {
+  font-size: var(--size-support);
+}
+
+.count {
+  flex: none;
+  font-size: var(--size-support);
+}
+
+/* --- the picture, and what it shows beside it ------------------------------ */
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  align-items: stretch;
+  border-bottom: 1px solid var(--hair);
+}
+
+.picture {
+  position: relative;
+  height: 580px;
+  min-width: 0;
+}
+
+/* The canvas fills its parent by height. This box has one in every browser, however the picture got its own. */
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.legend {
+  position: absolute;
+  left: 0;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.78125rem;
+  color: var(--fg-2);
+  pointer-events: none;
+}
+
+.legend li,
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.held,
+.holds,
+.none {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.held {
+  box-shadow: inset 0 0 0 1.5px var(--held);
+}
+
+.holds {
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.none {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+
+.burn {
+  flex: none;
+  width: 14px;
+  height: 2px;
+  background: var(--burn);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 0 28px 32px;
+  border-left: 1px solid var(--hair);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.over {
+  margin-bottom: 4px;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.title {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 450;
+  text-wrap: balance;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -6px;
+  color: var(--fg-2);
+  transition:
+    color var(--t-hover) var(--ease-out),
+    background-color var(--t-hover) var(--ease-out);
+}
+
+.close:hover {
+  color: var(--fg);
+  background: var(--bg-2);
+}
+
+.note {
+  margin-top: 10px;
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.real {
+  margin-top: 16px;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-3);
+}
+
+.actions {
+  margin-top: 22px;
+}
+
+.actions + .real {
+  margin-top: 10px;
+}
+
+/* The three bands, one under the other on a shared rule. */
+.guide {
+  margin-top: 18px;
+  border-top: 1px solid var(--hair-strong);
+}
+
+.guide > div {
+  padding: 13px 0 15px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.guide dt {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.guide dd {
+  margin-top: 3px;
+  font-size: var(--size-support);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+/* Who holds the token: a name and a bar, no figures. */
+.holders {
+  margin-top: 16px;
+  border-top: 1px solid var(--hair-strong);
+}
+
+.holders li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.holders button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 0 10px;
+  text-align: left;
+  font-size: 0.9375rem;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.holders button:hover {
+  background: var(--bg-2);
+}
+
+.track {
+  display: block;
+  height: 3px;
+  background: var(--hair);
+}
+
+.fill,
+.fillHeld {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  animation: grow 520ms var(--ease-out) both;
+}
+
+.fillHeld {
+  background: var(--held);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 18px;
+  border-top: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--hair);
+}
+
+.ends > div {
+  padding: 12px 14px 14px 0;
+}
+
+.ends > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--hair);
+}
+
+.ends dt {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.ends dd {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* --- the same content as a table ------------------------------------------- */
+
+.listing {
+  margin-top: 8px;
+}
+
+.listing td:nth-child(1) {
+  width: 9.5em;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.listing td:nth-child(2) {
+  width: 17em;
+}
+
+.listing td:nth-child(3) {
+  color: var(--fg-2);
+}
+
+@media (max-width: 1000px) {
+  .block {
+    --aside: 300px;
+  }
+
+  .aside {
+    padding-left: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* As tall as it is wide: the stone is fitted to the width, so a fixed height would leave air above and below it. */
+  .picture {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    min-height: 320px;
+    max-height: 430px;
+  }
+
+  .aside {
+    padding: 20px 0 24px;
+    border-left: 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .listing td:nth-child(n) {
+    width: auto;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .fillHeld {
+    animation: none;
+  }
+}
