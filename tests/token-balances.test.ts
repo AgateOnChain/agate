@@ -72,6 +72,19 @@ describe("readBalances", () => {
     });
   });
 
+  it("takes a closed associated token account for an empty one", () => {
+    // Most token accounts sit at an address derived from the wallet, which no key can sign for.
+    // A node has nothing at that address once the account is closed, and the summary of nothing
+    // at such an address is a derived address without an owner, not an unfunded wallet.
+    const closed: AccountSummary = { address: "ata", kind: "pda", ownerProgram: null, lamports: "0", executable: false };
+    expect(readBalances(MINT, { ata: closed })).toEqual({ ata: { owner: null, amount: "0", state: "closed" } });
+  });
+
+  it("does not take a derived address that holds SOL for a closed token account", () => {
+    const funded: AccountSummary = { address: "pda", kind: "pda", ownerProgram: "11111111111111111111111111111111", lamports: "890880", executable: false };
+    expect(readBalances(MINT, { pda: funded })).toEqual({});
+  });
+
   it("does not answer for an account of another token, or for something that is not a token account", () => {
     const wallet: AccountSummary = { address: "w", kind: "wallet", ownerProgram: "11111111111111111111111111111111", lamports: "5", executable: false };
     expect(readBalances(MINT, { "o-acc": tokenAccount("o-acc", "w1", "9", OTHER), w: wallet })).toEqual({});

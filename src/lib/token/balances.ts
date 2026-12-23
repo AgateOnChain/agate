@@ -68,7 +68,9 @@ export function accountsToRead(net: TokenNetwork, txs: ActivityTx[], limit: numb
 export function readBalances(mint: string, summaries: Record<string, AccountSummary>): Record<string, BalanceRow> {
   const out: Record<string, BalanceRow> = {};
   for (const [address, a] of Object.entries(summaries)) {
-    if (a.kind === "unfunded") out[address] = { owner: null, amount: "0", state: "closed" };
+    // Nothing exists at the address. For an associated token account, whose address no key can sign for,
+    // the summary of nothing is a derived address without an owning program, not an unfunded wallet.
+    if (a.kind === "unfunded" || (a.ownerProgram === null && a.lamports === "0")) out[address] = { owner: null, amount: "0", state: "closed" };
     else if (a.tokenAccount && a.tokenAccount.mint === mint) out[address] = { owner: a.tokenAccount.owner, amount: a.tokenAccount.amount, state: "open" };
   }
   return out;
