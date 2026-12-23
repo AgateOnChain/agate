@@ -157,7 +157,8 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups and {REQUEST_LIMITS.token} token lookups per minute. The
+          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups and{" "}
+          {REQUEST_LIMITS.launch} readings of a creation block per minute. The
           count is held in the server&apos;s memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>
 

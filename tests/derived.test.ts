@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { derivedAccounts, derivedLabels, WALLET_DERIVATIONS } from "@/lib/solana/derived";
+import { bondingCurveOf, derivedAccounts, derivedLabels, WALLET_DERIVATIONS } from "@/lib/solana/derived";
 import { PROJECTS } from "@/lib/registry/projects";
 import { parseTransaction, type RawTransaction } from "@/lib/solana/parse";
 
@@ -99,5 +99,24 @@ describe("labels for derived accounts", () => {
 
   it("returns nothing when no address is asked for", async () => {
     expect(await derivedLabels([STRANGER], [])).toEqual({});
+  });
+});
+
+describe("the bonding-curve account pump.fun derives for a mint", () => {
+  const SNOWBALL = "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump";
+
+  it("is the account the supply was minted into in the recorded creation", async () => {
+    const creation = fixture("launch/creation");
+    const mintedTo = creation.movements.find((m) => m.kind === "mint" && m.asset === SNOWBALL)!.to;
+    expect(await bondingCurveOf(SNOWBALL)).toBe(mintedTo);
+    expect(mintedTo).toBe("CbSJFM2zayShD982jS3Cw22YkXRtQF4taxUoj2MF8hY7");
+  });
+
+  it("differs from mint to mint", async () => {
+    expect(await bondingCurveOf("So11111111111111111111111111111111111111112")).not.toBe(await bondingCurveOf(SNOWBALL));
+  });
+
+  it("is nothing for text that is not an address", async () => {
+    expect(await bondingCurveOf("not an address")).toBeNull();
   });
 });

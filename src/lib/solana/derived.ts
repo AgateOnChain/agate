@@ -91,3 +91,21 @@ export async function derivedLabels(wallets: Iterable<string>, wanted: Iterable<
   }
   return labels;
 }
+
+export const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+
+/**
+ * The account pump.fun derives for a mint to hold its supply while it trades on the
+ * bonding curve. Every address has one in theory: whether the token was launched
+ * there shows only on chain, where the account exists and belongs to the program.
+ */
+export async function bondingCurveOf(mint: string): Promise<string | null> {
+  let of;
+  try {
+    of = toAddress(mint);
+  } catch {
+    return null;
+  }
+  const [curve] = await getProgramDerivedAddress({ programAddress: toAddress(PUMP_PROGRAM), seeds: [text.encode("bonding-curve"), encoder.encode(of)] });
+  return curve as string;
+}

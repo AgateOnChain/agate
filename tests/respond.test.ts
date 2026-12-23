@@ -90,6 +90,13 @@ describe("request limits", () => {
     expect(guard(from("203.0.113.8"), "tx")).toBeNull();
   });
 
+  it("gives a launch reading, which costs many provider requests, a smaller budget of its own", () => {
+    expect(REQUEST_LIMITS.launch).toBeLessThan(REQUEST_LIMITS.token);
+    for (let i = 0; i < REQUEST_LIMITS.launch; i++) expect(guard(from("203.0.113.20"), "launch"), `request ${i + 1}`).toBeNull();
+    expect(guard(from("203.0.113.20"), "launch")?.status).toBe(429);
+    expect(guard(from("203.0.113.20"), "token")).toBeNull();
+  });
+
   it("takes the first address of a forwarded chain as the connection", () => {
     for (let i = 0; i <= REQUEST_LIMITS.token; i++) guard(from("203.0.113.10, 10.0.0.1"), "token");
     expect(guard(from("203.0.113.10, 10.9.9.9"), "token")?.status).toBe(429);
