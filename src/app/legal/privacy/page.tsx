@@ -53,7 +53,10 @@ export default function Page() {
           <li>Agate has no accounts and no sign-in, and it never connects to a wallet.</li>
           <li>Agate&apos;s code sets no cookies and loads no analytics, advertising or scripts from other companies.</li>
           <li>An address you look up is sent to Agate&apos;s server, and from there to a Solana RPC provider.</li>
-          <li>The list of trending tokens is fetched by Agate&apos;s server. That request is the same for every visitor and says nothing about you.</li>
+          <li>
+            Market data is fetched by Agate&apos;s server. The request for the list of trending tokens is the same for every visitor. The request for a token&apos;s price history contains that token&apos;s address.
+            Neither says anything about you.
+          </li>
           <li>Recent searches and your watchlist are kept in your own browser, not on the server.</li>
         </ul>
 
@@ -95,13 +98,18 @@ export default function Page() {
         </p>
         <p>
           The list of trending tokens comes from GeckoTerminal, a market data service. Agate&apos;s server fetches it and shares one copy among all visitors for a few minutes. The request contains no address you looked up,
-          no IP address and nothing else about you, and GeckoTerminal sees Agate&apos;s server as the sender. <Link href="/docs/data-sources#market">The data sources page</Link> describes what is read.
+          no IP address and nothing else about you, and GeckoTerminal sees Agate&apos;s server as the sender.
+        </p>
+        <p>
+          A token&apos;s price history comes from the same service. When the price section of a token&apos;s page comes near your screen, Agate&apos;s server asks GeckoTerminal for that token&apos;s pools and for the
+          price history of one of them. GeckoTerminal receives the token&apos;s address and the pool&apos;s address and sees Agate&apos;s server as the sender. It does not receive your IP address or anything about your
+          browser. One answer is shared among all visitors for five minutes. <Link href="/docs/data-sources#market">The data sources page</Link> describes what is read.
         </p>
 
         <h2 id="cache">The shared cache</h2>
         <p>
-          An answer about an address consists of public chain data. The hosting network can keep such an answer for a limited time, at most four hours, and give it to the next visitor who asks for the same address. The
-          stored answer says nothing about who asked.
+          An answer about an address consists of public chain data. The hosting network can keep such an answer for a limited time, at most four hours, and give it to the next visitor who asks for the same address. It
+          can keep the list of trending tokens and a token&apos;s price history, which are market data, for at most twenty minutes. A stored answer says nothing about who asked.
         </p>
 
         <h2 id="browser">What stays in your browser</h2>

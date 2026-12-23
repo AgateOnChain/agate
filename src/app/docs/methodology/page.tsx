@@ -271,7 +271,8 @@ export default function Page() {
             <strong>Why something happened.</strong> A record shows what moved. It does not show intent.
           </li>
           <li>
-            <strong>What a token is worth or will be worth.</strong> Agate shows amounts, not prices, and a smaller supply is not a higher price.
+            <strong>What a token is worth or will be worth.</strong> The prices Agate shows are a market data service&apos;s record of past trades in one pool, repeated with their source. They are not a valuation by
+            Agate and say nothing about a later price. A smaller supply is not a higher price.
           </li>
           <li>
             <strong>What happened inside a privacy protocol.</strong> Agate reads public records and does not try to undo what such a protocol hides.

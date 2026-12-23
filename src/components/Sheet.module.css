@@ -324,6 +324,11 @@
   line-height: 1.5;
 }
 
+/* A table of a few short entries fits a phone as it is, and its longer cells wrap. */
+.tableShort table {
+  min-width: 0;
+}
+
 .table th {
   padding: 0 20px 10px 0;
   border-bottom: 1px solid var(--fg);

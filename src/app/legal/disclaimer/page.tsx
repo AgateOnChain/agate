@@ -27,8 +27,8 @@ export default function Page() {
       <div className={`${sheet.prose} ${reading.text}`}>
         <h2 id="advice">No financial advice</h2>
         <p>
-          Agate shows public records and arithmetic on them. Nothing on it is financial, investment, legal or tax advice, and nothing is a recommendation to buy, sell or hold anything. Agate shows amounts, not prices, and
-          makes no statement about what a token is or will be worth.
+          Agate shows public records and arithmetic on them. Nothing on it is financial, investment, legal or tax advice, and nothing is a recommendation to buy, sell or hold anything. Prices on Agate come from a market
+          data service and describe past trades. Agate makes no statement about what a token is or will be worth.
         </p>
 
         <h2 id="ownership">Transfers, not ownership</h2>
@@ -41,6 +41,12 @@ export default function Page() {
         <p>
           Agate reads through RPC providers it does not run, loads histories in parts and reads only a limited number of a wallet&apos;s token accounts. A figure covers the period the page names. Transfers outside that
           period, and transfers the page says it could not read, are not in it. <Link href="/docs/data-sources">The data sources page</Link> describes these limits.
+        </p>
+
+        <h2 id="market">Market data</h2>
+        <p>
+          The trending list and the price history on a token&apos;s page come from GeckoTerminal, a market data service that Agate does not run. Agate repeats them with their source and the time they were read and
+          does not check them against the chain. They can be late, incomplete or wrong. A price history covers one pool, and a token can trade at other prices elsewhere.
         </p>
 
         <h2 id="names">Names</h2>

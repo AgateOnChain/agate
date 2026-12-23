@@ -40,6 +40,9 @@ const FIRST_HOURS = plan("minute", 5, 96, 300, "5 minutes", "8 hours");
 const FIRST_DAYS = plan("minute", 15, 192, 900, "15 minutes", "2 days");
 const WEEK = plan("hour", 1, 168, HOUR, "1 hour", "7 days");
 
+/** The plans, finest first. A pool gets a plan until it is as old as the plan's period, and the last one after that. */
+export const CANDLE_PLANS: readonly CandlePlan[] = [FIRST_HOURS, FIRST_DAYS, WEEK];
+
 /**
  * Which candles to ask for. A week of hours says nothing about a pool that opened
  * this morning, so a young pool is drawn in finer steps over the time it has existed.

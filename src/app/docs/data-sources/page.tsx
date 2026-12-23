@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
+import { MARKET_CALLS_PER_MINUTE } from "@/lib/market/budget";
+import { CANDLE_PLANS } from "@/lib/market/candles";
+import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
 import { PROJECTS } from "@/lib/registry/projects";
@@ -15,7 +18,7 @@ import type { LabelKind } from "@/lib/solana/types";
 
 export const metadata: Metadata = {
   title: "Data sources",
-  description: "Which servers Agate reads Solana through, how fresh each kind of data is, how far back it reads and which limits apply.",
+  description: "Which servers Agate reads Solana through, where its market data comes from, how fresh each kind of data is, how far back it reads and which limits apply.",
 };
 
 const CONTENTS: [string, string][] = [
@@ -60,7 +63,7 @@ export default function Page() {
     <article>
       <header className={reading.top}>
         <h1 className="t-section">Data sources</h1>
-        <p className="t-lead">Which servers Agate reads Solana through, how fresh each kind of data is, how far back it reads and which limits apply.</p>
+        <p className="t-lead">Which servers Agate reads Solana through, where its market data comes from, how fresh each kind of data is, how far back it reads and which limits apply.</p>
       </header>
 
       <nav aria-label="On this page">
@@ -95,27 +98,85 @@ export default function Page() {
 
         <h2 id="market">Market data</h2>
         <p>
-          One list on Agate is not read from the chain: the {TRENDING_LIMIT} tokens trending in the last hour, on <Link href="/projects">the Projects page</Link> and the home page. Its ranking, prices, volumes and counts of
-          buyers and sellers come from the public interface of{" "}
+          Two things on Agate are not read from the chain: the {TRENDING_LIMIT} tokens trending in the last hour, on <Link href="/projects">the Projects page</Link> and the home page, and the price history on a
+          token&apos;s page. Both come from the public interface of{" "}
           <a href={TRENDING_SOURCE.url} target="_blank" rel="noopener noreferrer">
             {TRENDING_SOURCE.name}
           </a>
-          . Agate&apos;s server asks for the list and keeps the answer for {span(TRENDING_FRESH_MS)}, so visitors share one reading and your browser still talks to Agate only.
+          . Agate&apos;s server asks for them, so your browser still talks to Agate only.
+        </p>
+        <p>
+          <strong>These figures are a third party&apos;s, not a reading of the chain.</strong> That is why none of them is shown in green, why each names its source and the time it was read, and why a place on the list
+          or a line on a chart is neither a recommendation nor a statement about a token.
+        </p>
+
+        <h3 id="trending">The trending list</h3>
+        <p>
+          The ranking, prices, volumes and counts of buyers and sellers are the source&apos;s. The server keeps the answer for {span(TRENDING_FRESH_MS)}, so visitors share one reading. Opening a row reads the token from
+          Solana like any other address.
         </p>
         <p>
           {TRENDING_SOURCE.name} ranks pools, and one token can have many. Agate shows each token once, at the place of its best-ranked pool and with that pool&apos;s figures. Wrapped SOL and the dollar coins are left out,
           because on such a list they are only the other side of a pair. Names and symbols are passed on as the source reports them.
         </p>
         <p>
-          <strong>These figures are a third party&apos;s, not a reading of the chain.</strong> That is why none of them is shown in green, and why a place on the list is neither a recommendation nor a statement about a
-          token. Opening a row reads the token from Solana like any other address.
-        </p>
-        <p>
           If the list cannot be read, the last one stays up for at most {span(TRENDING_KEEP_MS)}, with the time it was read. After that the page says the list is unavailable and shows no figures.
         </p>
+
+        <h3 id="price">A token&apos;s price history</h3>
         <p>
-          Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. One reading in{" "}
-          {span(TRENDING_FRESH_MS)} stays far below it. The source does not recommend the keyless interface for a launched product, so a key for it is on the list of things to do before launch.
+          The section &quot;Price&quot; on a token&apos;s page shows candles: the first, highest, lowest and last price of each interval and the volume traded in it, in US dollars, as the source reports them for one
+          pool. The pool is the first one the source lists for the token. For a token on the trending list it is the pool its row there is taken from, so that the row and the chart agree. The page names the pool, and
+          trades in the token&apos;s other pools are not part of the picture.
+        </p>
+        <p>How far back the candles reach depends on the age of the pool, so that a pool opened this morning is not drawn as a week of nothing:</p>
+        <div className={`${sheet.table} ${sheet.tableShort}`} role="region" aria-label="Which candles are read for a pool of which age" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Age of the pool</th>
+                <th scope="col">Period shown</th>
+                <th scope="col">One candle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CANDLE_PLANS.map((plan, i) => (
+                <tr key={plan.spanLabel}>
+                  <td>{i + 1 < CANDLE_PLANS.length ? `Younger than ${plan.spanLabel}` : "Older, or of an age the source does not give"}</td>
+                  <td>{plan.spanLabel}</td>
+                  <td>{plan.stepLabel}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Every row of the source&apos;s answer is checked before it is drawn. Its time and its figures have to be numbers, its lowest price has to be above zero, its highest cannot lie below its lowest, and its first
+          and last price have to lie between the two. A row that fails is left out, and the caption under the chart says how many were. On a narrow screen Agate joins neighbouring candles into larger ones so that each
+          stays readable. The caption says so, and the table view lists the source&apos;s own candles one by one.
+        </p>
+        <p>
+          Three figures stand above the chart. The last price is the close of the newest candle, and the volume is the sum over the candles read. The change is the one figure Agate works out itself, from the first
+          open shown to the last close, and it says so next to the number.
+        </p>
+        <p>
+          A history is read when its section comes near your screen, not when the page opens, and the server keeps it for {span(PRICE_FRESH_MS)}. If the source cannot be read, the last history stays up for at most{" "}
+          {span(PRICE_KEEP_MS)}, with the time it was read. A token for which the source lists no pool gets a sentence that says so and no chart, and the source is asked about it again after {span(PRICE_NONE_MS)}.
+        </p>
+
+        <h3 id="market-limit">The source&apos;s limit</h3>
+        <p>
+          Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. Agate&apos;s
+          server counts every request it sends there and stops at {MARKET_CALLS_PER_MINUTE} in any minute. A reading of the list takes one to three of them. A price history takes two the first time, one to learn the pool
+          and one for its candles, and one when the pool is already known. All price histories together never take more than {PRICE_CALLS_PER_MINUTE}.
+        </p>
+        <p>
+          When the minute is used up, the price section says how many seconds are left and asks again by itself, up to three times. When the source answers that it is being asked too often, Agate asks it nothing for a
+          minute.
+        </p>
+        <p>
+          The count is held by one server process. A host that runs several gives each its own count, so the source&apos;s limit can still be reached there, and the page then says that the source is busy. The source does
+          not recommend the keyless interface for a launched product, so a key for it is on the list of things to do before launch.
         </p>
 
         <h2 id="finality">Finalized only</h2>
@@ -166,6 +227,11 @@ export default function Page() {
                 <td>{span(TRENDING_FRESH_MS)}</td>
                 <td>Its source is free and asks for few requests.</td>
               </tr>
+              <tr>
+                <td>A token&apos;s price history</td>
+                <td>{span(PRICE_FRESH_MS)}</td>
+                <td>Its source asks for few requests, and only the newest candle still changes.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -191,8 +257,8 @@ export default function Page() {
         <h2 id="limits">Limits</h2>
         <p>
           One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups,{" "}
-          {REQUEST_LIMITS.launch} readings of a creation block and {REQUEST_LIMITS.trending} requests for the trending list per minute. The count is held in the server&apos;s memory only and is removed once its minute has
-          passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
+          {REQUEST_LIMITS.launch} readings of a creation block, {REQUEST_LIMITS.trending} requests for the trending list and {REQUEST_LIMITS.price} for a price history per minute. The count is held in the server&apos;s
+          memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>
 
         <h2 id="failures">When something cannot be read</h2>

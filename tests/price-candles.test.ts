@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { candlePlan, parseCandles, parseTokenPools, type Candle } from "@/lib/market/candles";
+import { CANDLE_PLANS, candlePlan, parseCandles, parseTokenPools, type Candle } from "@/lib/market/candles";
 import { candleAnswer, HOUR, MINT, NOW, OTHER, pool, POOL_A, POOL_B, POOL_C, tokenAnswer, WSOL } from "./support/market-answers";
 
 describe("parseTokenPools", () => {
@@ -45,6 +45,18 @@ describe("parseTokenPools", () => {
 
 describe("candlePlan", () => {
   const at = (ageSeconds: number) => candlePlan(NOW - ageSeconds, NOW);
+
+  it("is listed with its plans, finest first, as the documentation prints them: a pool gets a plan until it is as old as the plan's period", () => {
+    expect(CANDLE_PLANS.map((plan) => `${plan.spanLabel} of ${plan.stepLabel}`)).toEqual(["8 hours of 5 minutes", "2 days of 15 minutes", "7 days of 1 hour"]);
+    for (let i = 0; i + 1 < CANDLE_PLANS.length; i += 1) {
+      expect(at(CANDLE_PLANS[i].span - 1)).toBe(CANDLE_PLANS[i]);
+      expect(at(CANDLE_PLANS[i].span)).toBe(CANDLE_PLANS[i + 1]);
+    }
+    // The last plan is for every older pool, and for one whose age the source does not give.
+    const last = CANDLE_PLANS[CANDLE_PLANS.length - 1];
+    expect(at(10 * last.span)).toBe(last);
+    expect(candlePlan(null, NOW)).toBe(last);
+  });
 
   it("draws a pool that opened in the last eight hours in steps of five minutes", () => {
     expect(at(0)).toMatchObject({ timeframe: "minute", aggregate: 5, limit: 96, step: 300, stepLabel: "5 minutes", spanLabel: "8 hours" });

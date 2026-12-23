@@ -116,6 +116,16 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         ),
       },
       {
+        q: "Where do the prices and the price chart come from?",
+        a: (
+          <p>
+            From GeckoTerminal, a market data service. Agate reads no price from the chain. The trending list and the price history on a token&apos;s page name the source and the time of the reading, and the chart shows
+            one pool, which the page names. Agate draws the chart itself from those figures, so opening it loads nothing from another server. <Link href="/docs/data-sources#market">The data sources page</Link> says what
+            is asked and how often.
+          </p>
+        ),
+      },
+      {
         q: "How does a project get listed?",
         a: (
           <p>
@@ -159,7 +169,12 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
       },
       {
         q: "Is anything here financial advice?",
-        a: <p>No. Agate shows public records and arithmetic on them. It shows amounts, not prices, and nothing on it is a recommendation to buy, sell or hold anything.</p>,
+        a: (
+          <p>
+            No. Agate shows public records and arithmetic on them. The prices on it are a market data service&apos;s record of past trades, repeated with their source, and nothing on Agate is a recommendation to buy,
+            sell or hold anything.
+          </p>
+        ),
       },
       {
         q: "What does Agate store about me?",
