@@ -1,0 +1,438 @@
+/*
+ * The price of a token, candle by candle. Market data from a third party, so it is
+ * drawn in ink alone: a hollow candle rose, a filled one fell, and nothing is green.
+ */
+
+.frame {
+  --stage-h: clamp(260px, 30vw, 400px);
+  /*
+   * What stands above and below the chart once it is drawn, held open while it is read so the
+   * page does not jump. Measured where the lines around the chart wrap. Close is enough.
+   */
+  --around-h: 278px;
+}
+
+@media (max-width: 1189px) {
+  .frame {
+    --around-h: 296px;
+  }
+}
+
+/* --- what the candles add up to -------------------------------------------- */
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--hair);
+}
+
+.figures > div {
+  min-width: 0;
+  padding: 20px 24px 20px 0;
+}
+
+.figures > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--hair);
+}
+
+.figures dt {
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+.figures dd {
+  margin-top: 6px;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+
+.figures dd.note {
+  margin-top: 8px;
+  max-width: 30em;
+  font-size: var(--size-label);
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--fg-3);
+}
+
+/* --- the row above the chart: the candle under the cursor, and the switch --- */
+
+.views {
+  position: relative;
+}
+
+.figure {
+  margin: 0;
+}
+
+/* The switch belongs to neither view, so it stays where it is when the view under it changes. */
+.switch {
+  position: absolute;
+  top: 22px;
+  right: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: flex-end;
+  min-height: 68px;
+  /* Room on the right for the switch. */
+  padding: 14px 141px 12px 0;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  min-width: 0;
+}
+
+/* Fixed widths: the figures change under a moving pointer and must not push each other about. */
+.readout > div {
+  width: 7.4em;
+  font-size: var(--size-support);
+}
+
+.readout > div.when {
+  width: 11.6em;
+}
+
+.readout dt {
+  font-size: var(--size-label);
+  line-height: 1.4;
+  color: var(--fg-3);
+}
+
+.readout dd {
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.count {
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+/* --- the chart -------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  height: var(--stage-h);
+  cursor: crosshair;
+  /* A finger moving sideways moves the cursor. Moving up or down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.svg {
+  display: block;
+}
+
+.grid,
+.base,
+.wick,
+.hair,
+.level,
+.filled,
+.hollow,
+.volume,
+.chip {
+  shape-rendering: crispEdges;
+}
+
+.grid {
+  stroke: var(--hair);
+}
+
+.base {
+  stroke: var(--hair-strong);
+}
+
+.axis,
+.chipText {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "ss01", "cv11";
+}
+
+.axis {
+  fill: var(--fg-3);
+}
+
+.wick {
+  stroke: var(--fg);
+}
+
+.filled {
+  fill: var(--fg);
+}
+
+.hollow {
+  fill: var(--bg);
+  stroke: var(--fg);
+}
+
+.volume {
+  fill: var(--hair-strong);
+}
+
+.volume[data-on] {
+  fill: var(--fg-2);
+}
+
+.hair,
+.level {
+  stroke: var(--fg-3);
+  stroke-dasharray: 2 3;
+}
+
+.chip {
+  fill: var(--solid);
+}
+
+.chipText {
+  fill: var(--on-solid);
+}
+
+/*
+ * The one moment of motion: when the chart is first looked at, its candles grow out of
+ * their middles one after another, each with its volume rising from the foot, and the
+ * cursor settles on the newest. Afterwards nothing moves unless the reader moves it.
+ */
+.candle,
+.volume {
+  transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-arrive]) .candle,
+  .stage:not([data-arrive]) .volume,
+  .stage:not([data-arrive]) .cursor {
+    opacity: 0;
+  }
+
+  .stage[data-arrive="run"] .candle {
+    transform-origin: 50% 50%;
+    animation: candle-in 520ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger, 6ms));
+  }
+
+  .stage[data-arrive="run"] .volume {
+    transform-origin: 50% 100%;
+    animation: volume-in 520ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger, 6ms));
+  }
+
+  .stage[data-arrive="run"] .cursor {
+    animation: cursor-in 360ms var(--ease-out) both;
+    animation-delay: calc(var(--count, 0) * var(--stagger, 6ms) + 260ms);
+  }
+}
+
+@keyframes candle-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes volume-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes cursor-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- under the chart: the source, named next to its data -------------------- */
+
+.source {
+  max-width: 66em;
+  margin-top: 14px;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-3);
+}
+
+/* --- the same candles as rows ----------------------------------------------- */
+
+.tableWrap {
+  height: var(--stage-h);
+  overflow: auto;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  overscroll-behavior: contain;
+  /*
+   * Where columns are cut off, that side is shaded. The first two layers travel with the
+   * table and cover the shading at the table's own ends, the last two stay with the frame.
+   */
+  background:
+    linear-gradient(to right, var(--bg) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--hair-strong), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, var(--hair-strong), transparent) right / 12px 100% no-repeat scroll;
+}
+
+.table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  font-size: var(--size-support);
+}
+
+.table th,
+.table td {
+  padding: 9px 0 9px 20px;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--hair-strong);
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.table tbody tr + tr > * {
+  border-top: 1px solid var(--hair);
+}
+
+.table tbody th {
+  color: var(--fg-2);
+}
+
+/* --- before there is anything to draw, and when there is nothing ------------ */
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: calc(var(--stage-h) + var(--around-h));
+  /* At the top of the held frame, where a reader who scrolls down arrives first. */
+  padding: 28px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--fg-2);
+  transition: min-height var(--t-panel) var(--ease-out);
+}
+
+.message > p {
+  max-width: 52em;
+}
+
+.frame[data-state="empty"] .message,
+.frame[data-state="failed"] .message {
+  min-height: 0;
+  color: var(--fg);
+}
+
+.message :global(.btn) {
+  margin-top: 6px;
+}
+
+/* Too narrow for the figures and the switch in one row: the candle's time sits beside the switch, the five figures below. */
+@media (max-width: 920px) {
+  .frame {
+    --around-h: 341px;
+  }
+
+  .bar {
+    display: block;
+    padding-right: 0;
+  }
+
+  .switch {
+    top: 14px;
+  }
+
+  .readout {
+    width: 100%;
+  }
+
+  .readout > div {
+    width: 20%;
+  }
+
+  .readout > div.when,
+  .count {
+    width: 100%;
+    min-height: 44px;
+    padding-right: 140px;
+  }
+}
+
+@media (max-width: 889px) {
+  .frame {
+    --around-h: 380px;
+  }
+}
+
+@media (max-width: 760px) {
+  .frame {
+    --around-h: 523px;
+  }
+
+  /* The price keeps a line to itself. Its change and its volume share the next. */
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figures > div:first-child {
+    grid-column: 1 / -1;
+    padding-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .figures > div:nth-child(2) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .figures > div {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  /* Here the five figures share two lines. */
+  .readout > div {
+    width: 33.33%;
+  }
+}
+
+@media (max-width: 539px) {
+  .frame {
+    --around-h: clamp(570px, 631px - (100vw - 370px) * 0.55, 653px);
+  }
+}

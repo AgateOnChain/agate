@@ -20,6 +20,7 @@ import type { Meta, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import { TokenCanvas, type ReplayState, type SupplySplit, type TokenSelection } from "./TokenCanvas";
 import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview } from "./TokenPanels";
+import { TokenPrice } from "./TokenPrice";
 import { TokenSections } from "./TokenSections";
 import { LAUNCH_SECTION_ID } from "./TokenLaunch";
 import { useLaunch } from "./useLaunch";
@@ -424,6 +425,7 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
       </section>
 
       <div className={`page ${tokenStyles.panel}`}>
+        <TokenPrice mint={mint} symbol={symbol} />
         {token ? (
           <TokenSections token={token} large />
         ) : tokenError ? (
