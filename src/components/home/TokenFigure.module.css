@@ -163,10 +163,6 @@
   margin-top: 22px;
 }
 
-.actions + .real {
-  margin-top: 10px;
-}
-
 /* The three bands, one under the other on a shared rule. */
 .guide {
   margin-top: 18px;

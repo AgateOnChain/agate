@@ -158,7 +158,7 @@ export function TokenFigure() {
                 {current! + 1} of {count}
               </span>
             ) : (
-              <span className={styles.hint}>Select the token, an address or a line to read what it is.</span>
+              <span className={styles.hint}>Select the token to see who holds it, or an address or a line to read what it is.</span>
             )}
             <span aria-live="polite">{step ? ILL.story[step.sig] : ""}</span>
           </p>
@@ -286,7 +286,6 @@ function Guide({ onHolders }: { onHolders: () => void }) {
           See who holds the token
         </button>
       </p>
-      <p className={styles.real}>The token in the middle opens the same list.</p>
     </>
   );
 }
