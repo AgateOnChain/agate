@@ -25,8 +25,9 @@ const wait = (ms: number, signal?: AbortSignal) =>
 /**
  * GET a JSON API route. A busy provider is retried twice after the pause the
  * server suggests, so a short rate limit does not surface as an error.
+ * A caller that shows the waiting itself passes `retries` as 0 and gets the failure at once.
  */
-export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+export async function getJson<T>(url: string, signal?: AbortSignal, retries = 2): Promise<T> {
   let attempt = 0;
   while (true) {
     let res: Response;
@@ -45,7 +46,7 @@ export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> 
     }
     const error = body?.error ?? { code: "PROVIDER_ERROR" as const, message: `The request failed with status ${res.status}.` };
     const retryable = error.code === "PROVIDER_LIMIT" || error.code === "TIMEOUT";
-    if (retryable && attempt < 2) {
+    if (retryable && attempt < retries) {
       attempt += 1;
       await wait(Math.min(8, error.retryAfter ?? 3) * 1000 * attempt, signal);
       continue;
