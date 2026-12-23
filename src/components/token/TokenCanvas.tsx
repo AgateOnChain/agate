@@ -5,6 +5,7 @@ import { alpha, BRAND_COLOURS, TONES } from "@/lib/agate/palette";
 import { bandPoints, seedOf, type StoneShape } from "@/lib/agate/shape";
 import type { GEdge } from "@/lib/graph/model";
 import { flowAt, flowDistance, flowPath, flowTangent, type Point } from "@/lib/token/flow";
+import { firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
 import type { Placed, TokenLayoutOptions } from "@/lib/token/layout";
 import type { Step, TokenNetwork, TokenNode } from "@/lib/token/network";
 import { IconFit, IconMinus, IconPlus } from "../icons";
@@ -63,13 +64,6 @@ interface Camera {
   x: number;
   y: number;
   z: number;
-}
-
-interface Box {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
 }
 
 interface Hit {
@@ -778,40 +772,34 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       .sort((x, y) => Number(y.strong) - Number(x.strong) || RING_ORDER[x.n.tier] - RING_ORDER[y.n.tier] || (x.n.rank ?? 999) - (y.n.rank ?? 999) || weightOfLabel(y.n) - weightOfLabel(x.n));
     const showAll = cam.z >= READS;
     const showSub = cam.z >= DETAIL;
+    const crowded = isCrowded(L.net.nodes.size);
     for (const item of order) {
       const { n, sx, sy, r, ux, uy, lit, strong } = item;
       const a = clamp((item.a - 0.6) / 0.4, 0, 1) * (lit ? 1 : dimNode);
       if (a <= 0) continue;
       if (!showAll && !strong) continue;
       const { title, sub } = L.describe(n);
-      const twoLines = (showSub || strong) && !!sub;
-      // A label stands on the far side of its address, seen from the token: beside it, or above and below it.
-      const side = Math.abs(ux) >= 0.4;
       const most = w < 560 ? 104 : 176;
       // The lines along a band run just outside it, so a program account carries its label beyond them.
       const gap = n.tier === "hub" ? Math.max(r + 8, (LANE + 9) * unit * cam.z + 6) : r + 8;
-      const room = strong ? most : side ? Math.min(most, ux > 0 ? w - 6 - (sx + gap) : sx - gap - 6) : most;
-      if (room < 40) continue;
-      const shownTitle = fit(TITLE, title, room);
-      const shownSub = twoLines ? fit(SUB, sub, room) : "";
-      const width = Math.max(measure(TITLE, shownTitle), twoLines ? measure(SUB, shownSub) : 0);
-      const halfH = twoLines ? 15 : 8;
-      let box: Box;
-      let tx: number;
-      let ty: number;
-      let align: CanvasTextAlign;
-      if (side) {
-        tx = sx + (ux > 0 ? 1 : -1) * gap;
-        ty = sy;
-        align = ux > 0 ? "left" : "right";
-        box = ux > 0 ? { x0: tx - 2, y0: ty - halfH, x1: tx + width + 4, y1: ty + halfH } : { x0: tx - width - 4, y0: ty - halfH, x1: tx + 2, y1: ty + halfH };
-      } else {
-        tx = clamp(sx, width / 2 + 6, w - width / 2 - 6);
-        ty = sy + (uy > 0 ? 1 : -1) * (gap - 1 + halfH);
-        align = "center";
-        box = { x0: tx - width / 2 - 3, y0: ty - halfH, x1: tx + width / 2 + 3, y1: ty + halfH };
-      }
-      if (!strong && (blocked(box, n.id) || box.x0 < 2 || box.x1 > w - 2 || box.y0 < 2 || box.y1 > h - 2)) continue;
+      // Every place on its list, as it would be drawn there. A label that finds none free is left out.
+      const places = labelChoices(ux, { twoLines: (showSub || strong) && !!sub, fixed: strong, crowded }).map((choice) => {
+        // Beside its address a label has the room that is left to the edge of the view.
+        const room = strong || !choice.side ? most : Math.min(most, ux >= 0 ? w - 6 - (sx + gap) : sx - gap - 6);
+        const shownTitle = fit(TITLE, title, room);
+        const shownSub = choice.lines === 2 ? fit(SUB, sub, room) : "";
+        const width = Math.max(measure(TITLE, shownTitle), shownSub ? measure(SUB, shownSub) : 0);
+        const spot = labelSpot({ x: sx, y: sy, ux, uy, gap, width, viewWidth: w }, choice);
+        const b = spot.box;
+        const free = room >= 40 && (strong || !(blocked(b, n.id) || b.x0 < 2 || b.x1 > w - 2 || b.y0 < 2 || b.y1 > h - 2));
+        return { spot, title: shownTitle, sub: shownSub, free, whole: shownTitle === title && (choice.lines === 1 || shownSub === sub), near: choice.near };
+      });
+      const found = places[firstFit(places)];
+      if (!found) continue;
+      const { box, x: tx, y: ty, align } = found.spot;
+      const shownTitle = found.title;
+      const shownSub = found.sub;
+      const twoLines = shownSub !== "";
       placed.push(box);
       if (strong) {
         ctx.fillStyle = alpha(T.plate, 0.94);
