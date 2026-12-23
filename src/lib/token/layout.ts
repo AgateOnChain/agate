@@ -75,9 +75,20 @@ export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayout
     const n = list.length;
     if (n === 0) return;
     const span = a1 - a0;
-    const arc = (span * radius) / n;
-    const rows = Math.min(maxRows, Math.max(1, Math.ceil(o.spacing / Math.max(arc, 1e-6))));
-    list.forEach((node, i) => place(node.id, a0 + (span * (i + 0.5)) / n, radius + (i % rows) * stagger, ring));
+    const rowsFor = (slots: number) => Math.min(maxRows, Math.max(1, Math.ceil(o.spacing / Math.max((span * radius) / slots, 1e-6))));
+    let rows = rowsFor(n);
+    let slots = n;
+    // A full turn meets itself. Unless the rows come out even, the last address lands in the first one's row,
+    // right next to it. Empty places at the seam make them come out even.
+    if (span >= TAU - 1e-9) {
+      for (let round = 0; round < 8 && rows > 1; round++) {
+        slots = Math.ceil(n / rows) * rows;
+        const needed = rowsFor(slots);
+        if (needed <= rows) break;
+        rows = needed;
+      }
+    }
+    list.forEach((node, i) => place(node.id, a0 + (span * (i + 0.5)) / slots, radius + (i % rows) * stagger, ring));
   };
 
   // Every part is as wide as its share of the addresses, and never narrower than what it has to hold.

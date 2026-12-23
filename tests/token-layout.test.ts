@@ -110,6 +110,21 @@ describe("layoutToken", () => {
     expect([...a.entries()].sort()).toEqual([...b.entries()].sort());
   });
 
+  it("closes a full turn without two neighbours in the same row", () => {
+    // One pool with everyone around it fills the whole circle, so the last address stands next to the first.
+    // With an odd number in two rows both used to land in the inner row, half as far apart as any other pair.
+    for (const o of [TOKEN_COMPACT, TOKEN_DESKTOP]) {
+      for (let wallets = 2; wallets <= 260; wallets++) {
+        const txs = Array.from({ length: wallets }, (_, i) => transfer(i, "pool", `w${i}`));
+        const pos = layoutToken(network(txs, ["pool"]), SHAPE, o);
+        const first = pos.get("w0")!;
+        let nearest = Infinity;
+        for (const [id, p] of pos) if (id !== "w0" && p.ring === "active") nearest = Math.min(nearest, dist(first, p));
+        expect(nearest, `${wallets} wallets`).toBeGreaterThanOrEqual(o.spacing * 0.6);
+      }
+    }
+  });
+
   it("never puts two addresses on top of each other, however many there are", async () => {
     await fc.assert(
       fc.property(fc.integer({ min: 1, max: 4 }), fc.integer({ min: 0, max: 140 }), fc.integer({ min: 0, max: 20 }), fc.boolean(), (hubs, wallets, listed, compact) => {
