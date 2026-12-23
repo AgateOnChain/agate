@@ -118,12 +118,12 @@ export function TrendingRows({ limit = 10 }: { limit?: number }) {
             ))}
           </ol>
           <p className={styles.source}>
-            Ranked by{" "}
+            Source:{" "}
             <a className="link" href={data.source.url} target="_blank" rel="noopener noreferrer">
               {data.source.name}
-            </a>{" "}
-            from the trading in each token&apos;s pools, read {readAgo(data.fetchedAt, now)}. Figures are from the token&apos;s best-ranked pool. A name is whatever a token calls itself, so check the mint. A place on
-            this list is not a recommendation.
+            </a>
+            , read {readAgo(data.fetchedAt, now)}. It ranks pools by their trading, and each token&apos;s figures are from its best-ranked pool. A name is whatever a token calls itself, so check the mint. A place on this
+            list is not a recommendation.
           </p>
         </>
       )}

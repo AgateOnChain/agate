@@ -23,7 +23,7 @@ describe("GET /api/trending", () => {
     getTrending.mockResolvedValue({ tokens: [token], fetchedAt: 1_766_000_000_000 });
     const res = await ask();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ tokens: [token], fetchedAt: 1_766_000_000_000, source: { name: "GeckoTerminal", url: "https://www.geckoterminal.com/solana/pools" }, window: "1h" });
+    expect(await res.json()).toEqual({ tokens: [token], fetchedAt: 1_766_000_000_000, source: { name: "GeckoTerminal", url: "https://www.geckoterminal.com" }, window: "1h" });
   });
 
   it("lets shared caches keep the answer for five minutes", async () => {

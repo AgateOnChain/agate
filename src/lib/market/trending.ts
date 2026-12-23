@@ -37,8 +37,12 @@ export interface TrendingToken {
 
 export const TRENDING_LIMIT = 10;
 
-/** Where the list is from. Shown with every list: the source asks for it, and the reader should know. */
-export const TRENDING_SOURCE = { name: "GeckoTerminal", url: "https://www.geckoterminal.com/solana/pools" } as const;
+/**
+ * Where the list is from. Shown directly under every list as "Source: GeckoTerminal", linked to
+ * this address: that is one of the forms the source's attribution guide accepts, and the reader
+ * should know whose figures these are.
+ */
+export const TRENDING_SOURCE = { name: "GeckoTerminal", url: "https://www.geckoterminal.com" } as const;
 
 /** What tokens are priced in. A pool is listed under its other side, never under these. */
 const QUOTE_ASSETS = new Set([
