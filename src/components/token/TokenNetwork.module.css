@@ -403,3 +403,98 @@ div.tall {
     height: clamp(430px, 112vw, 620px);
   }
 }
+
+/* The block a token was created in: two figures side by side, then its buyers. */
+.launchFigures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  gap: 0 18px;
+  margin-top: 10px;
+}
+
+/* Label, figure and note of both columns share their rows, so the figures stand on one line. */
+.launchFigures > div {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.launchFigures dt {
+  font-size: var(--size-label);
+  color: var(--fg-2);
+}
+
+.launchFigures dd:first-of-type {
+  margin-top: 3px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 450;
+  color: var(--fg);
+}
+
+.launchFigures dd.launchNote {
+  margin-top: 3px;
+  font-size: var(--size-label);
+  line-height: 1.4;
+  color: var(--fg-3);
+}
+
+.launchFigures + button {
+  margin-top: 12px;
+}
+
+.launchFigures + :global(.t-support) {
+  margin-top: 14px;
+  line-height: 1.55;
+}
+
+.launchList {
+  margin-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.launchList li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.launchList button,
+.launchList a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 0 10px;
+  text-align: left;
+  font-size: 0.9375rem;
+  color: var(--fg);
+}
+
+.launchList button:hover .who > span,
+.launchList a:hover .who > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.launchAmounts {
+  display: grid;
+  gap: 1px;
+  justify-items: end;
+  text-align: right;
+}
+
+.launchAmounts small {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.launchList + :global(.t-label) {
+  margin-top: 10px;
+}
+
+.launchList + ul,
+.launchList + :global(.t-label) + ul {
+  margin-top: 12px;
+}

@@ -5,45 +5,23 @@ import { useMemo, useState } from "react";
 import type { TokenResponse } from "@/app/api/token/[mint]/route";
 import { kindLabel, type GEdge } from "@/lib/graph/model";
 import { readNote } from "@/lib/solana/coverage";
-import { formatCompact, formatUnits, percentOf, timeAgo, utcStamp } from "@/lib/solana/format";
+import { formatCompact, formatUnits, timeAgo, utcStamp } from "@/lib/solana/format";
 import type { Concentration } from "@/lib/token/holders";
-import type { SwapSide, TokenNetwork, TokenNode } from "@/lib/token/network";
+import type { SwapSide, TokenNode } from "@/lib/token/network";
 import { Address } from "../Address";
 import { nameOf, orbAccount, solscanAccount } from "../roots/naming";
 import { PanelHead } from "../roots/panels";
-import type { Meta, Slice } from "../roots/useRoots";
+import type { Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
+import { LaunchSection, LaunchSummary } from "./TokenLaunch";
+import type { LaunchState } from "./useLaunch";
+import { shareText, titleOf, type TokenView } from "./view";
 import styles from "./TokenNetwork.module.css";
-
-/** What every part of the token view needs to name and count things. */
-export interface TokenView {
-  mint: string;
-  symbol: string;
-  decimals: number;
-  /** Total supply in base units. Null until the mint was read. */
-  supply: bigint | null;
-  net: TokenNetwork;
-  meta: Meta;
-}
 
 const ZERO = BigInt(0);
 
-/** A share of the supply as text, without trailing zeros. */
-export function shareText(amount: bigint, supply: bigint | null): string | null {
-  if (supply === null) return null;
-  const p = percentOf(amount, supply, 2);
-  if (p === null) return null;
-  const short = p.replace(/\.?0+$/, "") || "0";
-  // Something is not nothing: a balance too small for two decimals still shows.
-  return short === "0" && amount > ZERO ? "under 0.01%" : `${short}%`;
-}
-
 const pct = (v: string | null) => (v === null ? "n/a" : `${v.replace(/\.?0+$/, "") || "0"}%`);
-
-export function titleOf(id: string, view: TokenView): string {
-  return id === view.mint ? view.symbol : nameOf(id, view.meta).title;
-}
 
 /** Whether an address is one only a program can move tokens out of. */
 const isHub = (n: TokenNode) => n.tier === "hub";
@@ -55,15 +33,19 @@ export function TokenOverview({
   slice,
   keyed,
   balancesFailed,
+  launch,
   onLoadMore,
   onSelect,
+  onOpenLaunch,
 }: {
   view: TokenView;
   slice: Slice | undefined;
   keyed: boolean;
   balancesFailed: boolean;
+  launch: LaunchState;
   onLoadMore: () => void;
   onSelect: (s: TokenSelection | null) => void;
+  onOpenLaunch: () => void;
 }) {
   const { net, symbol, decimals } = view;
   const cov = slice?.coverage;
@@ -97,6 +79,8 @@ export function TokenOverview({
         </button>
         <p className="t-label">The token in the middle opens the same list.</p>
       </div>
+
+      <LaunchSummary state={launch} onOpen={onOpenLaunch} />
 
       <div className={ex.block}>
         <h3>Period loaded</h3>
@@ -203,6 +187,7 @@ export function HoldersPanel({
   tokenError,
   onRetry,
   conc,
+  launch,
   onSelect,
   onClose,
 }: {
@@ -211,6 +196,7 @@ export function HoldersPanel({
   tokenError: string | null;
   onRetry: () => void;
   conc: Concentration | null;
+  launch: LaunchState;
   onSelect: (s: TokenSelection | null) => void;
   onClose: () => void;
 }) {
@@ -347,6 +333,8 @@ export function HoldersPanel({
           </p>
         </div>
       )}
+
+      <LaunchSection state={launch} view={view} onSelect={onSelect} />
     </div>
   );
 }

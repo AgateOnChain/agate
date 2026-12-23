@@ -19,6 +19,8 @@ const CONTENTS: [string, string][] = [
   ["alike", "Look-alike addresses"],
   ["rules", "Token rules"],
   ["holders", "Largest accounts"],
+  ["token-network", "A token as a network"],
+  ["creation", "Creation block"],
   ["funding", "First funding"],
   ["treasury", "Treasury reading"],
   ["never", "What Agate does not conclude"],
@@ -186,6 +188,39 @@ export default function Page() {
         <p>
           The list is a floor, not a census: an owner who spreads tokens over many small accounts does not appear, and two owners can be the same person. The public Solana endpoints do not serve this list, so the view needs a
           keyed provider.
+        </p>
+
+        <h2 id="token-network">A token as a network</h2>
+        <p>
+          A mint opens as a picture with the token in the middle. It is built from the finalized transactions that name the mint, newest first, as far as they were loaded. Every address that sent or received the token in
+          them becomes a mark, every pair that exchanged it a line.
+        </p>
+        <ul>
+          <li>Accounts only a program can move, such as pools, stand on the band nearest to the token. Owners of the largest accounts stand on the next, everyone else on the outer one.</li>
+          <li>
+            A buyer is an address whose own swap left it with more of the token, a seller one it left with less. A purchase that a relayer signed for someone else is counted for neither, because the record does not
+            say whose decision it was.
+          </li>
+          <li>What an address holds now is read from the token accounts that appear in the loaded transfers. It can hold more in an account that did not appear there. A closed account counts as empty.</li>
+          <li>The picture has room for a limited number of addresses. The ones that moved the least are left out, and the panel says how many.</li>
+        </ul>
+        <p>
+          <strong>Two addresses that traded with the same pool are not connected to each other by that.</strong> Their lines meet at the pool because that is where the token came from.
+        </p>
+
+        <h2 id="creation">Creation block</h2>
+        <p>
+          pump.fun mints a new token into a bonding-curve account whose address is derived from the mint, and every early purchase is a transfer out of that account. Agate reads the list of that account&apos;s
+          transactions to its oldest block, finds the transaction that minted the supply, and adds up, per address, what the transactions of that block left it with.
+        </p>
+        <ul>
+          <li>The share bought is measured against the supply minted in the creation. The share held now is measured against today&apos;s supply, from the token accounts the buyers bought into.</li>
+          <li>An address that bought and sold again within the block counts with what it kept. Failed transactions are counted and move nothing.</li>
+          <li>A token that was not launched on pump.fun has no such account, and the panel says so. So does a bonding-curve account with more history than Agate reads in one go.</li>
+        </ul>
+        <p>
+          <strong>Buying in the block of the creation takes preparation, which is why launch tools call this share the bundle. It does not show who controls an address.</strong> The buyers are not connected to each other
+          by it, and an address that holds nothing now may have passed its tokens on, which this reading does not follow.
         </p>
 
         <h2 id="funding">First funding</h2>

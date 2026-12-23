@@ -19,9 +19,12 @@ import { EdgePanel, type End } from "../roots/panels";
 import type { Meta, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import { TokenCanvas, type ReplayState, type SupplySplit, type TokenSelection } from "./TokenCanvas";
-import { HoldersPanel, shareText, titleOf, TokenList, TokenNodePanel, TokenOverview, type TokenView } from "./TokenPanels";
+import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview } from "./TokenPanels";
 import { TokenSections } from "./TokenSections";
+import { LAUNCH_SECTION_ID } from "./TokenLaunch";
+import { useLaunch } from "./useLaunch";
 import { useToken } from "./useToken";
+import { shareText, titleOf, type TokenView } from "./view";
 import { useTokenBalances } from "./useTokenBalances";
 import tokenStyles from "./Token.module.css";
 import styles from "./TokenNetwork.module.css";
@@ -95,6 +98,8 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
   const base = useMemo(() => buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: listed, balances: NO_BALANCES, cap }), [mint, txs, names.kinds, listed, cap]);
   const wanted = useMemo(() => accountsToRead(base, txs, BALANCE_ACCOUNTS_MAX), [base, txs]);
   const { balances, failed: balancesFailed } = useTokenBalances(mint, wanted);
+  // The creation block is read once the picture has its first transfers, so the two do not compete for the provider.
+  const launch = useLaunch(mint, (slice?.pages ?? 0) > 0);
   const net = useMemo(
     () => (Object.keys(balances).length === 0 ? base : buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: listed, balances, cap })),
     [base, balances, mint, txs, names.kinds, listed, cap],
@@ -148,9 +153,21 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
   // A new subject starts at its top, whatever the panel showed before.
   const panelRef = useRef<HTMLElement>(null);
   const subject = validSelection ? `${validSelection.type}:${validSelection.id}` : "";
+  const toLaunch = useRef(false);
   useEffect(() => {
-    panelRef.current?.scrollTo({ top: 0 });
+    const panel = panelRef.current;
+    if (!panel) return;
+    const target = toLaunch.current ? document.getElementById(LAUNCH_SECTION_ID) : null;
+    toLaunch.current = false;
+    if (!target) panel.scrollTo({ top: 0 });
+    // Beside the picture the panel scrolls by itself. Below it, on a narrow screen, the page does.
+    else if (panel.scrollHeight > panel.clientHeight + 1) panel.scrollTop += target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+    else target.scrollIntoView({ block: "start" });
   }, [subject]);
+  const openLaunch = () => {
+    toLaunch.current = true;
+    setSelection({ type: "node", id: mint });
+  };
 
   const openNode = (id: string) => {
     if (id === mint) setSelection({ type: "node", id });
@@ -379,13 +396,22 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
 
             <aside ref={panelRef} className={ex.panel} aria-label="Details">
               {selectedNode && selectedNode.tier === "core" ? (
-                <HoldersPanel view={tokenView} token={token} tokenError={tokenError} onRetry={retryToken} conc={conc} onSelect={setSelection} onClose={() => setSelection(null)} />
+                <HoldersPanel view={tokenView} token={token} tokenError={tokenError} onRetry={retryToken} conc={conc} launch={launch} onSelect={setSelection} onClose={() => setSelection(null)} />
               ) : selectedNode ? (
                 <TokenNodePanel key={selectedNode.id} view={tokenView} node={selectedNode} onSelect={setSelection} onClose={() => setSelection(null)} />
               ) : selectedEdge ? (
                 <EdgePanel key={selectedEdge.id} edge={selectedEdge} from={endOf(selectedEdge.from, false)} to={endOf(selectedEdge.to, true)} meta={names} onClose={() => setSelection(null)} />
               ) : (
-                <TokenOverview view={tokenView} slice={slice} keyed={keyed} balancesFailed={balancesFailed} onLoadMore={onLoadMore} onSelect={setSelection} />
+                <TokenOverview
+                  view={tokenView}
+                  slice={slice}
+                  keyed={keyed}
+                  balancesFailed={balancesFailed}
+                  launch={launch}
+                  onLoadMore={onLoadMore}
+                  onSelect={setSelection}
+                  onOpenLaunch={openLaunch}
+                />
               )}
             </aside>
           </div>
