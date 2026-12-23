@@ -1,0 +1,417 @@
+/* One grid for the column heads and every row, so figures stand under their heads. */
+.cols,
+.row {
+  display: grid;
+  grid-template-columns:
+    1.75rem minmax(210px, 1.5fr) minmax(104px, 0.6fr) minmax(76px, 0.42fr) minmax(76px, 0.42fr) minmax(190px, 1fr) minmax(150px, 0.8fr)
+    62px;
+  column-gap: clamp(16px, 2vw, 32px);
+  align-items: center;
+}
+
+.cols {
+  padding-bottom: 10px;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--fg);
+}
+
+.right {
+  text-align: right;
+}
+
+.list > li {
+  border-bottom: 1px solid var(--hair);
+}
+
+/* Rows reach a little past the text column, so the hover surface has room and the columns still line up. */
+.row {
+  margin: 0 calc(-1 * clamp(10px, 1.4vw, 20px));
+  padding: 14px clamp(10px, 1.4vw, 20px);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--bg-2);
+}
+
+.row:hover :global(.btn-line) {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.rank {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.token {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.stone {
+  flex: none;
+  overflow: visible;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.sub > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.figure {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/*
+ * A word a figure needs where there are no column heads. On the wide layout the head says it,
+ * so the word is kept for screen readers only.
+ */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.split,
+.pool {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--size-label);
+  color: var(--fg-2);
+}
+
+.split {
+  gap: 6px;
+}
+
+.splitCounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.splitCounts :global(.num) {
+  color: var(--fg);
+}
+
+/* The whole bar is everyone who traded. The dark part is the buyers. */
+.bar {
+  display: block;
+  height: 3px;
+  background: var(--hair-strong);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left center;
+}
+
+.pool {
+  gap: 2px;
+}
+
+.pool :global(.num) {
+  font-size: var(--size-body);
+  color: var(--fg);
+}
+
+.where {
+  overflow: hidden;
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open {
+  justify-self: end;
+}
+
+.source {
+  max-width: 66em;
+  margin-top: 16px;
+  font-size: var(--size-support);
+  line-height: 1.55;
+  color: var(--fg-3);
+}
+
+/* The space the list will take, held while it is read, so the page does not jump. */
+.waiting,
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-height: calc(var(--rows, 4) * 67px + 28px);
+  border-top: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair);
+  color: var(--fg-2);
+}
+
+.failed {
+  min-height: 0;
+  padding: 28px 0;
+  color: var(--fg);
+}
+
+.failed :global(.btn) {
+  margin-top: 6px;
+}
+
+/*
+ * The one moment of motion: when the list is first seen, its rows arrive one after another,
+ * each stone settling outward from its core and each bar growing to the buyers' share.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .list > li {
+    --delay: calc(var(--i, 0) * 55ms);
+    opacity: 0;
+  }
+
+  .wrap[data-seen] .list > li {
+    animation: arrive 520ms var(--ease-out) both;
+    animation-delay: var(--delay);
+  }
+
+  .stone path {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .wrap[data-seen] .stone path {
+    animation: settle 760ms var(--ease-out) both;
+    animation-delay: calc(var(--delay) + var(--band) * 90ms);
+  }
+
+  .bar > span {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .wrap[data-seen] .bar > span {
+    animation: grow 900ms var(--ease-out) both;
+    animation-delay: calc(var(--delay) + 220ms);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* --- below the full table there are no column heads, so every figure carries its own word --- */
+
+@media (max-width: 1180px) {
+  .cols {
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    color: var(--fg-3);
+  }
+
+  /* Rank, token, price over its change, volume, who traded. The pool is a line of its own under them. */
+  .row {
+    grid-template-columns: 1.5rem minmax(170px, 1.5fr) minmax(132px, 0.7fr) minmax(112px, 0.6fr) minmax(170px, 1.1fr);
+    column-gap: clamp(14px, 2.4vw, 28px);
+    row-gap: 1px;
+  }
+
+  .rank,
+  .token,
+  .volume,
+  .split {
+    grid-row: 1 / span 2;
+  }
+
+  .price {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .change {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    font-size: var(--size-label);
+  }
+
+  .volume {
+    grid-column: 4;
+  }
+
+  .split {
+    grid-column: 5;
+  }
+
+  .pool {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    padding: 6px 0 0 48px;
+    color: var(--fg-3);
+  }
+
+  .pool :global(.num) {
+    font-size: inherit;
+    color: var(--fg-2);
+  }
+
+  /* On one line the two parts of the pool read as a sentence. */
+  .pool > span:first-child::after {
+    content: ",";
+  }
+
+  .open {
+    display: none;
+  }
+}
+
+/* --- a phone: the token and its price on top, who traded across the full width, volume and age below --- */
+
+@media (max-width: 720px) {
+  /* The first row is as tall as the price, so the change stays right under it when a name takes two lines. */
+  .row {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    grid-template-rows: min-content 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding-block: 16px;
+  }
+
+  .rank,
+  .token {
+    grid-row: 1 / span 2;
+  }
+
+  .token {
+    align-items: start;
+  }
+
+  /* A name is the first thing looked for, so on a phone it takes a second line before it is cut. */
+  .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .sub {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+
+  .rank {
+    align-self: start;
+    padding-top: 8px;
+  }
+
+  .price {
+    align-self: start;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+  }
+
+  .split {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    padding-top: 12px;
+  }
+
+  /* Volume and the pool's age share the last line, one at each end. Neither sets the width of a column. */
+  .volume,
+  .pool {
+    grid-column: 2 / -1;
+    grid-row: 4;
+    padding: 9px 0 0;
+  }
+
+  .volume {
+    justify-self: start;
+    font-size: var(--size-label);
+    color: var(--fg-2);
+  }
+
+  .pool {
+    justify-self: end;
+  }
+
+  /* Which pool it is needs more room than a phone has. The age is the part that matters at a glance. */
+  .where,
+  .pool > span:first-child::after {
+    display: none;
+  }
+}
