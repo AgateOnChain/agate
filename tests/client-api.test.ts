@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiFailure, getJson } from "@/lib/client/api";
+import { ApiFailure, getJson, waitFor } from "@/lib/client/api";
 
 /** How the pages ask Agate's own routes. The network is replaced by a list of prepared answers. */
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -110,5 +110,31 @@ describe("getJson", () => {
     expect(err.code).toBe("PROVIDER_LIMIT");
     expect(err.retryAfter).toBe(40);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("waitFor", () => {
+  const failure = (code: ApiFailure["code"], retryAfter?: number) => new ApiFailure({ code, message: "Busy.", retryAfter });
+
+  it("names the pause a busy provider asks for, with a second to spare", () => {
+    expect(waitFor(failure("PROVIDER_LIMIT", 23), 0)).toBe(24);
+    expect(waitFor(failure("RATE_LIMITED", 9), 0)).toBe(10);
+  });
+
+  it("waits twenty seconds when no pause is named, and holds any pause between five seconds and a minute and a half", () => {
+    expect(waitFor(failure("PROVIDER_LIMIT"), 0)).toBe(21);
+    expect(waitFor(failure("PROVIDER_LIMIT", 1), 0)).toBe(6);
+    expect(waitFor(failure("PROVIDER_LIMIT", 3600), 0)).toBe(91);
+  });
+
+  it("stops asking by itself after the third time", () => {
+    expect(waitFor(failure("PROVIDER_LIMIT", 10), 2)).toBe(11);
+    expect(waitFor(failure("PROVIDER_LIMIT", 10), 3)).toBeNull();
+  });
+
+  it("does not wait for a failure that a later try would only repeat", () => {
+    for (const code of ["PROVIDER_ERROR", "NOT_FOUND", "INVALID_INPUT", "TIMEOUT"] as const) expect(waitFor(failure(code, 30), 0)).toBeNull();
+    expect(waitFor(new Error("something else"), 0)).toBeNull();
+    expect(waitFor(null, 0)).toBeNull();
   });
 });

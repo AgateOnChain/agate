@@ -54,3 +54,17 @@ export async function getJson<T>(url: string, signal?: AbortSignal, retries = 2)
     throw new ApiFailure(error);
   }
 }
+
+/** How often a page asks a busy provider again by itself before it leaves the next try to the reader. */
+const AUTO_TRIES = 3;
+
+/**
+ * For a page that shows the waiting itself: the seconds until it asks again after `err`, the failure of
+ * try number `tries` (counted from 0). Null when asking again by itself would not help, or has not helped.
+ */
+export function waitFor(err: unknown, tries: number): number | null {
+  if (!(err instanceof ApiFailure) || tries >= AUTO_TRIES) return null;
+  if (err.code !== "PROVIDER_LIMIT" && err.code !== "RATE_LIMITED") return null;
+  // A second to spare: arriving a moment early would only be told to wait again.
+  return Math.min(90, Math.max(5, err.retryAfter ?? 20)) + 1;
+}
