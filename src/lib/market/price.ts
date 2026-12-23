@@ -1,5 +1,6 @@
 import { TtlCache } from "../cache";
 import type { MarketPool } from "./answer";
+import { createCallBudget, SOURCE_PAUSE_MS, SourceLimitError, type CallBudget } from "./budget";
 import { candlePlan, parseCandles, parseTokenPools, type Candle, type CandlePlan } from "./candles";
 import { MarketError } from "./reader";
 
@@ -9,8 +10,8 @@ import { MarketError } from "./reader";
  * The market source is used without a key, which allows about five calls a minute for
  * everything Agate asks of it. A price history costs two calls the first time, one to
  * learn which pool to draw and one for its candles, so this reader spends from a small
- * budget of its own, keeps what it learned, and tells a visitor to wait when the budget
- * is used up instead of asking anyway.
+ * budget of its own and from the count it shares with the trending list, keeps what it
+ * learned, and tells a visitor to wait when a minute is used up instead of asking anyway.
  */
 
 export interface PriceHistory {
@@ -42,14 +43,6 @@ export class PriceBusyError extends Error {
   }
 }
 
-/** Thrown by a fetcher when the source answers that it is being asked too often. */
-export class SourceLimitError extends Error {
-  constructor() {
-    super("price: the source says it is asked too often");
-    this.name = "SourceLimitError";
-  }
-}
-
 /** How long a price history is served without asking again. */
 export const PRICE_FRESH_MS = 5 * 60_000;
 /** How old a history may be when it stands in for a source that fails or is busy. */
@@ -58,10 +51,8 @@ export const PRICE_KEEP_MS = 60 * 60_000;
 export const PRICE_POOLS_MS = 6 * 60 * 60_000;
 /** How long "the source lists no pool" is believed. A new token can be listed minutes later. */
 export const PRICE_NONE_MS = 10 * 60_000;
-/** Calls to the source in any minute, for all price histories together. The trending list needs the rest. */
+/** Calls to the source in any minute, for all price histories together. The rest of what the source allows is the trending list's. */
 export const PRICE_CALLS_PER_MINUTE = 3;
-
-const MINUTE = 60_000;
 
 export interface PriceReaderOptions {
   /** The source's answer for a token with its pools, parsed as JSON. Null when the source does not know the token. */
@@ -70,6 +61,8 @@ export interface PriceReaderOptions {
   fetchCandles(poolAddress: string, mint: string, plan: CandlePlan): Promise<unknown>;
   /** A pool already known for this token, such as the one the trending list names. Saves the first call. */
   knownPool?: (mint: string) => MarketPool | null;
+  /** The count of everything this server sends to the source. A call goes out only while it has room as well. */
+  budget?: CallBudget;
   now?: () => number;
   freshMs?: number;
   keepMs?: number;
@@ -102,7 +95,7 @@ export function createPriceReader(opts: PriceReaderOptions): (mint: string) => P
   const poolsMs = opts.poolsMs ?? PRICE_POOLS_MS;
   const noneMs = opts.noneMs ?? PRICE_NONE_MS;
   const retryMs = opts.retryMs ?? 30_000;
-  const pauseMs = opts.pauseMs ?? MINUTE;
+  const pauseMs = opts.pauseMs ?? SOURCE_PAUSE_MS;
   const callsPerMinute = opts.callsPerMinute ?? PRICE_CALLS_PER_MINUTE;
   const maxTokens = opts.maxTokens ?? 200;
 
@@ -110,22 +103,21 @@ export function createPriceReader(opts: PriceReaderOptions): (mint: string) => P
   const pools = new TtlCache<MarketPool>(maxTokens, now);
   const failed = new TtlCache<true>(maxTokens, now);
   const running = new Map<string, Promise<PriceHistory>>();
-  /** When the calls of the last minute were made, oldest first. */
-  const spent: number[] = [];
-  let pausedUntil = -Infinity;
+  /** The price histories' own share of the minute. */
+  const own = createCallBudget(callsPerMinute, now);
 
   /** One call to the source, if the minute still has room for it. */
   async function ask<T>(call: () => Promise<T>): Promise<T> {
-    const t = now();
-    if (t < pausedUntil) throw new PriceBusyError(Math.ceil((pausedUntil - t) / 1000));
-    while (spent.length > 0 && t - spent[0] >= MINUTE) spent.shift();
-    if (spent.length >= callsPerMinute) throw new PriceBusyError(Math.max(1, Math.ceil((spent[0] + MINUTE - t) / 1000)));
-    spent.push(t);
+    const wait = Math.max(own.wait(), opts.budget?.wait() ?? 0);
+    if (wait > 0) throw new PriceBusyError(wait);
+    own.count();
+    opts.budget?.count();
     try {
       return await call();
     } catch (err) {
       if (!(err instanceof SourceLimitError)) throw err;
-      pausedUntil = now() + pauseMs;
+      own.pause(pauseMs);
+      opts.budget?.pause(pauseMs);
       throw new PriceBusyError(Math.ceil(pauseMs / 1000));
     }
   }

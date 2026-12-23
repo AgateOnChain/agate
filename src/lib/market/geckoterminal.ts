@@ -1,14 +1,16 @@
 import "server-only";
 import { isSolanaAddress } from "../solana/validate";
+import { SourceLimitError } from "./budget";
 import type { CandlePlan } from "./candles";
-import { createPriceReader, SourceLimitError, trendingPool, type PriceHistory } from "./price";
-import { createTrendingReader, type TrendingSnapshot } from "./reader";
+import type { PriceHistory } from "./price";
+import type { TrendingSnapshot } from "./reader";
+import { createMarketSource } from "./source";
 
 /**
  * The only requests Agate makes to a market data source. They run on the server,
  * carry nothing about the visitor, and need no key: GeckoTerminal's public
- * interface is free for a small number of calls per minute. The trending reader's
- * single shared copy and the price reader's budget keep Agate under it.
+ * interface is free for a small number of calls per minute. `source.ts` counts
+ * every call that leaves here and keeps this server under that number.
  */
 
 const BASE = "https://api.geckoterminal.com/api/v2/networks/solana";
@@ -18,9 +20,9 @@ const MAX_BYTES = 2_000_000;
 
 /**
  * One GET to the source. `label` names the request in errors, which go to the server's log only.
- * With `price`, a 404 is the answer "not known" (null) and a 429 is the source asking for a pause.
+ * A 429 is the source asking for a pause. With `unknownIsNull`, a 404 is the answer "not known" (null).
  */
-async function request(pathAndQuery: string, label: string, fetcher: typeof fetch, timeoutMs: number, price = false): Promise<unknown> {
+async function request(pathAndQuery: string, label: string, fetcher: typeof fetch, timeoutMs: number, unknownIsNull = false): Promise<unknown> {
   const res = await fetcher(`${BASE}/${pathAndQuery}`, {
     headers: { accept: "application/json" },
     credentials: "omit",
@@ -28,8 +30,8 @@ async function request(pathAndQuery: string, label: string, fetcher: typeof fetc
     cache: "no-store",
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (price && res.status === 404) return null;
-  if (price && res.status === 429) throw new SourceLimitError();
+  if (unknownIsNull && res.status === 404) return null;
+  if (res.status === 429) throw new SourceLimitError();
   if (!res.ok) throw new Error(`${label}: status ${res.status}`);
   if (Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) throw new Error(`${label}: answer too large`);
   const text = await res.text();
@@ -63,34 +65,19 @@ export async function fetchPoolCandles(pool: string, mint: string, plan: CandleP
 /** What went wrong stays in the server log. The visitor gets the reader's own sentence. */
 const logged = (err: unknown) => console.warn("[market] geckoterminal:", err instanceof Error ? err.message : err);
 
-const read = createTrendingReader({
-  async fetchPage(page) {
-    try {
-      return await fetchTrendingPage(page);
-    } catch (err) {
-      logged(err);
-      throw err;
-    }
-  },
-});
-
-/** The last trending list this server read, for the pools it names. */
-let lastTrending: TrendingSnapshot | null = null;
-
-/** The tokens trending in the last hour, from a copy shared by all visitors and refreshed every five minutes. */
-export async function getTrending(): Promise<TrendingSnapshot> {
-  lastTrending = await read();
-  return lastTrending;
-}
-
-const readPrice = createPriceReader({
+const market = createMarketSource({
+  fetchPage: (page) => fetchTrendingPage(page),
   fetchPools: (mint) => fetchTokenPools(mint),
   fetchCandles: (pool, mint, plan) => fetchPoolCandles(pool, mint, plan),
-  knownPool: (mint) => trendingPool(lastTrending, mint, Date.now()),
   report: logged,
 });
 
-/** A token's price history in its first-listed pool, read at most once in five minutes and within the budget for the source. */
+/** The tokens trending in the last hour, from a copy shared by all visitors and refreshed every five minutes. */
+export function getTrending(): Promise<TrendingSnapshot> {
+  return market.getTrending();
+}
+
+/** A token's price history in one pool, read at most once in five minutes and within the count of calls for the source. */
 export function getPriceHistory(mint: string): Promise<PriceHistory> {
-  return readPrice(mint);
+  return market.getPriceHistory(mint);
 }

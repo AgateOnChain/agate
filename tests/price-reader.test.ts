@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { MarketPool } from "@/lib/market/answer";
+import { SourceLimitError, type CallBudget } from "@/lib/market/budget";
 import type { CandlePlan } from "@/lib/market/candles";
-import { createPriceReader, PriceBusyError, SourceLimitError, trendingPool } from "@/lib/market/price";
+import { createPriceReader, PriceBusyError, trendingPool } from "@/lib/market/price";
 import { MarketError } from "@/lib/market/reader";
 import { candleAnswer, climb, HOUR, MINT, NOW, OTHER, pool, POOL_A, POOL_B, tokenAnswer, WSOL } from "./support/market-answers";
 
@@ -16,6 +17,8 @@ interface Over {
   /** The source answers that it is asked too often. */
   limited?: () => boolean;
   knownPool?: (mint: string) => MarketPool | null;
+  /** The count the reader shares with everything else that is sent to the source. */
+  budget?: CallBudget;
   callsPerMinute?: number;
   maxTokens?: number;
   report?: (err: unknown) => void;
@@ -34,6 +37,7 @@ function setup(over: Over = {}) {
     callsPerMinute: over.callsPerMinute ?? 100,
     maxTokens: over.maxTokens ?? 50,
     knownPool: over.knownPool,
+    budget: over.budget,
     report: over.report,
     async fetchPools(mint) {
       state.calls.push(`pools ${mint.slice(0, 4)}`);
@@ -193,6 +197,46 @@ describe("the price reader", () => {
     const stale = await read(MINT);
     expect(stale.fetchedAt).toBe(START);
     expect(state.calls).toHaveLength(4);
+  });
+
+  it("sends nothing while the count it shares with the trending list has no room, and passes on how long to wait", async () => {
+    const shared = { wait: 17, counted: 0 };
+    const budget: CallBudget = { wait: () => shared.wait, count: () => void (shared.counted += 1), pause: () => {} };
+    const { state, read } = setup({ budget, callsPerMinute: 2 });
+    const refused = await read(MINT).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(PriceBusyError);
+    expect((refused as PriceBusyError).retryAfter).toBe(17);
+    expect(state.calls).toEqual([]);
+    expect(shared.counted).toBe(0);
+    // Being turned away used up neither of the reader's own two calls: both requests of a first reading go out.
+    shared.wait = 0;
+    expect((await read(MINT)).status).toBe("found");
+    expect(state.calls).toHaveLength(2);
+    expect(shared.counted).toBe(2);
+  });
+
+  it("waits for whichever is longer, its own budget or the shared count, and counts no call that it did not send", async () => {
+    const shared = { wait: 0, counted: 0 };
+    const budget: CallBudget = { wait: () => shared.wait, count: () => void (shared.counted += 1), pause: () => {} };
+    const { state, read } = setup({ budget, callsPerMinute: 1 });
+    const retryAfter = async () => ((await read(MINT).catch((e: unknown) => e)) as PriceBusyError).retryAfter;
+    // The first request goes out, and the reader's own minute is full for the second.
+    expect(await retryAfter()).toBe(60);
+    state.t += 30_000;
+    shared.wait = 45;
+    expect(await retryAfter()).toBe(45);
+    shared.wait = 10;
+    expect(await retryAfter()).toBe(30);
+    expect(state.calls).toEqual(["pools 6eGW"]);
+    expect(shared.counted).toBe(1);
+  });
+
+  it("pauses the shared count as well when the source says it is asked too often", async () => {
+    const paused: number[] = [];
+    const budget: CallBudget = { wait: () => 0, count: () => {}, pause: (ms) => void paused.push(ms) };
+    const { read } = setup({ budget, limited: () => true });
+    await expect(read(MINT)).rejects.toBeInstanceOf(PriceBusyError);
+    expect(paused).toEqual([60_000]);
   });
 
   it("covers a failing source with the last history for at most an hour", async () => {
