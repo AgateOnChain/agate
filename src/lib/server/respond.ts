@@ -56,7 +56,7 @@ function clientKey(request: Request): string {
 }
 
 /** Requests one connection may make per minute, by kind. The data sources page prints these. */
-export const REQUEST_LIMITS = { account: 60, activity: 45, token: 30, tx: 90, launch: 8, trending: 20 } as const;
+export const REQUEST_LIMITS = { account: 60, activity: 45, token: 30, tx: 90, launch: 8, trending: 20, price: 20 } as const;
 
 const limiters = {
   account: new RateLimiter(REQUEST_LIMITS.account, 60_000),
@@ -66,6 +66,7 @@ const limiters = {
   // One reading of a creation block walks a long list of signatures: a dozen provider requests or more.
   launch: new RateLimiter(REQUEST_LIMITS.launch, 60_000),
   trending: new RateLimiter(REQUEST_LIMITS.trending, 60_000),
+  price: new RateLimiter(REQUEST_LIMITS.price, 60_000),
 };
 
 /** Per-client request budget. Returns a 429 response when it is used up. */
