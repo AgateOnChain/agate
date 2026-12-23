@@ -105,3 +105,23 @@ export const IconGraph = (p: P) => (
     <path d="M2 4.5c2 0 2.6 2 4 2.6M2 11.5c2 0 2.6-2 4-2.6M14 3.5c-2 0-2.6 3-4 3.6M14 8h-3.8M14 12.5c-2 0-2.6-3-4-3.6" />
   </Svg>
 );
+export const IconPlay = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 3.25v9.5L12.5 8z" />
+  </Svg>
+);
+export const IconPause = (p: P) => (
+  <Svg {...p}>
+    <path d="M5.5 3.5v9M10.5 3.5v9" />
+  </Svg>
+);
+export const IconStepBack = (p: P) => (
+  <Svg {...p}>
+    <path d="M11.5 3.5v9L5 8zM4 3.5v9" />
+  </Svg>
+);
+export const IconStepForward = (p: P) => (
+  <Svg {...p}>
+    <path d="M4.5 3.5v9L11 8zM12 3.5v9" />
+  </Svg>
+);

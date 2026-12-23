@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCompact } from "@/lib/client/media";
 import { getWatchlist, onStorage, toggleWatch } from "@/lib/client/storage";
 import { COMPACT_LAYOUT, DESKTOP_LAYOUT, layoutAfter, NOTHING_LAID, type Laid } from "@/lib/graph/layout";
 import { findLookAlikes, sharedEnd, sharedStart } from "@/lib/graph/lookalike";
@@ -12,9 +13,10 @@ import { approx, formatCompact, formatUnits, parseUnits, shortAddress, timeAgo, 
 import { SOL_ASSET, SOL_DECIMALS } from "@/lib/solana/types";
 import { Address } from "../Address";
 import { IconBack, IconExternal, IconGraph, IconList, IconSearch, IconStar } from "../icons";
-import { assetName, assetSymbol, edgeSummary, nameOf, nodeSub, nodeTitle, orbAccount, resemblanceOf, solscanAccount, solscanTx, type Resemblance } from "./naming";
-import { TokenPanel } from "../token/TokenPanel";
+import { assetName, assetSymbol, edgeSummary, nameOf, nodeSub, nodeTitle, orbAccount, resemblanceOf, solscanAccount, type Resemblance } from "./naming";
+import { TokenNetwork } from "../token/TokenNetwork";
 import { FundingTrace } from "./FundingTrace";
+import { AssetTotals, EdgePanel, PanelHead, type End } from "./panels";
 import { RootsCanvas, type Ring, type Selection } from "./RootsCanvas";
 import { MAX_EXPANSIONS, useRoots, type Meta, type Slice } from "./useRoots";
 import styles from "./RootsExplorer.module.css";
@@ -25,18 +27,6 @@ const TIME_RANGES: { key: string; label: string; seconds: number | null }[] = [
   { key: "7d", label: "7 d", seconds: 7 * 86400 },
   { key: "30d", label: "30 d", seconds: 30 * 86400 },
 ];
-
-function useCompact(): boolean {
-  return useSyncExternalStore(
-    (fn) => {
-      const mq = window.matchMedia("(max-width: 760px)");
-      mq.addEventListener("change", fn);
-      return () => mq.removeEventListener("change", fn);
-    },
-    () => window.matchMedia("(max-width: 760px)").matches,
-    () => false,
-  );
-}
 
 /** Marks the network can show, in the order the legend lists them. Only those on screen are listed. */
 const LEGEND: { mark: string; style: string; label: string; always?: boolean }[] = [
@@ -202,6 +192,10 @@ export function RootsExplorer({ id }: { id: string }) {
     [graph, meta, effective.asset],
   );
   const describeEdge = useMemo(() => (edge: GEdge) => edgeSummary(edge, meta), [meta]);
+  const endOf = (nodeId: string): End | null => {
+    const node = graph.nodes.get(nodeId);
+    return node ? { title: nodeTitle(node, meta), address: node.address } : null;
+  };
 
   const busy = useMemo(() => new Set(slices.filter((s) => s.status === "loading").map((s) => s.address)), [slices]);
 
@@ -302,8 +296,7 @@ export function RootsExplorer({ id }: { id: string }) {
   const failedPage = focusSlice?.status === "error" ? focusSlice : null;
   const failedAbove = failedPage !== null && (failedPage.pages > 0 || view === "list");
   const showTx = hasNetwork && !!focusSlice && focusSlice.txs.length > 0;
-  // Every transfer of a token names its mint, but the mint itself rarely sends or receives anything.
-  const quietMint = kind === "mint" && !firstLoad && !reading && filters === DEFAULT_FILTERS && range === "all" && !minText.trim() && sources + destinations === 0;
+  const mintInfo = kind === "mint" ? account?.account.mint : undefined;
   const showHoldings = !!account?.holdings && account.holdings.length > 0;
 
   return (
@@ -320,6 +313,32 @@ export function RootsExplorer({ id }: { id: string }) {
       </div>
       <div id="roots-guide" className={`page ${styles.guide} ${guide ? styles.guideOpen : ""}`} inert={!guide}>
         <div className={styles.guideInner}>
+          {kind === "mint" ? (
+            <dl>
+              <div>
+                <dt>Bands</dt>
+                <dd>
+                  The token is the stone in the middle. Accounts a program controls, such as pools, stand on the band nearest to it. Owners of the largest accounts stand on the next
+                  band, and every other address that moved the token in the loaded transactions on the outer one.
+                </dd>
+              </div>
+              <div>
+                <dt>Marks</dt>
+                <dd>A square is an account only a program can move. A filled circle holds the token now, an open circle holds none of it now, a grey one was not read. Size follows the share of the supply.</dd>
+              </div>
+              <div>
+                <dt>Lines</dt>
+                <dd>
+                  A line means the token moved between two addresses. It leaves an address like a root and joins the stem that runs along a band to the other end. A thicker line carried
+                  more. Beads travel the way the tokens went. With reduced motion they are arrowheads.
+                </dd>
+              </div>
+              <div>
+                <dt>The stone</dt>
+                <dd>Select it to see who holds how much. Once the largest accounts are read, its bands are the supply in three parts: what programs control at the core, the other largest accounts around it, everyone else outside.</dd>
+              </div>
+            </dl>
+          ) : (
           <dl>
             <div>
               <dt>Left and right</dt>
@@ -338,6 +357,7 @@ export function RootsExplorer({ id }: { id: string }) {
               <dd>The stone is an address you opened. Its bands are the loaded period in three parts, oldest at the core. A thicker band means more transactions.</dd>
             </div>
           </dl>
+          )}
         </div>
       </div>
 
@@ -378,14 +398,29 @@ export function RootsExplorer({ id }: { id: string }) {
         </div>
         <div className={styles.headerSide}>
           <dl className={styles.facts}>
-            <div>
-              <dt>SOL balance</dt>
-              <dd className="num">{account ? formatUnits(account.account.lamports, 9, { maxFraction: 4 }) : "…"}</dd>
-            </div>
-            <div>
-              <dt>Token accounts</dt>
-              <dd className="num">{account ? (account.holdings ? account.holdings.length : "n/a") : "…"}</dd>
-            </div>
+            {mintInfo ? (
+              <>
+                <div>
+                  <dt>Total supply</dt>
+                  <dd className="num">{formatCompact(mintInfo.supply, mintInfo.decimals)}</dd>
+                </div>
+                <div>
+                  <dt>Decimals</dt>
+                  <dd className="num">{mintInfo.decimals}</dd>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <dt>SOL balance</dt>
+                  <dd className="num">{account ? formatUnits(account.account.lamports, 9, { maxFraction: 4 }) : "…"}</dd>
+                </div>
+                <div>
+                  <dt>Token accounts</dt>
+                  <dd className="num">{account ? (account.holdings ? account.holdings.length : "n/a") : "…"}</dd>
+                </div>
+              </>
+            )}
             <div>
               <dt>Loaded history</dt>
               <dd className="num">
@@ -438,18 +473,11 @@ export function RootsExplorer({ id }: { id: string }) {
         </section>
       )}
 
-      {account && kind === "mint" && <TokenPanel mint={id} />}
-
-      {quietMint && (
-        <section className={`page ${styles.redirect}`}>
-          <p>
-            A mint account does not send or receive tokens itself, so there is no transfer network to draw for it. The transactions below are the latest that used this token. Open one of
-            them, or one of the largest accounts, to follow where tokens went.
-          </p>
-        </section>
+      {account && kind === "mint" && (
+        <TokenNetwork key={id} mint={id} mintInfo={account.account.mint} slice={focusSlice} meta={meta} keyed={state.keyedProvider} onLoadMore={() => loadMore(id)} onRetry={() => retry(id)} />
       )}
 
-      {hasNetwork && !quietMint && (
+      {hasNetwork && kind !== "mint" && (
         <section className={`page ${styles.network}`} aria-label="Transfer network">
           <div className={styles.frame}>
             {/* --- toolbar --- */}
@@ -634,7 +662,7 @@ export function RootsExplorer({ id }: { id: string }) {
                     onClose={() => setSelection(null)}
                   />
                 ) : validSelection?.type === "edge" ? (
-                  <EdgePanel key={validSelection.id} edge={graph.edges.get(validSelection.id)!} graph={graph} meta={meta} onClose={() => setSelection(null)} />
+                  <EdgePanel key={validSelection.id} edge={graph.edges.get(validSelection.id)!} from={endOf(validSelection.id.split(">")[0])} to={endOf(validSelection.id.split(">")[1])} meta={meta} onClose={() => setSelection(null)} />
                 ) : (
                   <Overview
                     graph={graph}
@@ -666,7 +694,7 @@ export function RootsExplorer({ id }: { id: string }) {
 
       {(showTx || showHoldings) && (
         <div className={`page ${styles.ledgers}`}>
-          {showTx && <Transactions slice={focusSlice!} meta={meta} focus={id} />}
+          {showTx && <Transactions slice={focusSlice!} meta={meta} focus={id} token={kind === "mint"} />}
           {showHoldings && <Holdings state={state} />}
         </div>
       )}
@@ -761,23 +789,6 @@ function Overview({
 }
 
 // --- node panel ----------------------------------------------------------------
-
-function AssetTotals({ edge, meta, tone }: { edge: GEdge | undefined; meta: Meta; tone: "pos" | "neg" }) {
-  if (!edge) return <p className="t-label">None in the loaded history.</p>;
-  return (
-    <ul className={styles.totals}>
-      {[...edge.assets.entries()].map(([asset, t]) => (
-        <li key={asset}>
-          <span className={`num ${styles[tone]}`}>{formatCompact(t.amount, t.decimals)}</span>
-          <span>{assetSymbol(asset, meta)}</span>
-          <span className="t-label num">
-            {t.count} {t.count === 1 ? "transfer" : "transfers"}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function NodePanel({
   node,
@@ -1036,91 +1047,6 @@ function LookAlike({
   );
 }
 
-function PanelHead({ title, onClose }: { title: string; onClose: () => void }) {
-  return (
-    <div className={styles.panelHead}>
-      <h2 className={styles.panelTitle}>{title}</h2>
-      <button type="button" className={styles.textButton} onClick={onClose}>
-        Close
-      </button>
-    </div>
-  );
-}
-
-// --- edge panel ------------------------------------------------------------------
-
-function EdgePanel({ edge, graph, meta, onClose }: { edge: GEdge; graph: ReturnType<typeof buildGraph>; meta: Meta; onClose: () => void }) {
-  const from = graph.nodes.get(edge.from);
-  const to = graph.nodes.get(edge.to);
-  const [shown, setShown] = useState(12);
-  const rows = useMemo(() => [...edge.movements].sort((a, b) => b.slot - a.slot), [edge]);
-  return (
-    <div className={styles.panelBody}>
-      <PanelHead title="Connection" onClose={onClose} />
-      <dl className={styles.pair}>
-        <div>
-          <dt>Source</dt>
-          <dd>
-            {from ? nodeTitle(from, meta) : "Unknown"}
-            {from?.address && <Address value={from.address} />}
-          </dd>
-        </div>
-        <div>
-          <dt>Destination</dt>
-          <dd>
-            {to ? nodeTitle(to, meta) : "Unknown"}
-            {to?.address && <Address value={to.address} />}
-          </dd>
-        </div>
-        <div>
-          <dt>Observed</dt>
-          <dd className="num">
-            {edge.txs.size} {edge.txs.size === 1 ? "transaction" : "transactions"}, {utcStamp(edge.first)}
-            {edge.last !== edge.first ? ` to ${utcStamp(edge.last)}` : ""}
-          </dd>
-        </div>
-      </dl>
-      <div className={styles.block}>
-        <h3>Totals</h3>
-        <AssetTotals edge={edge} meta={meta} tone="neg" />
-      </div>
-      <div className={styles.block}>
-        <h3>Transfers</h3>
-        <ul className={`rows ${styles.movements}`}>
-          {rows.slice(0, shown).map((m, i) => (
-            <li key={`${m.sig}${m.ix}${i}`}>
-              <div className={styles.movementTop}>
-                <span className="num">
-                  {formatUnits(m.amount, m.decimals, { maxFraction: 6 })} {assetSymbol(m.asset, meta)}
-                </span>
-                <time className="t-label num" dateTime={m.blockTime ? new Date(m.blockTime * 1000).toISOString() : undefined} title={utcStamp(m.blockTime)}>
-                  {timeAgo(m.blockTime)}
-                </time>
-              </div>
-              <div className={styles.movementMeta}>
-                <span className="chip">{m.basis === "instruction" ? (m.kind === "burn" ? "Burn instruction" : m.kind === "mint" ? "Mint instruction" : "Transfer instruction") : "Balance change"}</span>
-                <span className="t-label">{meta.labels[m.program]?.name ?? shortAddress(m.program)}</span>
-                <Link className="link mono" href={`/tx/${m.sig}`}>
-                  {shortAddress(m.sig, 5, 5)}
-                </Link>
-                <a href={solscanTx(m.sig)} target="_blank" rel="noreferrer" aria-label="Open this transaction on Solscan" className={styles.iconLink}>
-                  <IconExternal size={13} />
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {rows.length > shown && (
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => setShown((n) => n + 24)}>
-            Show more ({rows.length - shown} left)
-          </button>
-        )}
-      </div>
-      <p className="t-label">All transfers listed here are from finalized, successful transactions.</p>
-    </div>
-  );
-}
-
 // --- list alternative ------------------------------------------------------------
 
 function ConnectionList({
@@ -1194,17 +1120,33 @@ const CATEGORY: Record<string, string> = {
   program: "Program call",
 };
 
-function Transactions({ slice, meta, focus }: { slice: Slice; meta: Meta; focus: string }) {
+/** The largest single transfer of one token in a transaction, in base units. Hops of one swap are not added up. */
+function largestTransfer(tx: Slice["txs"][number], mint: string): { amount: bigint; decimals: number } | null {
+  let best: { amount: bigint; decimals: number } | null = null;
+  for (const m of tx.movements) {
+    if (m.asset !== mint) continue;
+    const amount = BigInt(m.amount);
+    if (best === null || amount > best.amount) best = { amount, decimals: m.decimals };
+  }
+  return best;
+}
+
+function Transactions({ slice, meta, focus, token }: { slice: Slice; meta: Meta; focus: string; token: boolean }) {
   const [shown, setShown] = useState(15);
   return (
     <section className={styles.section} aria-labelledby="tx-heading">
       <h2 id="tx-heading" className={styles.sectionTitle}>
         Transactions
       </h2>
-      <p className="t-support">Newest first. The change is what this address held after the transaction compared with before, network fee included when it paid it.</p>
+      <p className="t-support">
+        {token
+          ? "Newest first. The amount is the largest single transfer of this token in the transaction, so the steps of one swap are not added up."
+          : "Newest first. The change is what this address held after the transaction compared with before, network fee included when it paid it."}
+      </p>
       <ul className={`rows ${styles.txList}`}>
         {slice.txs.slice(0, shown).map((tx) => {
           const net = Object.entries(tx.net);
+          const moved = token ? largestTransfer(tx, focus) : null;
           return (
             <li key={tx.sig}>
               <Link href={`/tx/${tx.sig}`} className={styles.txRow}>
@@ -1213,7 +1155,17 @@ function Transactions({ slice, meta, focus }: { slice: Slice; meta: Meta; focus:
                   {tx.feePayer !== focus && <span className="t-label">fee paid by {nameOf(tx.feePayer, meta).title}</span>}
                 </span>
                 <span className={styles.txNet}>
-                  {net.length === 0 && <span className="t-label">No balance change</span>}
+                  {token ? (
+                    moved !== null ? (
+                      <span className="num">
+                        {formatCompact(moved.amount, moved.decimals)} {assetSymbol(focus, meta)}
+                      </span>
+                    ) : (
+                      <span className="t-label">No transfer of this token</span>
+                    )
+                  ) : (
+                    net.length === 0 && <span className="t-label">No balance change</span>
+                  )}
                   {net.slice(0, 3).map(([asset, v]) => {
                     const decimals = asset === SOL_ASSET ? SOL_DECIMALS : (meta.tokens[asset]?.decimals ?? 0);
                     const positive = !v.startsWith("-");

@@ -1,0 +1,405 @@
+/* --- playing the loaded transfers back ------------------------------------- */
+
+.steps {
+  display: inline-flex;
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.steps button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--fg);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.steps button + button {
+  border-left: 1px solid var(--hair-strong);
+}
+
+.steps button:hover:not(:disabled) {
+  background: var(--bg-2);
+}
+
+.steps button:disabled {
+  color: var(--fg-3);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.replay {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* The position in the loaded transfers: a hairline with a square handle. */
+.scrub {
+  --p: 100%;
+  appearance: none;
+  flex: 0 1 300px;
+  min-width: 110px;
+  height: 34px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--fg) var(--p), var(--hair-strong) var(--p));
+}
+
+.scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 9px;
+  height: 17px;
+  margin-top: -7.5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--fg);
+}
+
+.scrub::-moz-range-track {
+  height: 2px;
+  background: var(--hair-strong);
+}
+
+.scrub::-moz-range-progress {
+  height: 2px;
+  background: var(--fg);
+}
+
+.scrub::-moz-range-thumb {
+  width: 9px;
+  height: 17px;
+  border: 0;
+  border-radius: 0;
+  background: var(--fg);
+}
+
+.caption {
+  display: flex;
+  flex: 1 1 0;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  font-size: var(--size-support);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.caption > span:first-child {
+  color: var(--fg);
+}
+
+.what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+
+/* --- legend marks of the token map ------------------------------------------ */
+
+.marks .lHeld {
+  box-shadow: inset 0 0 0 1.5px var(--held);
+}
+
+.marks .lHolds {
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.marks .lNone {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+
+.marks .lGrey {
+  border-radius: 50%;
+  background: var(--fg-3);
+}
+
+.marks i.lLine {
+  width: 14px;
+  height: 2px;
+  background: var(--burn);
+}
+
+/* --- details beside the picture ---------------------------------------------- */
+
+.figure {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 450;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.figure small {
+  margin-left: 7px;
+  font-size: var(--size-support);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--fg-2);
+}
+
+.burnText {
+  color: var(--burn);
+}
+
+.facts {
+  margin-top: 10px;
+}
+
+/* What the three bands of the stone stand for. */
+.split {
+  margin-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.split li {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+}
+
+.split i {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+.split i[data-part="held"] {
+  background: var(--held);
+}
+
+.split i[data-part="wallets"] {
+  background: var(--fg);
+}
+
+.split i[data-part="rest"] {
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.split + :global(.t-label) {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* Owners with what they hold. A row selects the address in the picture. */
+.holders {
+  border-top: 1px solid var(--hair);
+}
+
+.holders li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.holders button,
+.holders a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 62px;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 9px 0 13px;
+  text-align: left;
+  font-size: 0.9375rem;
+  color: var(--fg);
+}
+
+.holders button:hover .who > span,
+.holders a:hover .who > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rank {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.who {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.who > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.who small {
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.amount {
+  color: var(--fg-2);
+}
+
+.share {
+  text-align: right;
+}
+
+/* The share again as a length, measured against the largest owner. */
+.meter {
+  position: absolute;
+  left: 30px;
+  right: 0;
+  bottom: 5px;
+  height: 2px;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
+.meter > span[data-held] {
+  background: var(--held);
+}
+
+.holders + :global(.t-label),
+.holders + button + :global(.t-label) {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* Buyers and sellers of the loaded period. */
+.trades {
+  border-top: 1px solid var(--hair);
+}
+
+.trades li {
+  border-bottom: 1px solid var(--hair);
+}
+
+.trades button,
+.trades a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 76px;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+  font-size: 0.9375rem;
+  color: var(--fg);
+}
+
+.trades button:hover .name,
+.trades a:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.when {
+  text-align: right;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+/* Everyone one address exchanged the token with. */
+.pairs {
+  border-top: 1px solid var(--hair);
+}
+
+.pairs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.9375rem;
+}
+
+.pairs .name {
+  color: var(--fg);
+}
+
+.pairs .name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.flows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* --- the list view holds two tables ----------------------------------------- */
+
+.listTitle {
+  padding: 16px 16px 4px;
+  text-align: left;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+@media (max-width: 760px) {
+  .replay {
+    flex-wrap: wrap;
+    padding: 4px 12px 10px;
+  }
+
+  .scrub {
+    flex: 1 1 100%;
+  }
+
+  .caption {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    white-space: normal;
+  }
+
+  .what {
+    flex: 1 1 100%;
+  }
+}
+
+/* --- the stage of the token map: a round picture needs height --------------- */
+
+div.tall {
+  height: clamp(560px, calc(100dvh - 210px), 840px);
+}
+
+@media (max-width: 880px) {
+  div.tall {
+    height: auto;
+  }
+
+  div.tall > div:first-child {
+    height: clamp(430px, 112vw, 620px);
+  }
+}
