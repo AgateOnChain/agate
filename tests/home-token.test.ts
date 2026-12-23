@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { isCrowded } from "@/lib/token/labels";
 import { EMBLEM_SHAPE } from "@/lib/agate/shape";
-import { tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT } from "@/lib/home/token";
+import { tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT, TOKEN_FIGURE_WIDE_FROM } from "@/lib/home/token";
 import { isSolanaAddress } from "@/lib/solana/validate";
+import { DETAIL_SCALE, fitMap, reachOfMap } from "@/lib/token/camera";
 import { layoutToken, TOKEN_COMPACT, TOKEN_DESKTOP } from "@/lib/token/layout";
 import { buildTokenNetwork, transferSteps } from "@/lib/token/network";
 
 const ZERO = BigInt(0);
+/** How tall the picture stands beside its details, in pixels. The stylesheet sets it. */
+const FIGURE_HEIGHT = 580;
 const build = (cap: number) => {
   const ill = tokenIllustration();
   return { ill, net: buildTokenNetwork({ mint: ill.mint, txs: ill.txs, kinds: ill.kinds, holders: ill.holders, balances: ill.balances, cap }) };
@@ -242,4 +245,47 @@ describe("the token illustration on the home page", () => {
     }
   });
 
+});
+
+describe("which of the two pictures the home page draws", () => {
+  it("draws the small one wherever the details stand under the picture, however wide that is", () => {
+    expect(tokenFigureSize({ stacked: true, width: null })).toBe("compact");
+    expect(tokenFigureSize({ stacked: true, width: 320 })).toBe("compact");
+    expect(tokenFigureSize({ stacked: true, width: 696 })).toBe("compact");
+  });
+
+  it("draws the large one beside the details until the picture has been measured", () => {
+    expect(tokenFigureSize({ stacked: false, width: null })).toBe("desktop");
+  });
+
+  it("draws the small one beside the details when the picture is too narrow for second lines", () => {
+    expect(tokenFigureSize({ stacked: false, width: 447 })).toBe("compact");
+    expect(tokenFigureSize({ stacked: false, width: 593 })).toBe("compact");
+    expect(tokenFigureSize({ stacked: false, width: TOKEN_FIGURE_WIDE_FROM - 1 })).toBe("compact");
+  });
+
+  it("draws the large one from the width at which its second lines are shown", () => {
+    expect(tokenFigureSize({ stacked: false, width: TOKEN_FIGURE_WIDE_FROM })).toBe("desktop");
+    expect(tokenFigureSize({ stacked: false, width: 972 })).toBe("desktop");
+  });
+
+  it("sets that width where the camera first draws the large picture with second lines", () => {
+    const { net } = build(TOKEN_FIGURE_CAP.desktop);
+    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop);
+    const reach = reachOfMap(positions.values(), TOKEN_FIGURE_LAYOUT.desktop.core);
+    const scaleAt = (width: number) => fitMap({ w: width, h: FIGURE_HEIGHT }, reach, false)!.z;
+    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM)).toBeGreaterThanOrEqual(DETAIL_SCALE);
+    // And not much earlier: a picture 40 pixels narrower would already lose them.
+    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM - 40)).toBeLessThan(DETAIL_SCALE);
+  });
+
+  it("draws the small picture with second lines at every width it is used at beside the details", () => {
+    const { net } = build(TOKEN_FIGURE_CAP.compact);
+    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.compact);
+    const reach = reachOfMap(positions.values(), TOKEN_FIGURE_LAYOUT.compact.core);
+    // 394 pixels is what a window just too wide for a phone's layout leaves beside the details.
+    for (const width of [394, 447, 560, 593, TOKEN_FIGURE_WIDE_FROM - 1]) {
+      expect(fitMap({ w: width, h: FIGURE_HEIGHT }, reach, false)!.z, String(width)).toBeGreaterThanOrEqual(DETAIL_SCALE);
+    }
+  });
 });

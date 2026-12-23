@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { EMBLEM_SHAPE } from "@/lib/agate/shape";
 import { useCompact, useReducedMotion } from "@/lib/client/media";
 import type { GEdge } from "@/lib/graph/model";
-import { tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT } from "@/lib/home/token";
+import { tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT } from "@/lib/home/token";
 import { layoutToken } from "@/lib/token/layout";
 import { buildTokenNetwork, transferSteps, type Tier, type TokenNode } from "@/lib/token/network";
 import { IconClose, IconPause, IconPlay } from "../icons";
@@ -50,7 +50,7 @@ const labelOf = (pools: number, holders: number, wallets: number) =>
   `Illustration of a token's network. The token stands in the middle as a cut stone. ${pools} liquidity pools stand on its inner band, ${holders} large holders on the middle band, and ${wallets} wallets that bought, sold or received the token on the outer band. Lines join the addresses that exchanged the token, and a red line returns burned tokens to the core. The list view holds the same content as a table.`;
 
 export function TokenFigure() {
-  const compact = useCompact();
+  const stacked = useCompact();
   const reduced = useReducedMotion();
   const [selection, setSelection] = useState<TokenSelection | null>(null);
   const [view, setView] = useState<"network" | "list">("network");
@@ -58,8 +58,10 @@ export function TokenFigure() {
   // The picture is drawn once the reader gets to it, so it grows from the core while they watch.
   const [near, setNear] = useState(false);
   const picture = useRef<HTMLDivElement>(null);
+  // Beside its details the picture can be narrower than a phone's, so its own width decides what it draws.
+  const [width, setWidth] = useState<number | null>(null);
 
-  const size = compact ? "compact" : "desktop";
+  const size = tokenFigureSize({ stacked, width });
   const net = useMemo(() => buildTokenNetwork({ mint: ILL.mint, txs: ILL.txs, kinds: ILL.kinds, holders: ILL.holders, balances: ILL.balances, cap: TOKEN_FIGURE_CAP[size] }), [size]);
   const options = TOKEN_FIGURE_LAYOUT[size];
   const positions = useMemo(() => layoutToken(net, EMBLEM_SHAPE, options), [net, options]);
@@ -80,6 +82,14 @@ export function TokenFigure() {
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
+
+  useEffect(() => {
+    const el = picture.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [view]);
 
   const valid = selection && (selection.type === "node" ? net.nodes.has(selection.id) : net.edges.has(selection.id)) ? selection : null;
   const node = valid?.type === "node" ? net.nodes.get(valid.id) : undefined;
@@ -164,7 +174,7 @@ export function TokenFigure() {
                     shape={EMBLEM_SHAPE}
                     supply={ILL.supply}
                     split={ILL.split}
-                    describe={compact ? describeSmall : describeWide}
+                    describe={size === "compact" ? describeSmall : describeWide}
                     describeEdge={describeEdge}
                     selection={valid}
                     onSelect={setSelection}

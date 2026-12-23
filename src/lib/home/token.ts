@@ -223,3 +223,20 @@ export function tokenLabel(ill: TokenIllustration, node: Pick<TokenNode, "id" | 
   if (small && node.tier === "holder" && name.sub) return { title: name.sub, sub: "" };
   return { title: name.title, sub: name.sub };
 }
+
+/**
+ * The narrowest picture, in pixels, that still draws the large set of addresses with second
+ * lines under their names. Narrower than this the canvas would scale it down until every large
+ * holder reads the same, so the small set is drawn instead. A test holds it to the camera's rule.
+ */
+export const TOKEN_FIGURE_WIDE_FROM = 690;
+
+/**
+ * Which of the two pictures to draw. Where the details stand under the picture it is as wide
+ * as a phone or capped in height, so the small one. Beside the details it depends on how much
+ * width the details leave, which is only known once the picture has been measured.
+ */
+export function tokenFigureSize(view: { stacked: boolean; width: number | null }): "desktop" | "compact" {
+  if (view.stacked) return "compact";
+  return view.width !== null && view.width < TOKEN_FIGURE_WIDE_FROM ? "compact" : "desktop";
+}
