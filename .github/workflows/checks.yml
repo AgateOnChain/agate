@@ -1,0 +1,54 @@
+name: Checks
+
+# The commands a developer runs before a commit, on a clean machine.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job reads the repository and writes nothing back.
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run that is still going.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The build reports no usage data from the runner.
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # Actions are pinned to the commit of a release, so a moved tag cannot change what runs here.
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the Node.js line named in package.json
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Install the locked dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # No network needed: the tests read recorded transactions.
+      - name: Unit and property tests
+        run: npm test
+
+      # No key needed: the build reads nothing from the chain.
+      - name: Production build
+        run: npm run build
