@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Emblem } from "@/components/Emblem";
+import { CutStone } from "@/components/agate/CutStone";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
 import { TokenFigure } from "@/components/home/TokenFigure";
@@ -41,7 +41,7 @@ export default function Home() {
   return (
     <>
       <section className={`night ${styles.hero}`}>
-        <Strata shade={0.46} />
+        <Strata shade={0.6} />
         <div className={`page ${styles.heroInner}`}>
           <div className={styles.heroText}>
             <h1 className="t-hero">
@@ -63,7 +63,7 @@ export default function Home() {
             </p>
           </div>
           <div className={styles.mark}>
-            <Emblem size={300} animated />
+            <CutStone />
           </div>
         </div>
       </section>

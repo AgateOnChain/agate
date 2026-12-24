@@ -51,16 +51,57 @@
   inset: 0;
 }
 
+/* A cut of the stone, as in the explorer: every mark has the colour it has in the picture. */
 .legend {
   position: absolute;
-  left: 0;
-  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 0.78125rem;
-  color: var(--fg-2);
+  gap: 6px 16px;
+  width: fit-content;
+  padding: 7px 12px;
+  background: #2b0a06;
+  color: #fff3e0;
+  font-size: var(--size-label);
   pointer-events: none;
+}
+
+.legend i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.legend .lBuy,
+.legend .lSell,
+.legend .lBurn {
+  width: 16px;
+  height: 3px;
+  background: #7fe3a6;
+}
+
+.legend .lSell {
+  background: #ff8f66;
+}
+
+.legend .lBurn {
+  background: #ffd36b;
+}
+
+.lProgram {
+  box-shadow: inset 0 0 0 1.5px #fff3e0;
+}
+
+.lHolds {
+  border-radius: 50%;
+  background: #fff3e0;
+}
+
+.lNone {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #fff3e0;
 }
 
 .legend li,
@@ -71,8 +112,7 @@
 }
 
 .held,
-.holds,
-.none {
+.holds {
   flex: none;
   width: 9px;
   height: 9px;
@@ -85,18 +125,6 @@
 .holds {
   border-radius: 50%;
   background: var(--fg);
-}
-
-.none {
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--fg);
-}
-
-.burn {
-  flex: none;
-  width: 14px;
-  height: 2px;
-  background: var(--burn);
 }
 
 .aside {
@@ -303,8 +331,20 @@
    * About as tall as a phone is wide: the stone is fitted to the width there, so a fixed height would
    * leave air above and below it. On a wider screen the picture keeps the full width and stops growing taller.
    */
-  .picture {
+  .canvas {
+    position: relative;
+    inset: auto;
     height: clamp(320px, 100vw - 40px, 430px);
+  }
+
+  /* The stone fills the width here, so the legend goes under it. */
+  .picture {
+    height: auto;
+  }
+
+  .legend {
+    position: static;
+    width: auto;
   }
 
   .aside {

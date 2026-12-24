@@ -47,7 +47,7 @@ const describeSmall = (n: TokenNode) => tokenLabel(ILL, n, true);
 const describeEdge = (e: GEdge) => (e.to === ILL.mint ? "Burned" : e.movements.length === 1 ? "One transfer" : "Several transfers");
 
 const labelOf = (pools: number, holders: number, wallets: number) =>
-  `Illustration of a token's network. The token stands in the middle as a cut stone. ${pools} liquidity pools stand on its inner band, ${holders} large holders on the middle band, and ${wallets} wallets that bought, sold or received the token on the outer band. Lines join the addresses that exchanged the token, and a red line returns burned tokens to the core. The list view holds the same content as a table.`;
+  `Illustration of a token's network. The token stands in the middle as a cut stone. ${pools} liquidity pools stand on its inner band, ${holders} large holders on the middle band, and ${wallets} wallets that bought, sold or received the token on the outer band. Lines join the addresses that exchanged the token, green where it was bought and red where it was sold, and a yellow line returns burned tokens to the core. The list view holds the same content as a table.`;
 
 export function TokenFigure() {
   const stacked = useCompact();
@@ -164,7 +164,7 @@ export function TokenFigure() {
           </p>
 
           <div className={styles.stage}>
-            <div ref={picture} className={styles.picture}>
+            <div ref={picture} className={`ground ${styles.picture}`}>
               <div className={styles.canvas}>
                 {near && (
                   <TokenCanvas
@@ -190,16 +190,22 @@ export function TokenFigure() {
               </div>
               <ul className={styles.legend} aria-label="Legend">
                 <li>
-                  <i className={styles.held} /> Controlled by a program
+                  <i className={styles.lBuy} /> Bought
                 </li>
                 <li>
-                  <i className={styles.holds} /> Holds the token
+                  <i className={styles.lSell} /> Sold
                 </li>
                 <li>
-                  <i className={styles.none} /> Holds none now
+                  <i className={styles.lBurn} /> Burned
                 </li>
                 <li>
-                  <i className={styles.burn} /> Burned
+                  <i className={styles.lProgram} /> Pool or program
+                </li>
+                <li>
+                  <i className={styles.lHolds} /> Still holds
+                </li>
+                <li>
+                  <i className={styles.lNone} /> Holds none now
                 </li>
               </ul>
             </div>

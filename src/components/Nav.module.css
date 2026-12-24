@@ -17,8 +17,8 @@
   top: -60px;
   z-index: 60;
   padding: 10px 14px;
-  background: #0b0b0c;
-  color: #ffffff;
+  background: var(--solid);
+  color: var(--on-solid);
   font-weight: 450;
   pointer-events: auto;
 }
@@ -32,7 +32,7 @@
   width: var(--page);
   margin-inline: auto;
   border: 1px solid var(--hair);
-  box-shadow: 0 14px 34px -22px rgba(11, 11, 12, 0.32);
+  box-shadow: 0 14px 34px -22px rgba(46, 15, 9, 0.38);
 }
 
 .bar {

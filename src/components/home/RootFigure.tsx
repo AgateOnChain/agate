@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { STONE_COLOURS } from "@/lib/agate/palette";
 import { EMBLEM_BANDS, EMBLEM_SHAPE, bandPoints, seedOf, smoothPath, stoneShape, type StoneShape } from "@/lib/agate/shape";
 import type { RootEdge, RootFigureData, RootNode } from "@/lib/home/recorded";
 import { shortAddress } from "@/lib/solana/format";
@@ -488,7 +489,7 @@ export function RootFigure({ data, recorded }: Props) {
   const followLabel = followed ? `Follow outgoing transfers of the ${followed.title}` : "";
 
   return (
-    <div className={styles.block}>
+    <div>
       <div className={styles.bar}>
         <p className={styles.source}>
           {data.illustration
@@ -513,159 +514,170 @@ export function RootFigure({ data, recorded }: Props) {
         </div>
       </div>
 
-      <div
-        ref={wrap}
-        className={styles.stage}
-        data-view={view}
-        data-ready={plan ? "" : undefined}
-        data-hot={hot || undefined}
-        data-mode={plan?.wide === false ? "narrow" : "wide"}
-        style={plan && view === "network" ? { height: plan.height } : undefined}
-      >
-        {plan && view === "network" && (
-          <>
-            <svg width={plan.width} height={plan.height} viewBox={`0 0 ${plan.width} ${plan.height}`} focusable="false">
-              <g aria-hidden="true">
-                {plan.strands.map((s) => {
-                  const edge = plan.edges.find((e) => e.id === s.edge)!;
-                  return (
-                    <path
-                      key={s.key}
-                      ref={(el) => {
-                        if (el) paths.current.set(s.key, el);
-                        else paths.current.delete(s.key);
-                      }}
-                      className={[styles.root, edge.burn ? styles.burnRoot : "", edge.id === active?.id ? styles.activeRoot : ""].join(" ")}
-                    />
-                  );
-                })}
-              </g>
-              <g aria-hidden="true" className={styles.beads}>
-                {plan.edges.map((e) => (
-                  <circle
-                    key={e.id}
-                    ref={(el) => {
-                      if (el) beads.current.set(e.id, el);
-                      else beads.current.delete(e.id);
-                    }}
-                    r={2.2}
-                    opacity={0}
-                  />
-                ))}
-              </g>
-              <g aria-hidden="true">
-                {plan.nodes.map((n) => (
-                  <Glyph key={n.id} node={n} following={following} grown={grown} />
-                ))}
-              </g>
-              <g role="group" aria-label="Connections. Use the arrow keys to move between them." onKeyDown={move} className={styles.hits}>
-                {plan.edges.map((e) => {
-                  const on = e.level === 1 || following;
-                  return (
-                    <path
+      <div className={view === "network" ? `ground ${styles.panel}` : undefined}>
+        <div
+          ref={wrap}
+          className={styles.stage}
+          data-view={view}
+          data-ready={plan ? "" : undefined}
+          data-hot={hot || undefined}
+          data-mode={plan?.wide === false ? "narrow" : "wide"}
+          style={plan && view === "network" ? { height: plan.height } : undefined}
+        >
+          {plan && view === "network" && (
+            <>
+              <svg width={plan.width} height={plan.height} viewBox={`0 0 ${plan.width} ${plan.height}`} focusable="false">
+                <g aria-hidden="true">
+                  {plan.strands.map((s) => {
+                    const edge = plan.edges.find((e) => e.id === s.edge)!;
+                    return (
+                      <path
+                        key={s.key}
+                        ref={(el) => {
+                          if (el) paths.current.set(s.key, el);
+                          else paths.current.delete(s.key);
+                        }}
+                        className={[styles.root, edge.id === active?.id ? styles.activeRoot : ""].join(" ")}
+                        data-way={edge.burn ? "burn" : name(edge.to).kind === "core" ? "in" : name(edge.from).kind === "core" ? "out" : undefined}
+                      />
+                    );
+                  })}
+                </g>
+                <g aria-hidden="true" className={styles.beads}>
+                  {plan.edges.map((e) => (
+                    <circle
                       key={e.id}
-                      d={e.hit}
-                      data-edge={e.id}
-                      role="button"
-                      tabIndex={on && e.id === active?.id ? 0 : -1}
-                      aria-hidden={on ? undefined : true}
-                      aria-pressed={e.id === active?.id}
-                      aria-label={`From ${name(e.from).title} to ${name(e.to).title}: ${e.explain ?? e.moved.join(", ")}`}
-                      style={on ? undefined : { pointerEvents: "none" }}
-                      onMouseEnter={() => {
-                        setPicked(e.id);
-                        setHot(true);
+                      ref={(el) => {
+                        if (el) beads.current.set(e.id, el);
+                        else beads.current.delete(e.id);
                       }}
-                      onMouseLeave={() => setHot(false)}
-                      onFocus={() => {
-                        setPicked(e.id);
-                        setHot(true);
-                      }}
-                      onBlur={() => setHot(false)}
-                      onClick={() => setPicked(e.id)}
+                      r={2.2}
+                      opacity={0}
                     />
+                  ))}
+                </g>
+                <g aria-hidden="true">
+                  {plan.nodes.map((n) => (
+                    <Glyph key={n.id} node={n} following={following} grown={grown} />
+                  ))}
+                </g>
+                <g role="group" aria-label="Connections. Use the arrow keys to move between them." onKeyDown={move} className={styles.hits}>
+                  {plan.edges.map((e) => {
+                    const on = e.level === 1 || following;
+                    return (
+                      <path
+                        key={e.id}
+                        d={e.hit}
+                        data-edge={e.id}
+                        role="button"
+                        tabIndex={on && e.id === active?.id ? 0 : -1}
+                        aria-hidden={on ? undefined : true}
+                        aria-pressed={e.id === active?.id}
+                        aria-label={`From ${name(e.from).title} to ${name(e.to).title}: ${e.explain ?? e.moved.join(", ")}`}
+                        style={on ? undefined : { pointerEvents: "none" }}
+                        onMouseEnter={() => {
+                          setPicked(e.id);
+                          setHot(true);
+                        }}
+                        onMouseLeave={() => setHot(false)}
+                        onFocus={() => {
+                          setPicked(e.id);
+                          setHot(true);
+                        }}
+                        onBlur={() => setHot(false)}
+                        onClick={() => setPicked(e.id)}
+                      />
+                    );
+                  })}
+                </g>
+              </svg>
+              <ul className={styles.labels}>
+                {plan.nodes.map((n) => {
+                  const edge = edgeToward(n.id);
+                  return (
+                    <li
+                      key={n.id}
+                      data-tip={n.id}
+                      data-on={n.kind === "core" && grown ? "" : undefined}
+                      data-place={n.label.place}
+                      style={n.label.style}
+                      onMouseEnter={edge && n.kind !== "core" ? () => setPicked(edge) : undefined}
+                    >
+                      {n.href ? (
+                        <Link href={n.href} className={styles.name} tabIndex={n.level === 2 && !following ? -1 : undefined}>
+                          {n.title}
+                        </Link>
+                      ) : (
+                        <span className={styles.name}>{n.title}</span>
+                      )}
+                      <span className={`num ${styles.sub}`}>{n.sub}</span>
+                    </li>
                   );
                 })}
-              </g>
-            </svg>
-            <ul className={styles.labels}>
-              {plan.nodes.map((n) => {
-                const edge = edgeToward(n.id);
-                return (
-                  <li
-                    key={n.id}
-                    data-tip={n.id}
-                    data-on={n.kind === "core" && grown ? "" : undefined}
-                    data-place={n.label.place}
-                    style={n.label.style}
-                    onMouseEnter={edge && n.kind !== "core" ? () => setPicked(edge) : undefined}
-                  >
-                    {n.href ? (
-                      <Link href={n.href} className={styles.name} tabIndex={n.level === 2 && !following ? -1 : undefined}>
-                        {n.title}
-                      </Link>
-                    ) : (
-                      <span className={styles.name}>{n.title}</span>
-                    )}
-                    <span className={`num ${styles.sub}`}>{n.sub}</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <ul className={styles.legend} aria-hidden="true">
-              <li>
-                <i className={styles.dot} />
-                Wallet
-              </li>
-              <li>
-                <i className={styles.square} />
-                Held by a program
-              </li>
-              <li>
-                <i className={`${styles.dot} ${styles.burnDot}`} />
-                Burned
-              </li>
-            </ul>
-          </>
-        )}
-        {view === "list" && (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">From</th>
-                <th scope="col">To</th>
-                <th scope="col">{data.illustration ? "What the root shows" : "Moved"}</th>
-                {!data.illustration && <th scope="col">Latest transfer</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((e) => (
-                <tr key={e.id}>
-                  <td data-label="From">
-                    <Party node={name(e.from)} />
-                  </td>
-                  <td data-label="To">
-                    <Party node={name(e.to)} />
-                  </td>
-                  {data.illustration ? (
-                    <td data-label="Shows">
-                      <span>{e.explain}</span>
-                    </td>
-                  ) : (
-                    <>
-                      <td data-label="Moved" className="num">
-                        {e.moved.map((m) => (
-                          <span key={m}>{m}</span>
-                        ))}
-                      </td>
-                      <td data-label="Latest transfer">{e.latest && <Latest latest={e.latest} />}</td>
-                    </>
-                  )}
+              </ul>
+              <ul className={styles.legend} aria-hidden="true">
+                <li>
+                  <i className={styles.way} data-way="in" />
+                  Arrived
+                </li>
+                <li>
+                  <i className={styles.way} data-way="out" />
+                  Left
+                </li>
+                <li>
+                  <i className={styles.dot} />
+                  Wallet
+                </li>
+                <li>
+                  <i className={styles.square} />
+                  Held by a program
+                </li>
+                <li>
+                  <i className={`${styles.dot} ${styles.burnDot}`} />
+                  Burned
+                </li>
+              </ul>
+            </>
+          )}
+          {view === "list" && (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">From</th>
+                  <th scope="col">To</th>
+                  <th scope="col">{data.illustration ? "What the root shows" : "Moved"}</th>
+                  {!data.illustration && <th scope="col">Latest transfer</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {shown.map((e) => (
+                  <tr key={e.id}>
+                    <td data-label="From">
+                      <Party node={name(e.from)} />
+                    </td>
+                    <td data-label="To">
+                      <Party node={name(e.to)} />
+                    </td>
+                    {data.illustration ? (
+                      <td data-label="Shows">
+                        <span>{e.explain}</span>
+                      </td>
+                    ) : (
+                      <>
+                        <td data-label="Moved" className="num">
+                          {e.moved.map((m) => (
+                            <span key={m}>{m}</span>
+                          ))}
+                        </td>
+                        <td data-label="Latest transfer">{e.latest && <Latest latest={e.latest} />}</td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
 
       {view === "network" && active && (
@@ -747,6 +759,9 @@ function Latest({ latest }: { latest: { sig: string; time: string } }) {
   );
 }
 
+/** The bands of the drawn stones, from the rim inwards. */
+const BAND_COLOURS = [STONE_COLOURS.pale[0], STONE_COLOURS.glow[3], STONE_COLOURS.pale[1]];
+
 function Glyph({ node, following, grown }: { node: PNode; following: boolean; grown: boolean }) {
   const cut = useMemo(() => {
     if (node.kind === "core") return stone(EMBLEM_SHAPE, 29);
@@ -770,7 +785,7 @@ function Glyph({ node, following, grown }: { node: PNode; following: boolean; gr
           <>
             <path d={cut.plate} className={styles.plate} />
             {cut.bands.map((d, i) => (
-              <path key={i} d={d} fillRule="evenodd" className={styles.band} />
+              <path key={i} d={d} fillRule="evenodd" fill={BAND_COLOURS[i % BAND_COLOURS.length]} />
             ))}
           </>
         )}
@@ -782,7 +797,7 @@ function Glyph({ node, following, grown }: { node: PNode; following: boolean; gr
             <g className={styles.opened} data-shown={following || undefined}>
               <path d={cut.plate} className={styles.plate} />
               {cut.bands.map((d, i) => (
-                <path key={i} d={d} fillRule="evenodd" className={styles.band} />
+                <path key={i} d={d} fillRule="evenodd" fill={BAND_COLOURS[i % BAND_COLOURS.length]} />
               ))}
             </g>
           </>

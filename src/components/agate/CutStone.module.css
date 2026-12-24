@@ -1,0 +1,17 @@
+.stone {
+  aspect-ratio: 1;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.stone[data-ready="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stone {
+    transition: none;
+  }
+}

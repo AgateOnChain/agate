@@ -16,7 +16,7 @@ interface Props {
 const VERTEX = `attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
 /*
- * Layers of a cut stone, in black and white: bands of unequal width and tone
+ * Layers of the rock around an agate, in its darkest browns: bands of unequal width and tone
  * around a centre far below the picture, with a fine pale seam between them.
  * The layers rise very slowly.
  */
@@ -79,11 +79,12 @@ void main() {
   lum *= mix(uShade, 1.0, smoothstep(0.0, 0.72, uv.x));
   lum *= 1.0 - 0.34 * smoothstep(0.35, 1.0, uv.y);
   lum += (hash(gl_FragCoord.xy) - 0.5) * 0.07;
-  lum = max(lum, 0.03);
-  gl_FragColor = vec4(lum, lum, lum * 1.012, 1.0);
+  // From the ground of the dark sections (#2b0a06) towards the first glowing layer (#7b2012).
+  vec3 colour = mix(vec3(0.145, 0.032, 0.018), vec3(0.482, 0.125, 0.071), clamp((lum - 0.05) * 2.6, 0.0, 1.0));
+  gl_FragColor = vec4(colour, 1.0);
 }`;
 
-/** A slowly moving black-and-white stone texture, drawn on the graphics card. Decorative. */
+/** Slowly moving layers of dark stone, drawn on the graphics card. Decorative. */
 export function Strata({ className, seed = 21, shade = 1, interactive = true }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 

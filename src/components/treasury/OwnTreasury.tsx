@@ -23,14 +23,16 @@ export function PlannedFlow() {
   const burns = stated?.[0]?.burns ? counts[0] : 0;
 
   return (
-    <FlowFigure
-      planned
-      lines={LINES}
-      source={{ label: "Creator fees", amount: "Nothing to claim yet" }}
-      hub={{ label: "Agate fee wallet", amount: "Not published" }}
-      parts={parts}
-      burn={burns ? { label: `Burned ${AGATE_TOKEN.symbol}`, amount: "Nothing burned yet", lines: burns } : null}
-    />
+    <div className={`ground ${styles.route}`}>
+      <FlowFigure
+        planned
+        lines={LINES}
+        source={{ label: "Creator fees", amount: "Nothing to claim yet" }}
+        hub={{ label: "Agate fee wallet", amount: "Not published" }}
+        parts={parts}
+        burn={burns ? { label: `Burned ${AGATE_TOKEN.symbol}`, amount: "Nothing burned yet", lines: burns } : null}
+      />
+    </div>
   );
 }
 

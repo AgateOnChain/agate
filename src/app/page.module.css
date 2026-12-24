@@ -7,17 +7,18 @@
   overflow: hidden;
 }
 
+/* The stone starts where the longest line of the headline ends, and runs out of the page on the right. */
 .heroInner {
+  --type: clamp(2.75rem, 0.9rem + 5.5vw, 5.625rem);
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 300px);
+  grid-template-columns: calc(9.15 * var(--type)) minmax(0, 1fr);
   align-items: center;
-  gap: 48px;
 }
 
 .heroInner h1 {
-  font-size: clamp(2.75rem, 0.9rem + 5.5vw, 5.625rem);
+  font-size: var(--type);
 }
 
 .heroText {
@@ -42,15 +43,16 @@
 }
 
 .mark {
-  display: grid;
-  place-items: center;
-  color: var(--fg);
+  position: relative;
+  align-self: stretch;
 }
 
-.mark svg {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 40px rgba(0, 0, 0, 0.5));
+.mark canvas {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: clamp(440px, 50vw, 800px);
+  transform: translateY(-50%);
 }
 
 /* --- sections: a statement, a short text, one motif ----------------------- */
@@ -189,12 +191,18 @@
     grid-template-columns: 1fr;
   }
 
+  /* Above the headline, with its right side outside the screen. */
   .mark {
     order: -1;
-    justify-items: start;
+    height: clamp(220px, 58vw, 420px);
   }
 
-  .mark svg {
-    width: 96px;
+  .mark canvas {
+    left: auto;
+    right: calc(-1 * var(--gutter) - 24vw);
+    top: auto;
+    bottom: 0;
+    width: clamp(330px, 92vw, 640px);
+    transform: none;
   }
 }

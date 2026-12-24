@@ -343,6 +343,14 @@
 
 /* --- a phone: the token and its price on top, who traded across the full width, then volume, age and the button --- */
 
+/* Between a phone and a full table the word stands over its number, so it keeps clear of the buyers beside it. */
+@media (min-width: 721px) and (max-width: 1180px) {
+  .volume .label {
+    display: block;
+    font-size: var(--size-label);
+  }
+}
+
 @media (max-width: 720px) {
   /* The first row is as tall as the price, so the change stays right under it when a name takes two lines. */
   .row {

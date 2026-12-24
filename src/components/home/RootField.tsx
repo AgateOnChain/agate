@@ -204,7 +204,7 @@ export function RootField() {
       const arriving = s.still ? 1 : Math.min(1, (now - net.born) / 420);
       const leaving = net.leaving === null ? 1 : Math.max(0, 1 - (now - net.leaving) / FADE);
       const alpha = arriving * leaving;
-      ctx.strokeStyle = "#e9ece9";
+      ctx.strokeStyle = "#f3ab62";
       for (let i = 0; i < WIDTHS.length; i++) {
         ctx.globalAlpha = alpha * (0.4 + 0.52 * (i / (WIDTHS.length - 1)));
         ctx.lineWidth = WIDTHS[i];
@@ -227,10 +227,10 @@ export function RootField() {
       ctx.translate(net.x, net.y);
       ctx.scale(scale, scale);
       ctx.globalAlpha = leaving;
-      ctx.fillStyle = "#0b0b0c";
+      ctx.fillStyle = "#2b0a06";
       ctx.fill(net.plate);
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#fff3e0";
       for (const band of net.bands) ctx.fill(band, "evenodd");
       ctx.restore();
     }
