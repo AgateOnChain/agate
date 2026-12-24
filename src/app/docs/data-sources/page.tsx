@@ -236,7 +236,7 @@ export default function Page() {
         </div>
         <p>
           Answers can also come from the hosting network&apos;s shared cache. There an answer counts as fresh for between 15 seconds and one hour, depending on how quickly that kind of data changes. For up to three times as
-          long after that, the cache may hand out the old answer once more while it fetches a new one. Explorer pages show the time of their last read.
+          long after that, the cache may hand out the old answer once more while it fetches a new one. The newest transactions of an address are the exception: this cache hands them out for 15 seconds at most. Explorer pages show the time of their last read.
         </p>
 
         <p>

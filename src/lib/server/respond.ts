@@ -40,11 +40,14 @@ export function failFrom(err: unknown): Response {
   return fail("PROVIDER_ERROR", "Something went wrong while reading from Solana.");
 }
 
-/** Successful response with shared-cache headers. `maxAge` in seconds, 0 disables caching. */
-export function ok(data: unknown, maxAge: number): Response {
+/**
+ * Successful response with shared-cache headers, in seconds. A `maxAge` of 0 disables caching. For `stale` seconds
+ * after that a cache may hand out the old answer while it fetches a new one. Browsers do so too.
+ */
+export function ok(data: unknown, maxAge: number, stale = maxAge * 3): Response {
   return Response.json(data, {
     headers: {
-      "cache-control": maxAge > 0 ? `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 3}` : "no-store",
+      "cache-control": maxAge > 0 ? `public, s-maxage=${maxAge}${stale > 0 ? `, stale-while-revalidate=${stale}` : ""}` : "no-store",
     },
   });
 }

@@ -27,7 +27,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/account/
 
   try {
     const page = await getActivity(address, { limit, cursor, kind }, { signal: request.signal });
-    return ok(page, cursor ? 300 : 15);
+    // An old newest page would show the live view what it saw at its last look.
+    return cursor ? ok(page, 300) : ok(page, 15, 0);
   } catch (err) {
     return failFrom(err);
   }

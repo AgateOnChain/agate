@@ -435,8 +435,8 @@ export function RootsExplorer({ id }: { id: string }) {
             <div>
               <dt>Loaded history</dt>
               <dd className="num">
-                {hasNetwork ? loadedTx : "n/a"}
-                {hasNetwork && <small> tx</small>}
+                {hasNetwork ? firstLoad ? "…" : loadedTx : "n/a"}
+                {hasNetwork && !firstLoad && <small> tx</small>}
               </dd>
             </div>
           </dl>
@@ -738,25 +738,28 @@ function Overview({
   onAsset: (asset: string) => void;
 }) {
   const cov = slice?.coverage;
+  // Until the first page is in, nothing has been counted. A zero would say that something was.
+  const waiting = !slice || (slice.status === "loading" && slice.txs.length === 0);
+  const count = (n: number) => (waiting ? <span aria-label="Not read yet">…</span> : n);
   return (
     <div className={styles.panelBody}>
       <h2 className={styles.panelTitle}>Overview</h2>
       <dl className={styles.stats}>
         <div>
           <dt>Sources</dt>
-          <dd className="num">{sources}</dd>
+          <dd className="num">{count(sources)}</dd>
         </div>
         <div>
           <dt>Destinations</dt>
-          <dd className="num">{destinations}</dd>
+          <dd className="num">{count(destinations)}</dd>
         </div>
         <div>
           <dt>Transactions</dt>
-          <dd className="num">{graph.stats.transactions}</dd>
+          <dd className="num">{count(graph.stats.transactions)}</dd>
         </div>
         <div>
           <dt>Failed, not counted</dt>
-          <dd className="num">{graph.stats.failed}</dd>
+          <dd className="num">{count(graph.stats.failed)}</dd>
         </div>
       </dl>
 

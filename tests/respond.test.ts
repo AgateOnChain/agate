@@ -70,6 +70,10 @@ describe("answers", () => {
     expect(ok({ a: 1 }, 20).headers.get("cache-control")).toBe("public, s-maxage=20, stale-while-revalidate=60");
     expect(ok({ a: 1 }, 0).headers.get("cache-control")).toBe("no-store");
   });
+
+  it("can forbid serving an answer past its lifetime, so the live view never gets the last look's answer", () => {
+    expect(ok({ a: 1 }, 15, 0).headers.get("cache-control")).toBe("public, s-maxage=15");
+  });
 });
 
 describe("request limits", () => {

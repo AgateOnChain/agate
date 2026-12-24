@@ -41,6 +41,31 @@ export function joinNewest<T extends { sig: string }>(loaded: T[], page: T[]): J
   return { txs, added, gap: loaded.length > 0 && added.length === page.length };
 }
 
+/**
+ * One look. The newest page is shown as soon as it is in. When more happened than it holds, further pages are read
+ * until they meet what was loaded, within limits. `show` gets every page read so far, and whether something is
+ * missing between them and what was loaded. A refusal is passed on after the gap it leaves was shown.
+ */
+export async function readNewest<P extends { txs: { sig: string }[]; cursor: string | null }>(
+  loaded: () => { sig: string }[],
+  ask: (params: { limit: string } | { cursor: string }) => Promise<P>,
+  show: (pages: P[], gap: boolean) => void,
+): Promise<void> {
+  const pages = [await ask({ limit: String(LIVE.page) })];
+  const before = loaded();
+  const open = () => joinNewest(before, pages.flatMap((p) => p.txs)).gap;
+  try {
+    while (pages.length <= LIVE.catchUp && open()) {
+      const { cursor } = pages[pages.length - 1];
+      if (!cursor) break;
+      show([...pages], false);
+      pages.push(await ask({ cursor }));
+    }
+  } finally {
+    show([...pages], open());
+  }
+}
+
 /** Milliseconds until the next look, after so many refusals in a row. `asked` is the pause the provider wants, in seconds. */
 export function nextWait(refusals: number, asked = 0): number {
   return Math.min(LIVE.longest, Math.max(LIVE.every * 2 ** Math.min(refusals, 10), asked * 1000));

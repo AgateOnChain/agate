@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { AccountResponse } from "@/app/api/account/[address]/route";
 import { ApiFailure, getJson } from "@/lib/client/api";
-import { joinNewest, LIVE, nextWait } from "@/lib/graph/live";
+import { joinNewest, LIVE, nextWait, readNewest } from "@/lib/graph/live";
 import type { Direction } from "@/lib/graph/model";
 import { addCoverage, type Coverage } from "@/lib/solana/coverage";
 import type { ActivityPage, ActivityTx, TokenInfo } from "@/lib/solana/fetch";
@@ -64,7 +64,7 @@ type Action =
   | { type: "start"; address: string; direction: Direction }
   | { type: "loading"; address: string }
   | { type: "page"; address: string; page: ActivityPage }
-  | { type: "newest"; address: string; pages: ActivityPage[] }
+  | { type: "newest"; address: string; pages: ActivityPage[]; gap: boolean }
   | { type: "refused" }
   | { type: "fail"; address: string; error: ApiError["error"] }
   | { type: "remove"; address: string }
@@ -145,17 +145,19 @@ function reducer(state: RootsState, action: Action): RootsState {
     }
     case "newest": {
       const slice = state.slices.find((s) => s.address === action.address);
+      if (!slice) return state;
       const fetchedAt = Math.max(state.fetchedAt ?? 0, action.pages[0].fetchedAt);
-      const joined = slice && joinNewest(slice.txs, action.pages.flatMap((p) => p.txs));
-      const answered = state.arrived.refusals === 0 ? state.arrived : { ...state.arrived, refusals: 0 };
+      const joined = joinNewest(slice.txs, action.pages.flatMap((p) => p.txs));
+      const gaps = state.arrived.gaps + Number(action.gap);
+      const answered = state.arrived.refusals === 0 && !action.gap ? state.arrived : { ...state.arrived, gaps, refusals: 0 };
       // Nothing new: only the time of the reading changes, so nothing is drawn or laid out again.
-      if (!joined || joined.added.length === 0) return { ...state, fetchedAt, arrived: answered };
+      if (joined.added.length === 0) return { ...state, fetchedAt, arrived: answered };
       return {
         ...state,
         fetchedAt,
         meta: action.pages.reduce(learn, state.meta),
         slices: state.slices.map((s) => (s === slice ? { ...s, txs: joined.txs } : s)),
-        arrived: { rev: state.arrived.rev + 1, sigs: new Set(joined.added), gaps: state.arrived.gaps + Number(joined.gap), refusals: 0 },
+        arrived: { rev: state.arrived.rev + 1, sigs: new Set(joined.added), gaps, refusals: 0 },
       };
     }
     case "refused":
@@ -240,6 +242,8 @@ export function useRoots(id: string, live = false) {
 
       let loaded = 0;
       let page = await loadPage(id, { first: true, kind });
+      // The live view counts from here. Sooner than that the server still holds this very answer.
+      lastLook.current = Date.now();
       while (page && !controller.signal.aborted) {
         loaded += page.txs.length;
         const target = page.keyedProvider ? AUTO_TARGET.keyed : AUTO_TARGET.public;
@@ -258,7 +262,7 @@ export function useRoots(id: string, live = false) {
   useEffect(() => {
     if (!looking) return;
     const controller = new AbortController();
-    const ask = (params: Record<string, string>) =>
+    const ask = (params: { limit: string } | { cursor: string }) =>
       getJson<ActivityPage>(`/api/account/${id}/activity?${new URLSearchParams({ ...params, kind: stateRef.current.meta.kinds[id] ?? "wallet" })}`, controller.signal, 0);
     let refusals = 0;
     let timer: ReturnType<typeof setTimeout>;
@@ -266,17 +270,13 @@ export function useRoots(id: string, live = false) {
       lastLook.current = Date.now();
       let asked = 0;
       try {
-        const pages = [await ask({ limit: String(LIVE.page) })];
-        const loaded = stateRef.current.slices[0]?.txs ?? [];
-        // More happened than one page holds: read on until it meets what is loaded, within limits.
-        while (pages.length <= LIVE.catchUp && joinNewest(loaded, pages.flatMap((p) => p.txs)).gap) {
-          const cursor = pages[pages.length - 1].cursor;
-          if (!cursor) break;
-          pages.push(await ask({ cursor }));
-        }
+        await readNewest(
+          () => stateRef.current.slices[0]?.txs ?? [],
+          ask,
+          (pages, gap) => dispatch({ type: "newest", address: id, pages, gap }),
+        );
         if (controller.signal.aborted) return;
         refusals = 0;
-        dispatch({ type: "newest", address: id, pages });
       } catch (err) {
         if (controller.signal.aborted) return;
         refusals += 1;

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { arrivedLines, joinNewest, LIVE, nextWait } from "@/lib/graph/live";
+import { arrivedLines, joinNewest, LIVE, nextWait, readNewest } from "@/lib/graph/live";
 
 const tx = (sig: string) => ({ sig });
 const list = (...sigs: string[]) => sigs.map(tx);
@@ -85,5 +85,65 @@ describe("the time between two looks", () => {
     expect(nextWait(1, 90)).toBe(90_000);
     expect(nextWait(1, 1)).toBe(LIVE.every * 2);
     expect(nextWait(1, 86_400)).toBe(LIVE.longest);
+  });
+});
+
+describe("one look at the newest activity", () => {
+  type Page = { txs: { sig: string }[]; cursor: string | null };
+  /** Runs one look over prepared pages and writes down what was shown. A page that is missing counts as a refusal. */
+  async function look(loaded: { sig: string }[], pages: Page[]) {
+    const shown: { sigs: string; gap: boolean }[] = [];
+    const asked: string[] = [];
+    let failed = false;
+    await readNewest<Page>(
+      () => loaded,
+      async (params) => {
+        asked.push("cursor" in params ? params.cursor : "newest");
+        const page = pages[asked.length - 1];
+        if (!page) throw new Error("refused");
+        return page;
+      },
+      (seen, gap) => shown.push({ sigs: seen.flatMap((p) => p.txs.map((t) => t.sig)).join(""), gap }),
+    ).catch(() => (failed = true));
+    return { shown, asked, failed };
+  }
+
+  it("shows a page that meets what is loaded once, and asks for nothing else", async () => {
+    expect(await look(list("c", "d"), [{ txs: list("a", "b", "c"), cursor: "x" }])).toEqual({ shown: [{ sigs: "abc", gap: false }], asked: ["newest"], failed: false });
+  });
+
+  it("shows the newest page before it reads on to what is loaded", async () => {
+    const r = await look(list("e"), [
+      { txs: list("a", "b"), cursor: "x" },
+      { txs: list("c", "d", "e"), cursor: "y" },
+    ]);
+    expect(r.asked).toEqual(["newest", "x"]);
+    expect(r.shown).toEqual([
+      { sigs: "ab", gap: false },
+      { sigs: "abcde", gap: false },
+    ]);
+  });
+
+  it("stops after a few pages and says that something is missing", async () => {
+    const r = await look(
+      list("z"),
+      Array.from({ length: 9 }, (_, i) => ({ txs: list(String(i)), cursor: `c${i}` })),
+    );
+    expect(r.asked).toHaveLength(1 + LIVE.catchUp);
+    expect(r.shown.at(-1)).toEqual({ sigs: "012".slice(0, 1 + LIVE.catchUp), gap: true });
+    expect(r.shown.slice(0, -1).every((s) => !s.gap)).toBe(true);
+  });
+
+  it("says that something is missing when reading on is refused, and passes the refusal on", async () => {
+    const r = await look(list("z"), [{ txs: list("a"), cursor: "x" }]);
+    expect(r.failed).toBe(true);
+    expect(r.shown).toEqual([
+      { sigs: "a", gap: false },
+      { sigs: "a", gap: true },
+    ]);
+  });
+
+  it("shows nothing when the first page is refused", async () => {
+    expect(await look(list("z"), [])).toEqual({ shown: [], asked: ["newest"], failed: true });
   });
 });
