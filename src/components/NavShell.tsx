@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "./Emblem";
+import { OfficialRow } from "./Official";
 import styles from "./Nav.module.css";
 
 const LINKS = [
@@ -19,6 +20,7 @@ export function NavLinks() {
           </Link>
         ))}
       </nav>
+      <OfficialRow className={styles.official} />
       <div className={styles.actions}>
         <Link className="btn btn-quiet" href="/roots">
           Open the explorer

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Wordmark } from "./Emblem";
 import { IconClose, IconMenu, IconSearch } from "./icons";
 import { MenuList, useMenu } from "./NavMenu";
+import { OfficialRow } from "./Official";
 import { SearchBox } from "./SearchBox";
 import { isOpen, SECTIONS } from "./sections";
 import styles from "./AppNav.module.css";
@@ -28,6 +29,7 @@ export function SideBarList({ pathname = "" }: { pathname?: string }) {
           ))}
         </ul>
       </nav>
+      <OfficialRow className={styles.official} />
       <p className={styles.note}>Read-only. Agate never asks for a wallet connection, a signature or a transfer.</p>
     </aside>
   );

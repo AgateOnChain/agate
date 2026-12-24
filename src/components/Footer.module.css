@@ -52,12 +52,15 @@
 }
 
 .soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
   font-size: 0.9375rem;
   color: var(--fg-3);
 }
 
 .soon em {
-  margin-left: 6px;
   font-style: normal;
   font-size: var(--size-label);
 }

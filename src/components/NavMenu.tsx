@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { OfficialRow } from "./Official";
 import { isOpen, SECTIONS } from "./sections";
 import styles from "./NavMenu.module.css";
 
@@ -38,6 +39,7 @@ export function MenuList({ pathname }: { pathname: string }) {
           </Link>
         ))}
       </nav>
+      <OfficialRow className={styles.official} />
     </div>
   );
 }

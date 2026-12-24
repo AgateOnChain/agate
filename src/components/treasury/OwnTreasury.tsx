@@ -41,7 +41,7 @@ export function LaunchBrief() {
   const { symbol, plannedLaunch, plannedSplit } = AGATE_TOKEN;
   const facts = [
     { term: "Token", value: `$${symbol}`, note: "Not launched. Whatever trades under this name today is not from Agate." },
-    { term: "Contract address", value: "None yet", note: "It is published on this site first. Compare every character." },
+    { term: "Contract address", value: "Coming soon", note: "It is published on this site first. Compare every character." },
     { term: "Planned launch", value: plannedLaunch?.name ?? "Open", note: plannedLaunch ? "No date is set. Agate is not a partner of the platform." : "The platform is named here once it is chosen." },
     { term: "Fee split", value: plannedSplit ? "Published" : "Not decided", note: "It is published here before the token launches." },
   ];
@@ -76,7 +76,7 @@ export function LaunchFacts() {
       <div>
         <dt>Contract address</dt>
         <dd>
-          None yet.
+          Coming soon.
           <small>Anything offered as ${AGATE_TOKEN.symbol} today does not come from this project.</small>
         </dd>
       </div>

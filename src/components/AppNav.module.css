@@ -75,8 +75,24 @@
   color: var(--sand);
 }
 
-.note {
+/* The address on a line of its own, the two accounts below it. */
+.official {
+  flex-wrap: wrap;
   margin: auto 12px 0;
+}
+
+.official a:first-child {
+  flex: 1 0 100%;
+  justify-content: space-between;
+  margin: 0 0 6px;
+}
+
+.official a:nth-child(2) {
+  margin-left: -10px;
+}
+
+.note {
+  margin: 10px 12px 0;
   font-size: var(--size-label);
   line-height: 1.5;
   color: var(--fg-3);

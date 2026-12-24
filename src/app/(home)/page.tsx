@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CutStone } from "@/components/agate/CutStone";
 import { Building, BUILDING_SINCE, COMMITS, WeekBars } from "@/components/home/Building";
+import { OfficialTiles } from "@/components/home/OfficialTiles";
 import { Round, Shares, Stones, Trace, Trades } from "@/components/home/Motifs";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
@@ -236,6 +237,16 @@ export default function Home() {
           <p className={tiles.note}>Read straight from the project&apos;s git history. No number here is typed in by hand.</p>
         </header>
         <Building />
+      </section>
+
+      <section id="official" className={`page ${styles.section}`} aria-labelledby="official-title">
+        <header className={tiles.head}>
+          <h2 id="official-title" className="t-section">
+            Find the real Agate.
+          </h2>
+          <p className={tiles.note}>GitHub, X and the contract address. What is not listed here does not come from this project.</p>
+        </header>
+        <OfficialTiles />
       </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="treasury-title">

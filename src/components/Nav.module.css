@@ -90,6 +90,10 @@
   background: var(--bg-2);
 }
 
+.official {
+  margin-right: 8px;
+}
+
 .actions {
   display: flex;
   gap: 10px;
@@ -100,13 +104,19 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: auto;
   border-radius: var(--r-control);
   background: var(--bg-3);
 }
 
 .toggle:hover {
   background: var(--bg-4);
+}
+
+/* Without the address where the row gets narrow: the menu and the page itself have it too. */
+@media (max-width: 1040px) {
+  .official a:first-child {
+    display: none;
+  }
 }
 
 /* The bar itself grows into the menu. */
@@ -122,6 +132,10 @@
     display: none;
   }
 
+  .official {
+    margin-left: auto;
+  }
+
   .toggle {
     display: grid;
   }
@@ -132,5 +146,10 @@
 
   .open .menu {
     grid-template-rows: 1fr;
+  }
+
+  /* The bar above keeps showing both accounts, so the menu adds the address alone. */
+  .menu a[aria-label^="Agate on"] {
+    display: none;
   }
 }

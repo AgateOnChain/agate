@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { officialPlaces } from "@/lib/registry/official";
 import { Wordmark } from "./Emblem";
 import styles from "./Footer.module.css";
+
+/** GitHub, X and the contract address. What does not exist yet stands there without a link. */
+const OFFICIAL = Object.values(officialPlaces()).map(({ name, href }) => ({
+  href: href ?? "",
+  label: name,
+  external: href?.startsWith("https:"),
+  soon: !href,
+}));
 
 const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean; soon?: boolean }[] }[] = [
   {
@@ -23,10 +32,8 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     ],
   },
   {
-    title: "Community",
-    links: [
-      { href: "#", label: "X", soon: true },
-    ],
+    title: "Official",
+    links: OFFICIAL,
   },
   {
     title: "Legal",
@@ -59,10 +66,10 @@ export function Footer({ compact = false }: { compact?: boolean }) {
                   <li key={l.label}>
                     {l.soon ? (
                       <span className={styles.soon}>
-                        {l.label} <em>not live yet</em>
+                        {l.label} <em>coming soon</em>
                       </span>
                     ) : l.external ? (
-                      <a href={l.href} target="_blank" rel="noreferrer">
+                      <a href={l.href} target="_blank" rel="noopener noreferrer">
                         {l.label}
                       </a>
                     ) : (

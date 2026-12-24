@@ -1,0 +1,106 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-tile);
+}
+
+.place {
+  grid-column: span 4;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.place h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 28px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* All three names stand on one line, whatever follows below them. */
+.place strong {
+  margin-top: clamp(36px, 5vw, 72px);
+  font-size: clamp(1.625rem, 1.25rem + 1.15vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.place p {
+  margin-top: 12px;
+  max-width: 30em;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.place > :global(.btn) {
+  margin-top: 20px;
+}
+
+/* --- the address: beads until there are characters ------------------------- */
+
+.beads {
+  display: grid;
+  grid-template-columns: repeat(22, 7px);
+  justify-content: space-between;
+  gap: 9px 0;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.beads i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg);
+  opacity: 0.42;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beads i {
+    animation: bead 3.6s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--i) * 55ms);
+  }
+}
+
+@keyframes bead {
+  0%,
+  42%,
+  100% {
+    opacity: 0.26;
+    transform: scale(0.8);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.address {
+  width: 100%;
+  margin-top: clamp(28px, 4vw, 56px);
+  padding: 14px 16px;
+  border-radius: var(--r-control);
+  background: var(--bg-3);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  .place {
+    grid-column: span 6;
+  }
+
+  .contract {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .place {
+    grid-column: 1 / -1;
+  }
+}
