@@ -1,43 +1,43 @@
 {
   "readOn": "2026-12-24",
-  "at": "e4a4507",
-  "total": 80,
-  "tests": 714,
+  "at": "7525b3f",
+  "total": 86,
+  "tests": 752,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 47,
-    "2026-12-24": 18
+    "2026-12-24": 24
   },
   "latest": [
+    {
+      "hash": "7525b3f",
+      "title": "Let the build log name an X handle, and still refuse e-mail addresses",
+      "at": "2026-12-24T22:03:18+01:00"
+    },
+    {
+      "hash": "3aaf262",
+      "title": "Leave the reading method to the docs and show only what was found",
+      "at": "2026-12-24T22:02:39+01:00"
+    },
+    {
+      "hash": "e0abfe8",
+      "title": "Name no GitHub account until Agate has its own",
+      "at": "2026-12-24T21:54:44+01:00"
+    },
+    {
+      "hash": "6b56118",
+      "title": "Link the X account @AgateOnChain",
+      "at": "2026-12-24T21:50:38+01:00"
+    },
+    {
+      "hash": "2bea4f5",
+      "title": "Show GitHub, X and the contract address in the header, the menu, the footer and on the home page",
+      "at": "2026-12-24T21:43:45+01:00"
+    },
     {
       "hash": "e4a4507",
       "title": "Keep small text readable on the brown and sand tiles",
       "at": "2026-12-24T19:48:07+01:00"
-    },
-    {
-      "hash": "2bc29d1",
-      "title": "Colour the whole site like the banner: grey stone with brown veins",
-      "at": "2026-12-24T19:47:30+01:00"
-    },
-    {
-      "hash": "a2c2f42",
-      "title": "Set the banner and the profile picture on grey stone with a brown vein",
-      "at": "2026-12-24T19:25:29+01:00"
-    },
-    {
-      "hash": "eeb9871",
-      "title": "Say which figures lead to a transaction, and keep the log's own commits off the list",
-      "at": "2026-12-24T17:05:46+01:00"
-    },
-    {
-      "hash": "7f3d69b",
-      "title": "Count the tests that ran, not the ones a listing finds",
-      "at": "2026-12-24T17:01:46+01:00"
-    },
-    {
-      "hash": "310bd65",
-      "title": "Rebuild the interface on a dark ground with tiles in the colours of the stone",
-      "at": "2026-12-24T17:00:54+01:00"
     }
   ]
 }
