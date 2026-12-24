@@ -24,7 +24,9 @@ export function OfficialTiles() {
         <p>
           {AGATE_ACCOUNTS.github.repository
             ? "The whole source, with every commit and every test."
-            : "The source code opens here. Its account is named on this page first."}
+            : github.value
+              ? "The source code opens here soon."
+              : "The source code opens here. Its account is named on this page first."}
         </p>
         {github.href && (
           <a className="btn btn-line" href={github.href} target="_blank" rel="noopener noreferrer">

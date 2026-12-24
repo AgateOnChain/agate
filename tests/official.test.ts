@@ -37,6 +37,11 @@ describe("the places that speak for Agate", () => {
     expect(contract.href).toBe(`/roots/${LAUNCHED.mint}`);
   });
 
+  it("publishes the accounts opened under Agate's own name", () => {
+    expect(officialPlaces().github.href).toMatch(/^https:\/\/github\.com\/AgateOnChain(\/agate)?$/);
+    expect(officialPlaces().x.href).toBe("https://x.com/AgateOnChain");
+  });
+
   it("keeps the published accounts well formed", () => {
     if (AGATE_ACCOUNTS.github.owner !== null) expect(AGATE_ACCOUNTS.github.owner).toMatch(/^[A-Za-z0-9-]{1,39}$/);
     if (AGATE_ACCOUNTS.x.handle !== null) expect(AGATE_ACCOUNTS.x.handle).toMatch(/^[A-Za-z0-9_]{1,15}$/);
