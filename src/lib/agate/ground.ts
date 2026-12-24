@@ -68,6 +68,11 @@ export function groundAsk(core: number, placed: Iterable<{ ring: "core" | "hub" 
   return { core, calm: Math.max(0, ...taken.map((r) => r[1])), edge };
 }
 
+/** How far the stone of a map reaches from the token, with a little room around its rough edge. */
+export function stoneReach(shape: StoneShape, core: number, placed: Parameters<typeof groundAsk>[1]): number {
+  return groundReach(shape, groundRadii(groundAsk(core, placed)).rim) + 4;
+}
+
 /** A stone on its way from one size to another. */
 export function betweenRadii(a: GroundRadii, b: GroundRadii, t: number): GroundRadii {
   const mix = (x: number, y: number) => x + (y - x) * t;

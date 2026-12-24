@@ -231,7 +231,7 @@
   color: var(--fg);
 }
 
-.specimenMono {
+.specimenExact {
   font-size: clamp(0.8125rem, 0.55rem + 1vw, 1.25rem);
 }
 

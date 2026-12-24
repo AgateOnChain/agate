@@ -396,10 +396,10 @@ export function RootsExplorer({ id }: { id: string }) {
                   {i > 0 && ", "}
                   {graph.nodes.has(other) ? (
                     <button type="button" className={styles.textButton} onClick={() => setSelection({ type: "node", id: other })}>
-                      <span className="mono">{nameOf(other, meta).title}</span>
+                      <span className="exact">{nameOf(other, meta).title}</span>
                     </button>
                   ) : (
-                    <span className="mono">{nameOf(other, meta).title}</span>
+                    <span className="exact">{nameOf(other, meta).title}</span>
                   )}
                 </span>
               ))}
@@ -1002,7 +1002,7 @@ function NodePanel({
 /** An address written out with the characters it shares with its look-alike set back, so the difference stands out. */
 function Compared({ value, head, tail }: { value: string; head: number; tail: number }) {
   return (
-    <span className={`mono ${styles.compared}`}>
+    <span className={`exact ${styles.compared}`}>
       <span>{value.slice(0, head)}</span>
       <b>{value.slice(head, value.length - tail)}</b>
       <span>{value.slice(value.length - tail)}</span>
@@ -1197,7 +1197,7 @@ function Transactions({ slice, meta, focus, token }: { slice: Slice; meta: Meta;
                 <time className={`t-label num ${styles.txTime}`} dateTime={tx.blockTime ? new Date(tx.blockTime * 1000).toISOString() : undefined} title={utcStamp(tx.blockTime)}>
                   {timeAgo(tx.blockTime)}
                 </time>
-                <span className={`mono t-label ${styles.txSig}`}>{shortAddress(tx.sig, 4, 4)}</span>
+                <span className={`exact t-label ${styles.txSig}`}>{shortAddress(tx.sig, 4, 4)}</span>
               </Link>
             </li>
           );

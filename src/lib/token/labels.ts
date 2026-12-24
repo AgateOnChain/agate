@@ -24,8 +24,10 @@ export interface LabelChoice {
   side: boolean;
   /** The title alone, or the title with its second line. */
   lines: 1 | 2;
-  /** Between the address and the token, instead of on the far side. Only above or below. */
+  /** Between the address and the token, instead of on the far side. */
   near?: true;
+  /** This many lines farther from the address than usual, with a short line that leads there. */
+  out?: 1 | 2;
 }
 
 export interface LabelAsk {
@@ -60,10 +62,18 @@ export interface LabelWish {
   fixed?: boolean;
   /** The map is crowded: the inside of the stone is left to the lines. */
   crowded?: boolean;
+  /** One of the largest owners. They stand in a row on the dark inside of the stone, and their shares do too. */
+  holder?: boolean;
+  /** The share of this owner goes to the far side first. See `farSide`. */
+  far?: boolean;
 }
 
 /** From this lean to the left or right on, a label stands beside its address. */
 const BESIDE_FROM = 0.4;
+/** Up to this lean, a holder's neighbours stand left and right of it, so there is room above and below them. */
+const STACKED_UP_TO = 0.75;
+/** Two owners next to each other stand in different rows when their distances from the token differ by more, in pixels. */
+const ROW_STEP = 6;
 const HALF_HEIGHT = { 1: 8, 2: 15 } as const;
 
 /** From this many addresses on, the token included, a map counts as crowded. */
@@ -88,13 +98,40 @@ export function labelChoices(ux: number, wish: LabelWish): LabelChoice[] {
   ];
   const near = (n: 1 | 2): LabelChoice => ({ side: false, lines: n, near: true });
   const sizes: (1 | 2)[] = wish.twoLines ? [2, 1] : [1];
+  if (wish.holder) {
+    const farther: LabelChoice[] = Math.abs(ux) > STACKED_UP_TO ? [] : [{ side: false, lines: 1, near: true, out: 1 }, { side: false, lines: 1, out: 1 }];
+    if (farther.length > 0 && wish.far) farther.reverse();
+    if (farther.length > 0) farther.push({ side: false, lines: 1, near: true, out: 2 });
+    const near = (n: 1 | 2) => far(n).map((c): LabelChoice => ({ ...c, near: true }));
+    return [...sizes.flatMap((n) => (wish.far ? [...far(n), ...near(n)] : [...near(n), ...far(n)])), ...farther];
+  }
   return [...sizes.flatMap(far), ...(wish.crowded ? [] : sizes.map(near))];
+}
+
+/**
+ * Which of the largest owners show their share on the far side. Over and under the token they stand closer
+ * together than a share is wide, so every other share goes to the far side. Where they stand in two rows, the
+ * shares of the outer row do, and those of the inner row stay inside.
+ */
+export function farSide(owners: { id: string; ux: number; uy: number; distance: number }[]): Set<string> {
+  const out = new Set<string>();
+  for (const below of [true, false]) {
+    const row = owners.filter((o) => Math.abs(o.ux) <= STACKED_UP_TO && o.uy >= 0 === below).sort((a, b) => a.ux - b.ux);
+    // The one straight over or under the token has the token's name on its near side.
+    const middle = row.reduce((best, o, i) => (Math.abs(o.ux) < Math.abs(row[best].ux) ? i : best), 0);
+    row.forEach((o, i) => {
+      const beside = [row[i - 1], row[i + 1]].filter((x) => x !== undefined);
+      const step = beside.length === 0 ? 0 : o.distance - beside.reduce((s, x) => s + x.distance, 0) / beside.length;
+      if (Math.abs(step) > ROW_STEP ? step > 0 : (i - middle) % 2 === 0) out.add(o.id);
+    });
+  }
+  return out;
 }
 
 export function labelSpot(ask: LabelAsk, choice: LabelChoice): LabelSpot {
   const half = HALF_HEIGHT[choice.lines];
   if (choice.side) {
-    const right = ask.ux >= 0;
+    const right = ask.ux >= 0 !== !!choice.near;
     const x = ask.x + (right ? ask.gap : -ask.gap);
     const box = right ? { x0: x - 2, y0: ask.y - half, x1: x + ask.width + 4, y1: ask.y + half } : { x0: x - ask.width - 4, y0: ask.y - half, x1: x + 2, y1: ask.y + half };
     return { box, x, y: ask.y, align: right ? "left" : "right" };

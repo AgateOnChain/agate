@@ -49,7 +49,7 @@
   text-underline-offset: 3px;
 }
 
-.who :global(.mono) {
+.who :global(.exact) {
   font-size: var(--size-support);
 }
 
@@ -64,7 +64,6 @@
 }
 
 .balance small {
-  font-family: var(--font-mono);
   font-size: var(--size-label);
   color: var(--fg-3);
 }

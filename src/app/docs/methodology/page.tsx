@@ -182,12 +182,12 @@ export default function Page() {
 
         <h2 id="holders">Largest accounts</h2>
         <p>
-          A node reports the 20 largest token accounts of a mint. Agate merges accounts of the same owner, shows each owner&apos;s share of the total supply and marks owners that are held by a program. The shares of the
+          Agate reads the largest token accounts of a mint: up to 40 of them, or the 20 a node lists itself when a keyed provider is set. It merges accounts of the same owner, shows each owner&apos;s share of the total supply and marks owners that are held by a program. The shares of the
           largest 1, 5 and 10 owners are sums of those rows.
         </p>
         <p>
-          The list is a floor, not a census: an owner who spreads tokens over many small accounts does not appear, and two owners can be the same person. The public Solana endpoints do not serve this list, so the view needs a
-          keyed provider.
+          The list is a floor, not a census: an owner who spreads tokens over many small accounts does not appear, and two owners can be the same person. Without a keyed provider Agate goes through every account of the token to find
+          the largest. For a widely held token that takes up to a minute.
         </p>
 
         <h2 id="token-network">A token as a network</h2>

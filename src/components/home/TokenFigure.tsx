@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { EMBLEM_SHAPE } from "@/lib/agate/shape";
 import { useCompact, useReducedMotion } from "@/lib/client/media";
 import type { GEdge } from "@/lib/graph/model";
-import { tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT } from "@/lib/home/token";
+import { exampleShare, tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT } from "@/lib/home/token";
+import { shareText } from "@/lib/solana/format";
 import { layoutToken } from "@/lib/token/layout";
 import { buildTokenNetwork, transferSteps, type Tier, type TokenNode } from "@/lib/token/network";
 import { IconClose, IconPause, IconPlay } from "../icons";
@@ -30,20 +31,19 @@ const BAND: Record<Tier, string> = { core: "Core", hub: "Inner band", holder: "M
 
 /** What a real token's page adds for an address on each band. */
 const REAL: Record<Exclude<Tier, "core">, string> = {
-  hub: "On a real token you also get its address, the program that controls it and its share of the supply.",
-  holder: "On a real token you also get its address, its place among the largest accounts and its share of the supply.",
-  active: "On a real token you also get its address, what it holds now and every transfer with its signature.",
+  hub: "On a real token you also get its address and the program that controls it.",
+  holder: "On a real token you also get its address, its place among the largest accounts and the amount it holds.",
+  active: "On a real token you also get its address, the amount it holds and every transfer with its signature.",
 };
 
 const GUIDE: { term: string; text: string }[] = [
   { term: BAND.hub, text: "Accounts a program controls, such as liquidity pools." },
-  { term: BAND.holder, text: "The owners of the largest accounts, each drawn as large as its share of the supply." },
+  { term: BAND.holder, text: "The owners of the largest accounts, each with its share of the supply and drawn as large as that share." },
   { term: BAND.active, text: "Wallets that bought, sold or received the token in the transactions Agate read." },
 ];
 
-// Two fixed functions, so the canvas is not handed a new one with every render.
-const describeWide = (n: TokenNode) => tokenLabel(ILL, n, false);
-const describeSmall = (n: TokenNode) => tokenLabel(ILL, n, true);
+// Fixed functions, so the canvas is not handed a new one with every render.
+const describe = (n: TokenNode) => tokenLabel(ILL, n);
 const describeEdge = (e: GEdge) => (e.to === ILL.mint ? "Burned" : e.movements.length === 1 ? "One transfer" : "Several transfers");
 
 const labelOf = (pools: number, holders: number, wallets: number) =>
@@ -64,7 +64,7 @@ export function TokenFigure() {
   const size = tokenFigureSize({ stacked, width });
   const net = useMemo(() => buildTokenNetwork({ mint: ILL.mint, txs: ILL.txs, kinds: ILL.kinds, holders: ILL.holders, balances: ILL.balances, cap: TOKEN_FIGURE_CAP[size] }), [size]);
   const options = TOKEN_FIGURE_LAYOUT[size];
-  const positions = useMemo(() => layoutToken(net, EMBLEM_SHAPE, options), [net, options]);
+  const positions = useMemo(() => layoutToken(net, EMBLEM_SHAPE, options, ILL.supply), [net, options]);
   const steps = useMemo(() => transferSteps(net), [net]);
   const count = steps.length;
 
@@ -119,7 +119,7 @@ export function TokenFigure() {
   return (
     <div className={styles.block}>
       <div className={figure.bar}>
-        <p className={figure.source}>An illustration of a token&apos;s network. The token is made up, so it shows no addresses and no amounts.</p>
+        <p className={figure.source}>An illustration of a token&apos;s network. The token is made up, and so are its percentages.</p>
         <div className={figure.controls}>
           {!reduced && count > 1 && (
             <button type="button" className={figure.toggle} onClick={togglePlay}>
@@ -174,7 +174,7 @@ export function TokenFigure() {
                     shape={EMBLEM_SHAPE}
                     supply={ILL.supply}
                     split={ILL.split}
-                    describe={size === "compact" ? describeSmall : describeWide}
+                    describe={describe}
                     describeEdge={describeEdge}
                     selection={valid}
                     onSelect={setSelection}
@@ -205,7 +205,7 @@ export function TokenFigure() {
                   <i className={styles.lHolds} /> Still holds
                 </li>
                 <li>
-                  <i className={styles.lNone} /> Holds none now
+                  <i className={styles.lNone} /> Holds none
                 </li>
               </ul>
             </div>
@@ -230,6 +230,7 @@ export function TokenFigure() {
               <tr>
                 <th scope="col">Where it stands</th>
                 <th scope="col">What it is</th>
+                <th scope="col">Example share</th>
                 <th scope="col">What the picture shows</th>
               </tr>
             </thead>
@@ -237,12 +238,18 @@ export function TokenFigure() {
               <tr>
                 <td data-label="Where it stands">{BAND.core}</td>
                 <td data-label="What it is">{ILL.names[ILL.mint].heading}</td>
+                <td data-label="Example share" className="num">
+                  100%
+                </td>
                 <td data-label="What the picture shows">{ILL.names[ILL.mint].note}</td>
               </tr>
               {drawn.map((n) => (
                 <tr key={n.id}>
                   <td data-label="Where it stands">{BAND[n.tier]}</td>
                   <td data-label="What it is">{ILL.names[n.id].heading}</td>
+                  <td data-label="Example share" className="num">
+                    {exampleShare(ILL, n)}
+                  </td>
                   <td data-label="What the picture shows">{ILL.names[n.id].note}</td>
                 </tr>
               ))}
@@ -301,7 +308,7 @@ function Holders({ onSelect, onClose }: { onSelect: (id: string) => void; onClos
   return (
     <>
       <Head over={BAND.core} title="Who holds the token" onClose={onClose} />
-      <p className={styles.note}>The largest accounts, the largest first. A bar is as long as what the account holds.</p>
+      <p className={styles.note}>The largest accounts, the largest first, with example shares of the supply. A bar is as long as what the account holds.</p>
       <ol className={styles.holders}>
         {ILL.holders.map((h) => {
           const id = h.owner!;
@@ -312,6 +319,7 @@ function Holders({ onSelect, onClose }: { onSelect: (id: string) => void; onClos
                 <span className={styles.who}>
                   <i className={h.programHeld ? styles.held : styles.holds} />
                   {ILL.names[id].heading}
+                  <span className={`num ${styles.share}`}>{shareText(h.amount, ILL.supply)}</span>
                 </span>
                 <span className={styles.track} aria-hidden="true">
                   <span className={h.programHeld ? styles.fillHeld : styles.fill} style={{ "--w": `${width}%` } as CSSProperties} />
@@ -322,7 +330,7 @@ function Holders({ onSelect, onClose }: { onSelect: (id: string) => void; onClos
         })}
       </ol>
       <p className={styles.real}>
-        On a real token every row carries the address, the amount and its share of the supply. Agate also reads the block the token was created in and lists who bought in it.
+        On a real token every row also carries the address and the amount. Agate also reads the block the token was created in and lists who bought in it.
       </p>
     </>
   );
@@ -333,6 +341,9 @@ function About({ node, onClose }: { node: TokenNode; onClose: () => void }) {
   return (
     <>
       <Head over={BAND[node.tier]} title={name.heading} onClose={onClose} />
+      <p className={styles.holding}>
+        <strong className="num">{exampleShare(ILL, node)}</strong> of the supply, as an example
+      </p>
       <p className={styles.note}>{name.note}</p>
       {node.tier !== "core" && <p className={styles.real}>{REAL[node.tier]}</p>}
     </>

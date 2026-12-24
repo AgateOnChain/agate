@@ -147,3 +147,13 @@ export function utcStamp(unix: number | null): string {
   const p = (n: number) => n.toString().padStart(2, "0");
   return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
 }
+
+/** A share of the supply as text, without trailing zeros. */
+export function shareText(amount: bigint, supply: bigint | null): string | null {
+  if (supply === null) return null;
+  const p = percentOf(amount, supply, 2);
+  if (p === null) return null;
+  const short = p.replace(/\.?0+$/, "") || "0";
+  // Something is not nothing: a balance too small for two decimals still shows.
+  return short === "0" && amount > BigInt(0) ? "under 0.01%" : `${short}%`;
+}

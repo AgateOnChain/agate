@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { movedText, shareText } from "@/components/token/view";
+import { labelOf, movedText, type TokenView } from "@/components/token/view";
+import { shareText } from "@/lib/solana/format";
 import type { TokenNode } from "@/lib/token/network";
 
 const big = (v: number | string) => BigInt(v);
@@ -25,6 +26,35 @@ describe("shareText", () => {
   it("gives no share while the supply is not known or is zero", () => {
     expect(shareText(big(5), null)).toBeNull();
     expect(shareText(big(5), big(0))).toBeNull();
+  });
+});
+
+describe("labelOf", () => {
+  const view = { mint: "m", symbol: "OPAL", decimals: 0, supply: big(1_000_000), net: undefined, meta: { labels: {}, kinds: {}, ownerPrograms: {}, tokens: {} } } as unknown as TokenView;
+  const node = (balance: bigint | null, over: Partial<TokenNode> = {}): TokenNode => ({
+    id: "8WFdQpyrmLXaEYwoBBJwaExample11111111111BJwa", address: null, kind: "wallet", tier: "active", rank: null, balance, received: big(0), sent: big(0), txCount: 1, last: null, passThrough: false,
+    bought: big(0), sold: big(0), lastSwap: null, hub: null, ...over,
+  });
+
+  it("leads with what an address holds, so that stays when there is room for one line only", () => {
+    expect(labelOf(node(big(42_400)), view)).toMatchObject({ title: "4.24%", sub: "8WFd…BJwa", named: false });
+  });
+
+  it("names the amount where the share would only say that it is tiny", () => {
+    expect(labelOf(node(big(12)), view).title).toBe("12 OPAL");
+  });
+
+  it("says that an address holds none, and leads with its name", () => {
+    expect(labelOf(node(big(0)), view)).toEqual({ title: "8WFd…BJwa", sub: "Holds none" });
+  });
+
+  it("never states a holding that was not read", () => {
+    expect(labelOf(node(null, { bought: big(900), received: big(900) }), view)).toEqual({ title: "8WFd…BJwa", sub: "Bought 900" });
+    expect(labelOf(node(null, { txCount: 0 }), view).sub).toBe("");
+  });
+
+  it("names the amount while the supply is not known", () => {
+    expect(labelOf(node(big(5000)), { ...view, supply: null }).title).toBe("5K OPAL");
   });
 });
 

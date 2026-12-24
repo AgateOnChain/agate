@@ -16,7 +16,7 @@ interface Props {
 const VERTEX = `attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
 /*
- * Layers of the rock around an agate, in its darkest browns: bands of unequal width and tone
+ * Layers of black rock around an agate, warm where the stone lies in it: bands of unequal width and tone
  * around a centre far below the picture, with a fine pale seam between them.
  * The layers rise very slowly.
  */
@@ -79,8 +79,10 @@ void main() {
   lum *= mix(uShade, 1.0, smoothstep(0.0, 0.72, uv.x));
   lum *= 1.0 - 0.34 * smoothstep(0.35, 1.0, uv.y);
   lum += (hash(gl_FragCoord.xy) - 0.5) * 0.07;
-  // From the ground of the dark sections (#2b0a06) towards the first glowing layer (#7b2012).
-  vec3 colour = mix(vec3(0.145, 0.032, 0.018), vec3(0.482, 0.125, 0.071), clamp((lum - 0.05) * 2.6, 0.0, 1.0));
+  // From the black of the dark sections (#0b0b0c) towards a grey that takes on the glow of the stone (#7b2012).
+  vec3 grey = vec3(0.275, 0.26, 0.25);
+  vec3 lit = mix(grey, vec3(0.45, 0.14, 0.08), 0.75 * smoothstep(0.3, 1.0, uv.x));
+  vec3 colour = mix(vec3(0.035, 0.034, 0.036), lit, clamp((lum - 0.05) * 2.2, 0.0, 1.0));
   gl_FragColor = vec4(colour, 1.0);
 }`;
 

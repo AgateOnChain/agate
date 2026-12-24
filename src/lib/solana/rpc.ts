@@ -1,5 +1,6 @@
 import "server-only";
 import { TtlCache } from "../cache";
+import { AccountScan, ScanCut, type LargestRow } from "./account-scan";
 
 /**
  * JSON-RPC access to Solana mainnet, server side only.
@@ -32,6 +33,8 @@ interface Provider {
   name: string;
   url: string;
   keyed: boolean;
+  /** Whether it hands out all accounts of a token, so the largest can be found among them. */
+  scans: boolean;
   /** Minimum gap between requests in ms. */
   gapMs: number;
   maxConcurrent: number;
@@ -47,11 +50,12 @@ interface Provider {
   floorCheck: Promise<void> | null;
 }
 
-function makeProvider(name: string, url: string, keyed: boolean): Provider {
+function makeProvider(name: string, url: string, keyed: boolean, scans = false): Provider {
   return {
     name,
     url,
     keyed,
+    scans,
     // The public endpoints allow roughly 40 calls of one method per 10 seconds.
     gapMs: keyed ? 25 : 260,
     maxConcurrent: keyed ? 8 : 4,
@@ -75,7 +79,7 @@ function providers(): Provider[] {
   const custom = process.env.SOLANA_RPC_URL?.trim();
   if (custom) list.push(makeProvider("custom", custom, true));
   if (process.env.AGATE_DISABLE_PUBLIC_RPC !== "1") {
-    list.push(makeProvider("solana-public", "https://api.mainnet-beta.solana.com", false));
+    list.push(makeProvider("solana-public", "https://api.mainnet-beta.solana.com", false, true));
     list.push(makeProvider("publicnode", "https://solana-rpc.publicnode.com", false));
   }
   cached = list;
@@ -133,6 +137,8 @@ export interface RpcOptions {
    * although it is finalized. Null is only returned once every provider said so.
    */
   retryNull?: boolean;
+  /** Only ask providers with a key. For methods the public endpoints refuse: a refusal makes them rest. */
+  keyedOnly?: boolean;
 }
 
 interface JsonRpcResponse<T> {
@@ -229,7 +235,9 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
   const signal = opts.signal ? AbortSignal.any([opts.signal, deadline]) : deadline;
 
   // Keyed providers first. Among the rest, whichever is free soonest, so load spreads.
-  let list = [...providers()].sort((a, b) => Number(b.keyed) - Number(a.keyed) || a.nextSlot - b.nextSlot);
+  let list = providers()
+    .filter((p) => p.keyed || !opts.keyedOnly)
+    .sort((a, b) => Number(b.keyed) - Number(a.keyed) || a.nextSlot - b.nextSlot);
   if (list.length === 0) throw new RpcError("PROVIDER_ERROR", "No Solana RPC provider is configured.");
 
   if (opts.fullHistory) {
@@ -297,6 +305,95 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
     );
   }
   throw lastError ?? new RpcError("PROVIDER_ERROR", "The Solana RPC request failed.");
+}
+
+// --- the largest accounts of a token --------------------------------------------
+
+export interface LargestAccounts {
+  /** Largest first. */
+  rows: LargestRow[];
+  /** How many accounts hold the token. Null when only the largest were read. */
+  holding: number | null;
+}
+
+/** Accounts kept from a full reading. A node's own list has 20. */
+export const LARGEST_KEPT = 40;
+/** The size of a token account without extensions, and where its balance stands. */
+const TOKEN_ACCOUNT_SIZE = 165;
+const BALANCE = { offset: 64, length: 8 } as const;
+const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+/** A token with half a million accounts took 18 seconds. */
+const SCAN_TIMEOUT = 50_000;
+const TOO_MANY = "This token has too many accounts to read them all in time.";
+
+const scans = new Map<string, Promise<LargestAccounts>>();
+let scanning: Promise<unknown> = Promise.resolve();
+
+/**
+ * The largest accounts of a token. A keyed provider has a list of them. The public
+ * endpoints refuse that list, but Solana's own one hands out all accounts of a mint,
+ * so without a key the largest are found by reading every balance once.
+ *
+ * Such a reading is large. Visitors who ask for the same token share one, readings run
+ * one after the other, and a finished one is kept for a while. It does not stop when a
+ * visitor leaves: the next one finds it done.
+ */
+export async function largestTokenAccounts(mint: string, program: string, opts: { signal?: AbortSignal } = {}): Promise<LargestAccounts> {
+  if (hasKeyedProvider()) {
+    try {
+      const res = await rpc<{ value: LargestRow[] }>("getTokenLargestAccounts", [mint, { commitment: "finalized" }], { ttl: TTL.holders, signal: opts.signal, keyedOnly: true });
+      return { rows: res.value.map((r) => ({ address: r.address, amount: r.amount })), holding: null };
+    } catch (err) {
+      if (!(err instanceof RpcError) || !providers().some((p) => p.scans)) throw err;
+    }
+  }
+  const key = `scan:${mint}`;
+  const hit = cache.get(key);
+  if (hit) return hit.value as LargestAccounts;
+  let run = scans.get(mint);
+  if (!run) {
+    run = scanning.then(() => scanAccounts(mint, program));
+    scanning = run.catch(() => undefined);
+    scans.set(mint, run);
+    run.then(
+      (value) => cache.set(key, value, TTL.holders),
+      () => undefined,
+    ).finally(() => scans.delete(mint));
+  }
+  return run;
+}
+
+async function scanAccounts(mint: string, program: string): Promise<LargestAccounts> {
+  const p = providers().find((x) => x.scans);
+  if (!p) throw new RpcError("PROVIDER_ERROR", "No configured Solana RPC provider lists the accounts of a token.");
+  const filters = [...(program === TOKEN_PROGRAM ? [{ dataSize: TOKEN_ACCOUNT_SIZE }] : []), { memcmp: { offset: 0, bytes: mint } }];
+  const signal = AbortSignal.timeout(SCAN_TIMEOUT);
+  await acquire(p);
+  try {
+    const res = await fetch(p.url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [program, { encoding: "base64", commitment: "finalized", dataSlice: BALANCE, filters }] }),
+      signal,
+      cache: "no-store",
+    });
+    if (isRateLimit(res.status)) throw new RpcError("PROVIDER_LIMIT", "The public Solana endpoint is rate limiting this request. Try again in a moment.", 10);
+    if (!res.ok || !res.body) throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} answered ${res.status} for getProgramAccounts`);
+    const scan = new AccountScan(LARGEST_KEPT);
+    const decoder = new TextDecoder();
+    for await (const piece of res.body as unknown as AsyncIterable<Uint8Array>) scan.push(decoder.decode(piece, { stream: true }));
+    const refusal = scan.refusal();
+    if (refusal) throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} on getProgramAccounts: ${refusal.message.slice(0, 300)}`);
+    const found = scan.end();
+    return { rows: found.largest, holding: found.holding };
+  } catch (err) {
+    if (err instanceof RpcError) throw err;
+    if (signal.aborted) throw new RpcError("TIMEOUT", TOO_MANY);
+    const why = err instanceof ScanCut ? err.message : "could not be reached";
+    throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} on getProgramAccounts: ${why}`);
+  } finally {
+    release(p);
+  }
 }
 
 /** Runs `fn` over `items` with a concurrency cap, keeping input order. */

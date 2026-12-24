@@ -44,7 +44,7 @@ export function LaunchFacts() {
       <div>
         <dt>Token</dt>
         <dd>
-          <span className="mono">${AGATE_TOKEN.symbol}</span>
+          <span className="exact">${AGATE_TOKEN.symbol}</span>
           <span className="chip">Not launched</span>
         </dd>
       </div>

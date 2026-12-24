@@ -33,13 +33,29 @@ export interface Placed {
   ring: "core" | "hub" | "holder" | "active";
 }
 
+/**
+ * How large an address is drawn. Its area grows with its share of the supply. An address whose balance was not
+ * read, or that holds next to nothing, gets the smallest mark. An account a program controls is a square and
+ * stands on the narrow band, so it grows less.
+ */
+export function markRadius(n: TokenNode, supply: bigint | null, o: TokenLayoutOptions): number {
+  const hub = n.tier === "hub";
+  const unit = o.core / TOKEN_DESKTOP.core;
+  const least = hub ? 7.4 : 4.3;
+  if (n.balance === null || supply === null || supply <= ZERO) return least * unit;
+  const share = Math.min(1, Number((n.balance * BigInt(1_000_000)) / supply) / 1_000_000);
+  const r = hub ? 3.6 + 27 * Math.sqrt(share) : 3.6 + 46 * Math.sqrt(share);
+  return Math.min(hub ? 17 : 25, Math.max(least, r)) * unit;
+}
+
 const TAU = Math.PI * 2;
 const ZERO = BigInt(0);
 
 const byId = (a: TokenNode, b: TokenNode) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const bigDesc = (a: bigint, b: bigint) => (a === b ? 0 : a > b ? -1 : 1);
 
-export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayoutOptions): Map<string, Placed> {
+/** `supply` in base units. With it, an address that holds much gets the room its larger mark needs. */
+export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayoutOptions, supply: bigint | null = null): Map<string, Placed> {
   const pos = new Map<string, Placed>();
   pos.set(net.mint, { x: 0, y: 0, angle: 0, radius: 0, ring: "core" });
 
@@ -67,6 +83,10 @@ export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayout
   if (free) groups.push({ hub: null, list: free });
   if (groups.length === 0) return pos;
 
+  /** The part of a band an address takes, in the same measure as `spacing`. */
+  const roomOf = (n: TokenNode) => Math.max(o.spacing, 2.3 * markRadius(n, supply, o));
+  const roomOfAll = (list: TokenNode[]) => list.reduce((s, n) => s + roomOf(n), 0);
+
   const stagger = o.spacing * 0.9;
   // Rows the band of the largest owners can take before it reaches the band outside it.
   const holderRows = Math.max(1, Math.floor((o.rings.active - o.rings.holder - o.spacing * 0.7) / stagger) + 1);
@@ -75,7 +95,9 @@ export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayout
     const n = list.length;
     if (n === 0) return;
     const span = a1 - a0;
-    const rowsFor = (slots: number) => Math.min(maxRows, Math.max(1, Math.ceil(o.spacing / Math.max((span * radius) / slots, 1e-6))));
+    const taken = roomOfAll(list);
+    // Empty places are as wide as the narrowest one.
+    const rowsFor = (slots: number) => Math.min(maxRows, Math.max(1, Math.ceil((taken + (slots - n) * o.spacing) / Math.max(span * radius, 1e-6))));
     let rows = rowsFor(n);
     let slots = n;
     // A full turn meets itself. Unless the rows come out even, the last address lands in the first one's row,
@@ -88,13 +110,19 @@ export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayout
         rows = needed;
       }
     }
-    list.forEach((node, i) => place(node.id, a0 + (span * (i + 0.5)) / slots, radius + (i % rows) * stagger, ring));
+    const whole = taken + (slots - n) * o.spacing;
+    let before = 0;
+    list.forEach((node, i) => {
+      const room = roomOf(node);
+      place(node.id, a0 + (span * (before + room / 2)) / whole, radius + (i % rows) * stagger, ring);
+      before += room;
+    });
   };
 
   // Every part is as wide as its share of the addresses, and never narrower than what it has to hold.
   const least = groups.map((g) => {
-    const listed = g.list.filter((n) => n.tier === "holder").length;
-    return Math.max(o.spacing / o.rings.hub, (listed * o.spacing) / (o.rings.holder * holderRows));
+    const listed = roomOfAll(g.list.filter((n) => n.tier === "holder"));
+    return Math.max(o.spacing / o.rings.hub, listed / (o.rings.holder * holderRows));
   });
   // A program account nobody traded with directly, such as a step of a route, gets no more than that.
   const width = fitWidths(

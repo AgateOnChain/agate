@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { groundAsk, groundRadii, groundReach } from "@/lib/agate/ground";
+import { groundAsk, groundRadii, stoneReach } from "@/lib/agate/ground";
 import { alpha, GROUND, STONE } from "@/lib/agate/palette";
 import { bandPoints, bandRadius, seedOf, type StoneShape } from "@/lib/agate/shape";
 import type { GEdge } from "@/lib/graph/model";
-import { DETAIL_SCALE, fitMap, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
+import { detailFrom, fitMap, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
 import { flowAt, flowDistance, flowPath, flowTangent, type Point } from "@/lib/token/flow";
-import { crosses, firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
+import { crosses, farSide, firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
 import { arrivedLines } from "@/lib/graph/live";
-import type { Placed, TokenLayoutOptions } from "@/lib/token/layout";
+import { markRadius, type Placed, type TokenLayoutOptions } from "@/lib/token/layout";
 import { edgeTrade, tradeOf, type Step, type TokenNetwork, type TokenNode } from "@/lib/token/network";
 import { Arrivals, drawArrival } from "../agate/arrival";
 import { StoneGround } from "../agate/stoneGround";
@@ -47,7 +47,8 @@ interface Props {
   supply: bigint | null;
   /** Null until the largest accounts were read. */
   split: SupplySplit | null;
-  describe: (node: TokenNode) => { title: string; sub: string };
+  /** `named` is true when the second line is a known name, not a shortened address. `short` stands in where the title has no room. */
+  describe: (node: TokenNode) => { title: string; sub: string; named?: boolean; short?: string };
   describeEdge: (edge: GEdge) => string;
   selection: TokenSelection | null;
   onSelect: (s: TokenSelection | null) => void;
@@ -105,6 +106,16 @@ const touches = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 &&
 
 /** Below this zoom only the label of the address under the pointer is drawn. */
 const READS = 0.46;
+/** From this scale on, a full row of large holders has room for their addresses. */
+const NAMES_SCALE = 1.5;
+/** Up to this many large holders, it has room at every scale. */
+const FEW_HOLDERS = 12;
+/** How much farther from its address the second place for a holder's share is. */
+const FARTHER = 17;
+/** How far outside the first row of names the second one stands. */
+const SECOND_ROW = 34;
+/** With more program accounts than this in the picture, only those with a known name carry it. */
+const FEW_HUBS = 6;
 /** How long one transfer travels during a replay, in transfers. */
 const FLIGHT = 1.5;
 /** How long the ring at its destination lasts after it arrived, in transfers. */
@@ -184,8 +195,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
   /** How far the map reaches from the core, in world units: its stone, or an address that stands farther out. */
   const reachOf = (): number => {
     const L = live.current;
-    const rim = groundRadii(groundAsk(L.options.core, L.positions.values())).rim;
-    return Math.max(reachOfMap(L.positions.values(), L.options.core), groundReach(L.shape, rim) + 4);
+    return Math.max(reachOfMap(L.positions.values(), L.options.core), stoneReach(L.shape, L.options.core, L.positions.values()));
   };
 
   /** The camera that shows the whole map with room for the labels around it. */
@@ -377,16 +387,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     }
     for (const id of [...s.shown.keys()]) if (!pos.has(id)) s.shown.delete(id);
 
-    const target = (n: TokenNode): number => {
-      if (n.tier === "core") return L.options.core;
-      const least = n.tier === "hub" ? 7.4 : 4.3;
-      // A balance that was read sets the size: the area follows the share of the supply.
-      if (n.balance !== null && L.supply && L.supply > BigInt(0)) {
-        const share = Number((n.balance * BigInt(1_000_000)) / L.supply) / 1_000_000;
-        return clamp(3.6 + 27 * Math.sqrt(Math.min(1, share)), least, n.tier === "hub" ? 17 : 15) * unit;
-      }
-      return least * unit;
-    };
+    const target = (n: TokenNode): number => (n.tier === "core" ? L.options.core : markRadius(n, L.supply, L.options));
     const ease = s.reduced ? 1 : 1 - Math.exp(-dt / 150);
     for (const n of g.nodes.values()) {
       const want = target(n);
@@ -762,6 +763,8 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     const TITLE = `500 12.5px ${s.font}`;
     const SUB = `11.5px ${s.font}`;
     const placed: Box[] = [];
+    /** The lines that lead to names outside the stone. No other name is set across one. */
+    const leads: { from: { x: number; y: number }; to: { x: number; y: number } }[] = [];
     // A label never covers another address.
     const marks = labels.map((l) => ({ id: l.n.id, box: { x0: l.sx - l.r - 2, y0: l.sy - l.r - 2, x1: l.sx + l.r + 2, y1: l.sy + l.r + 2 } }));
     const blocked = (b: Box, self: string) => placed.some((p) => touches(b, p)) || marks.some((m) => m.id !== self && touches(b, m.box));
@@ -787,41 +790,52 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     }
 
     // The emphasised address first, then program accounts, the largest owners, and the heaviest of the rest.
+    const holds = (n: TokenNode) => n.balance !== null && n.balance > BigInt(0);
     const weightOfLabel = (n: TokenNode) => Number(n.balance ?? BigInt(0)) + Number(n.received + n.sent);
     const order = labels
       .filter((l) => l.n.tier !== "core")
-      .sort((x, y) => Number(y.strong) - Number(x.strong) || RING_ORDER[x.n.tier] - RING_ORDER[y.n.tier] || (x.n.rank ?? 999) - (y.n.rank ?? 999) || weightOfLabel(y.n) - weightOfLabel(x.n));
+      .sort((x, y) => Number(y.strong) - Number(x.strong) || RING_ORDER[x.n.tier] - RING_ORDER[y.n.tier] || Number(holds(y.n)) - Number(holds(x.n)) || (x.n.rank ?? 999) - (y.n.rank ?? 999) || weightOfLabel(y.n) - weightOfLabel(x.n));
     const showAll = cam.z >= READS;
-    const showSub = cam.z >= DETAIL_SCALE;
+    const showSub = cam.z >= detailFrom(L.net.nodes.size);
     const crowded = isCrowded(L.net.nodes.size);
+    const hubNames = order.filter((l) => l.n.tier === "hub").length <= FEW_HUBS;
+    // A full row of holders shows what each one holds. Their addresses follow when there is room for them.
+    const holderNames = cam.z >= NAMES_SCALE || order.filter((l) => l.n.tier === "holder").length <= FEW_HOLDERS;
+    const farShares = farSide(order.filter((l) => l.n.tier === "holder").map((l) => ({ id: l.n.id, ux: l.ux, uy: l.uy, distance: Math.hypot(l.sx - cam.x, l.sy - cam.y) })));
     for (const item of order) {
       const { n, sx, sy, r, ux, uy, lit, strong, rim } = item;
       const a = clamp((item.a - 0.6) / 0.4, 0, 1) * (lit ? 1 : dimNode);
       if (a <= 0) continue;
       if (!showAll && !strong) continue;
-      const { title, sub } = L.describe(n);
+      const { title, sub, named, short } = L.describe(n);
       const most = w < 560 ? 104 : 176;
       // The lines along a band run just outside it, so a program account carries its label beyond them.
       const inner = n.tier === "hub" && !rim ? Math.max(r + 8, (LANE + 9) * unit * cam.z + 6) : r + 8;
       // Every place on its list, as it would be drawn there. A label that finds none free is left out.
-      const choices = labelChoices(ux, { twoLines: (showSub || strong) && !!sub, fixed: strong, crowded });
+      const holder = n.tier === "holder";
+      const choices = labelChoices(ux, { twoLines: ((showSub && (n.tier === "active" || (holder ? holderNames : hubNames || named))) || strong) && !!sub, fixed: strong, crowded: crowded && n.tier !== "hub", holder, far: farShares.has(n.id) });
       // Beside the stone there is a second row, farther out, for names the first one has no room for.
-      const rows = rim && !strong ? [...choices.filter((c) => !c.near).map((c) => ({ ...c, out: 0 })), ...choices.filter((c) => !c.near).map((c) => ({ ...c, out: 34 }))] : choices.map((c) => ({ ...c, out: 0 }));
+      const outward = choices.filter((c) => !c.near);
+      const rows =
+        rim && !strong
+          ? [...outward.map((c) => ({ ...c, by: 0 })), ...outward.map((c) => ({ ...c, by: SECOND_ROW }))]
+          : choices.map((c) => ({ ...c, by: (c.out ?? 0) * FARTHER }));
       const places = rows.map((choice) => {
         const outside = rim !== null && !choice.near;
-        const ax = outside ? rim.x + ux * choice.out : sx;
-        const ay = outside ? rim.y + uy * choice.out : sy;
-        const gap = outside ? 11 : inner;
+        const ax = outside ? rim.x + ux * choice.by : sx;
+        const ay = outside ? rim.y + uy * choice.by : sy;
+        const gap = outside ? 11 : inner + choice.by;
         // Beside its address a label has the room that is left to the edge of the view.
-        const room = strong || !choice.side ? most : Math.min(most, ux >= 0 ? w - 6 - (ax + gap) : ax - gap - 6);
-        const shownTitle = fit(TITLE, title, room);
+        const room = strong || !choice.side || choice.near ? most : Math.min(most, ux >= 0 ? w - 6 - (ax + gap) : ax - gap - 6);
+        // An amount is never cut: without room for its unit, the number stands alone.
+        const shownTitle = short && measure(TITLE, title) > room ? short : fit(TITLE, title, room);
         const shownSub = choice.lines === 2 ? fit(SUB, sub, room) : "";
         const width = Math.max(measure(TITLE, shownTitle), shownSub ? measure(SUB, shownSub) : 0);
         const spot = labelSpot({ x: ax, y: ay, ux, uy, gap, width, viewWidth: w }, choice);
         const b = spot.box;
-        const clear = !outside || !placed.some((p) => crosses({ x: rim.x, y: rim.y }, { x: ax + ux * 5, y: ay + uy * 5 }, p));
+        const clear = (!outside || !placed.some((p) => crosses({ x: rim.x, y: rim.y }, { x: ax + ux * 5, y: ay + uy * 5 }, p))) && !leads.some((l) => crosses(l.from, l.to, b));
         const free = room >= 40 && (strong || !(!clear || blocked(b, n.id) || b.x0 < 2 || b.x1 > w - 2 || b.y0 < 2 || b.y1 > h - 2));
-        return { spot, title: shownTitle, sub: shownSub, free, whole: shownTitle === title && (choice.lines === 1 || shownSub === sub), near: choice.near, outside, out: choice.out };
+        return { spot, title: shownTitle, sub: shownSub, free, whole: (shownTitle === title || shownTitle === short) && (choice.lines === 1 || shownSub === sub), near: choice.near && !holder, outside, by: choice.by, away: choice.near ? -1 : 1 };
       });
       const found = places[firstFit(places)];
       if (!found) continue;
@@ -836,6 +850,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const second = trade ? on[trade] : on.soft;
       if (found.outside && rim) {
         // A short line leads from the address over the bright bands to its name.
+        leads.push({ from: { x: sx, y: sy }, to: { x: rim.x + ux * (5 + found.by), y: rim.y + uy * (5 + found.by) } });
         const from = r + 3;
         for (const [colour, width] of [
           [STONE.plate, 3],
@@ -843,11 +858,21 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         ] as const) {
           ctx.beginPath();
           ctx.moveTo(sx + ux * from, sy + uy * from);
-          ctx.lineTo(rim.x + ux * (5 + found.out), rim.y + uy * (5 + found.out));
+          ctx.lineTo(rim.x + ux * (5 + found.by), rim.y + uy * (5 + found.by));
           ctx.strokeStyle = alpha(colour, 0.85 * a);
           ctx.lineWidth = width;
           ctx.stroke();
         }
+        ctx.lineWidth = 4;
+      }
+      if (holder && found.by > 0) {
+        const down = (uy >= 0 ? 1 : -1) * found.away;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + down * (r + 3));
+        ctx.lineTo(sx, sy + down * (r + found.by + 3));
+        ctx.strokeStyle = alpha(STONE.soft, 0.6 * a);
+        ctx.lineWidth = 1;
+        ctx.stroke();
         ctx.lineWidth = 4;
       }
       // A program account stands where its lines meet, so its label gets a plate and the lines pass behind it.

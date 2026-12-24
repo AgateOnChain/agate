@@ -20,10 +20,10 @@ function Split({ token }: { token: TrendingToken }) {
     <span className={styles.split}>
       <span className={styles.splitCounts}>
         <span>
-          <span className="num">{count(token.buyers1h ?? 0)}</span> buyers
+          <span className="num">{count(token.buyers1h ?? 0)}</span> {token.buyers1h === 1 ? "buyer" : "buyers"}
         </span>
         <span>
-          <span className="num">{count(token.sellers1h ?? 0)}</span> sellers
+          <span className="num">{count(token.sellers1h ?? 0)}</span> {token.sellers1h === 1 ? "seller" : "sellers"}
         </span>
       </span>
       <span className={styles.bar} aria-hidden="true">
@@ -42,9 +42,9 @@ function Row({ token, now }: { token: TrendingToken; now: number }) {
         <span className={styles.names}>
           <span className={styles.name}>{token.name}</span>
           <span className={styles.sub}>
-            <span className="mono">{token.symbol}</span>
+            <span className="exact">{token.symbol}</span>
             <span className="visually-hidden">, mint </span>
-            <span className="mono">{shortAddress(token.mint)}</span>
+            <span className="exact">{shortAddress(token.mint)}</span>
           </span>
         </span>
       </span>

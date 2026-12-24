@@ -25,7 +25,7 @@ import { TokenSections } from "./TokenSections";
 import { LAUNCH_SECTION_ID } from "./TokenLaunch";
 import { useLaunch } from "./useLaunch";
 import { useToken } from "./useToken";
-import { movedText, shareText, titleOf, type TokenView } from "./view";
+import { labelOf, titleOf, type TokenView } from "./view";
 import { useTokenBalances } from "./useTokenBalances";
 import tokenStyles from "./Token.module.css";
 import styles from "./TokenNetwork.module.css";
@@ -33,13 +33,16 @@ import styles from "./TokenNetwork.module.css";
 /** Addresses drawn besides program accounts and the largest owners. More than this stops reading as a picture. */
 const CAP = { desktop: 64, compact: 28 };
 
+/** Largest owners drawn. The list beside the picture has all that were read. */
+const OWNERS = { desktop: 40, compact: 8 };
+
 const LEGEND = [
   ["buy", "lBuy", "Bought"],
   ["sell", "lSell", "Sold"],
   ["burn", "lBurn", "Burned"],
   ["held", "lHeld", "Pool or program"],
   ["holds", "lHolds", "Still holds"],
-  ["none", "lNone", "Holds none now"],
+  ["none", "lNone", "Holds none"],
   ["unread", "lUnread", "Balance not read"],
 ] as const;
 
@@ -84,7 +87,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
     if (!token) return meta;
     const kinds: Record<string, AccountKind | undefined> = { ...meta.kinds };
     const ownerPrograms = { ...meta.ownerPrograms };
-    for (const [address, o] of Object.entries(token.owners)) {
+    for (const [address, o] of Object.entries(token.holders?.owners ?? {})) {
       kinds[address] = o.kind;
       ownerPrograms[address] = o.ownerProgram;
     }
@@ -98,8 +101,12 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
   const decimals = token?.mint.decimals ?? mintInfo?.decimals ?? meta.tokens[mint]?.decimals ?? 0;
   const symbol = assetSymbol(mint, names);
 
-  const conc = useMemo(() => (token?.holders ? concentration(token.holders, BigInt(token.mint.supply), token.owners) : null), [token]);
-  const listed = useMemo<ListedOwner[] | null>(() => (conc ? conc.groups.map((g) => ({ owner: g.owner, accounts: g.accounts, amount: g.amount, programHeld: g.programHeld })) : null), [conc]);
+  const conc = useMemo(() => (token?.holders ? concentration(token.holders.holders, BigInt(token.mint.supply), token.holders.owners) : null), [token]);
+  const owners = compact ? OWNERS.compact : OWNERS.desktop;
+  const listed = useMemo<ListedOwner[] | null>(
+    () => (conc ? conc.groups.slice(0, owners).map((g) => ({ owner: g.owner, accounts: g.accounts, amount: g.amount, programHeld: g.programHeld })) : null),
+    [conc, owners],
+  );
   const split = useMemo<SupplySplit | null>(() => {
     if (!conc || supply === null || supply === ZERO) return null;
     const part = (amount: bigint) => Number((amount * BigInt(1_000_000)) / supply) / 1_000_000;
@@ -122,7 +129,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
 
   const shape = useMemo(() => stoneShape(seedOf(mint)), [mint]);
   const options = compact ? TOKEN_COMPACT : TOKEN_DESKTOP;
-  const positions = useMemo(() => layoutToken(net, shape, options), [net, shape, options]);
+  const positions = useMemo(() => layoutToken(net, shape, options, supply), [net, shape, options, supply]);
   const steps = useMemo(() => transferSteps(net), [net]);
   const tokenView = useMemo<TokenView>(() => ({ mint, symbol, decimals, supply, net, meta: names }), [mint, symbol, decimals, supply, net, names]);
 
@@ -141,14 +148,8 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
   }, [replaying, onHold]);
 
   const describe = useMemo(
-    () => (n: TokenNode) => {
-      if (n.tier === "core") return { title: symbol, sub: "" };
-      const title = titleOf(n.id, tokenView);
-      const share = n.balance !== null && n.balance > ZERO ? shareText(n.balance, supply) : null;
-      if (n.rank !== null || n.tier === "hub") return { title, sub: share ? `${share} of supply` : n.txCount > 0 ? `Moved ${formatCompact(n.received + n.sent, decimals)}` : "" };
-      return { title, sub: movedText(n, decimals) };
-    },
-    [tokenView, symbol, decimals, supply],
+    () => (n: TokenNode) => labelOf(n, tokenView),
+    [tokenView],
   );
   const describeEdge = useMemo(
     () => (e: GEdge) => {
@@ -412,6 +413,8 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
                   arrived={arrived}
                   keyed={keyed}
                   balancesFailed={balancesFailed}
+                  conc={conc}
+                  holdersError={token?.holdersError ?? tokenError}
                   launch={launch}
                   onLoadMore={onLoadMore}
                   onSelect={setSelection}
@@ -422,7 +425,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
           </div>
 
           <p className={ex.caution}>
-            A line means finalized transfers of {symbol} were observed between two addresses. It does not show who controls an address. Addresses that traded with the same pool are not
+            A percentage is a share of the total supply. A line means finalized transfers of {symbol} were observed between two addresses. It does not show who controls an address. Addresses that traded with the same pool are not
             connected to each other by that, and nothing here is evidence of common ownership.
           </p>
         </div>

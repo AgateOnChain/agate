@@ -80,7 +80,7 @@ function Party({ address, meta, role }: { address: string | null; meta: Meta; ro
   const derivedFor = meta.labels[address]?.derived?.wallet;
   return (
     <span className={styles.party}>
-      <Link href={`/roots/${address}`} className={`link ${naming.named ? "" : "mono"}`} title={naming.source ? `${address}\n${naming.source}` : address}>
+      <Link href={`/roots/${address}`} className={`link ${naming.named ? "" : "exact"}`} title={naming.source ? `${address}\n${naming.source}` : address}>
         {naming.title}
       </Link>
       <span className="t-label">
@@ -462,7 +462,7 @@ export function TxView({ sig }: { sig: string }) {
                       return (
                         <tr key={`${c.address}:${c.asset}`}>
                           <th scope="row">
-                            <Link href={`/roots/${c.address}`} className={`link ${naming.named ? "" : "mono"}`} title={c.address}>
+                            <Link href={`/roots/${c.address}`} className={`link ${naming.named ? "" : "exact"}`} title={c.address}>
                               {naming.title}
                             </Link>
                             {c.address === tx.feePayer && c.asset === SOL_ASSET && <span className="t-label"> network fee included</span>}
@@ -520,7 +520,7 @@ export function TxView({ sig }: { sig: string }) {
                   <dd className={styles.stack}>
                     {tx.programs.map((p) => (
                       <span key={p}>
-                        <Link href={`/roots/${p}`} className={`link ${meta.labels[p] ? "" : "mono"}`} title={p}>
+                        <Link href={`/roots/${p}`} className={`link ${meta.labels[p] ? "" : "exact"}`} title={p}>
                           {meta.labels[p]?.name ?? shortAddress(p, 6, 6)}
                         </Link>
                       </span>

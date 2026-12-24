@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { TokenResponse } from "@/app/api/token/[mint]/route";
 import { kindLabel, type GEdge } from "@/lib/graph/model";
 import { readNote } from "@/lib/solana/coverage";
-import { formatCompact, formatUnits, timeAgo, utcStamp } from "@/lib/solana/format";
-import type { Concentration } from "@/lib/token/holders";
+import { formatCompact, formatUnits, shareText, timeAgo, utcStamp } from "@/lib/solana/format";
+import type { Concentration, HolderGroup } from "@/lib/token/holders";
 import type { TokenNode } from "@/lib/token/network";
 import { Address } from "../Address";
 import { nameOf, orbAccount, solscanAccount } from "../roots/naming";
@@ -17,12 +16,16 @@ import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
 import { LaunchSection, LaunchSummary } from "./TokenLaunch";
 import type { LaunchState } from "./useLaunch";
-import { shareText, titleOf, type TokenView } from "./view";
+import type { TokenReading } from "./useToken";
+import { titleOf, type TokenView } from "./view";
 import styles from "./TokenNetwork.module.css";
 
 const ZERO = BigInt(0);
 
 const pct = (v: string | null) => (v === null ? "n/a" : `${v.replace(/\.?0+$/, "") || "0"}%`);
+
+/** The length of a bar. What exists stays visible. */
+const barWidth = (amount: bigint, largest: bigint) => (largest > ZERO ? `${Math.max(0.6, Number((amount * BigInt(10000)) / largest) / 100)}%` : "0%");
 
 /** Whether an address is one only a program can move tokens out of. */
 const isHub = (n: TokenNode) => n.tier === "hub";
@@ -35,6 +38,8 @@ export function TokenOverview({
   arrived,
   keyed,
   balancesFailed,
+  conc,
+  holdersError,
   launch,
   onLoadMore,
   onSelect,
@@ -45,6 +50,9 @@ export function TokenOverview({
   arrived: Arrived;
   keyed: boolean;
   balancesFailed: boolean;
+  /** The largest owners. Null while they are being read, and when that failed: then `holdersError` says why. */
+  conc: Concentration | null;
+  holdersError: string | null;
   launch: LaunchState;
   onLoadMore: () => void;
   onSelect: (s: TokenSelection | null) => void;
@@ -79,14 +87,21 @@ export function TokenOverview({
         </div>
       </dl>
 
-      <Trades view={view} arrived={arrived} waiting={waiting} onSelect={onSelect} />
-
       <div className={ex.block}>
+        <h3>Largest owners</h3>
+        {conc ? (
+          <OwnerRows short groups={conc.groups.slice(0, FEW_OWNERS)} view={view} onSelect={onSelect} />
+        ) : (
+          <p className="t-label" role="status">
+            {holdersError ?? "Reading who holds the most. For a widely held token this can take up to a minute."}
+          </p>
+        )}
         <button type="button" className="btn btn-primary btn-small" onClick={() => onSelect({ type: "node", id: view.mint })}>
           See who holds {symbol}
         </button>
-        <p className="t-label">The token in the middle opens the same list.</p>
       </div>
+
+      <Trades view={view} arrived={arrived} waiting={waiting} onSelect={onSelect} />
 
       <LaunchSummary state={launch} onOpen={onOpenLaunch} />
 
@@ -130,7 +145,7 @@ export function TokenOverview({
           )}
           {!waiting && (
             <li>
-              Balances were read for {read} of {drawn} addresses, from the token accounts that appear in the loaded transfers.
+              Balances were read for {read} of {drawn} addresses, from the largest accounts of this token and those that appear in the loaded transfers.
               {balancesFailed ? " The last read failed, so some stay marked as not read." : ""}
             </li>
           )}
@@ -143,6 +158,44 @@ export function TokenOverview({
   );
 }
 
+/** The largest owners, the largest first. A bar is as long as what the owner holds, measured against the largest. */
+function OwnerRows({ groups, view, short, onSelect }: { groups: HolderGroup[]; view: TokenView; short?: boolean; onSelect: (s: TokenSelection | null) => void }) {
+  const largest = groups[0]?.amount ?? ZERO;
+  return (
+    <ol className={styles.holders} data-short={short || undefined}>
+      {groups.map((g, i) => {
+        const id = g.owner ?? g.accounts[0];
+        const inner = (
+          <>
+            <span className={`num ${styles.rank}`}>{i + 1}</span>
+            <span className={styles.who}>
+              <span>{titleOf(id, view)}</span>
+              <small className={short ? "visually-hidden" : undefined}>{g.owner === null ? "Owner not reported" : g.programHeld ? "Controlled by a program" : "Wallet"}</small>
+            </span>
+            <span className={`num ${styles.amount}`}>{formatCompact(g.amount, view.decimals)}</span>
+            <span className={`num ${styles.share}`}>{pct(g.share)}</span>
+            <span className={styles.meter} aria-hidden="true">
+              <span data-held={g.programHeld || undefined} style={{ width: barWidth(g.amount, largest) }} />
+            </span>
+          </>
+        );
+        return (
+          <li key={id}>
+            {view.net.nodes.has(id) ? (
+              <button type="button" onClick={() => onSelect({ type: "node", id })}>
+                {inner}
+              </button>
+            ) : (
+              <Link href={`/roots/${id}`}>{inner}</Link>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const FEW_OWNERS = 5;
 const FEW_TRADES = 7;
 
 /** Every purchase and sale of the loaded period, the newest first. A row selects the address when it is drawn, and opens it otherwise. */
@@ -204,7 +257,7 @@ export function HoldersPanel({
   onClose,
 }: {
   view: TokenView;
-  token: TokenResponse | null;
+  token: TokenReading | null;
   tokenError: string | null;
   onRetry: () => void;
   conc: Concentration | null;
@@ -224,7 +277,6 @@ export function HoldersPanel({
     [net],
   );
   const largest = conc?.groups[0]?.amount ?? others[0]?.balance ?? ZERO;
-  const width = (amount: bigint) => (largest > ZERO ? `${Math.max(0.6, Number((amount * BigInt(10000)) / largest) / 100)}%` : "0%");
   const rest = conc?.all ? Math.max(0, 100 - Number(conc.all)).toFixed(2) : null;
   const walletsShare = conc?.all && conc.programHeld ? Math.max(0, Number(conc.all) - Number(conc.programHeld)).toFixed(2) : null;
 
@@ -257,49 +309,22 @@ export function HoldersPanel({
             </li>
           </ul>
           <p className="t-label">
-            The crystal in the middle shows these three parts. Counted from the {token?.holders?.length ?? conc.groups.length} largest token accounts a node reports, merged per owner. An
-            account a program controls, such as a pool, usually holds tokens for many people.
+            The crystal in the middle shows these three parts. Counted from the {token?.holders?.holders.length ?? conc.groups.length} largest token accounts, merged per owner. An account a program controls, such as a pool, usually holds tokens for many people.
           </p>
           <div className={ex.block}>
             <h3>Largest owners</h3>
-            <ol className={styles.holders}>
-              {conc.groups.map((g, i) => {
-                const id = g.owner ?? g.accounts[0];
-                const inner = (
-                  <>
-                    <span className={`num ${styles.rank}`}>{i + 1}</span>
-                    <span className={styles.who}>
-                      <span>{titleOf(id, view)}</span>
-                      <small>{g.owner === null ? "Owner not reported" : g.programHeld ? "Controlled by a program" : "Wallet"}</small>
-                    </span>
-                    <span className={`num ${styles.amount}`}>{formatCompact(g.amount, decimals)}</span>
-                    <span className={`num ${styles.share}`}>{pct(g.share)}</span>
-                    <span className={styles.meter} aria-hidden="true">
-                      <span data-held={g.programHeld || undefined} style={{ width: width(g.amount) }} />
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={id}>
-                    {net.nodes.has(id) ? (
-                      <button type="button" onClick={() => onSelect({ type: "node", id })}>
-                        {inner}
-                      </button>
-                    ) : (
-                      <Link href={`/roots/${id}`}>{inner}</Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+            <OwnerRows groups={conc.groups} view={view} onSelect={onSelect} />
           </div>
         </>
-      ) : token && !token.holders ? (
+      ) : token?.holdersError ? (
         <div className={ex.block}>
           <h3>Largest owners</h3>
           <p className="t-support">
-            <strong>The largest accounts could not be read.</strong> {token.holdersError?.message ?? "The provider did not return them."}
+            <strong>The largest accounts could not be read.</strong> {token.holdersError}
           </p>
+          <button type="button" className="btn btn-line btn-small" onClick={onRetry}>
+            Try again
+          </button>
         </div>
       ) : tokenError ? (
         <div className={ex.block}>
@@ -310,7 +335,7 @@ export function HoldersPanel({
         </div>
       ) : (
         <p className="t-label" role="status">
-          Reading the largest accounts.
+          Reading the largest accounts. For a widely held token this can take up to a minute.
         </p>
       )}
 
@@ -329,7 +354,7 @@ export function HoldersPanel({
                   <span className={`num ${styles.amount}`}>{formatCompact(n.balance!, decimals)}</span>
                   <span className={`num ${styles.share}`}>{shareText(n.balance!, supply) ?? ""}</span>
                   <span className={styles.meter} aria-hidden="true">
-                    <span data-held={isHub(n) || undefined} style={{ width: width(n.balance!) }} />
+                    <span data-held={isHub(n) || undefined} style={{ width: barWidth(n.balance!, largest) }} />
                   </span>
                 </button>
               </li>
@@ -401,7 +426,7 @@ export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenV
             {share && <p className="t-support num">{share} of the total supply</p>}
             <p className="t-label">
               {node.rank !== null
-                ? "From the largest token accounts a node reports."
+                ? "From the largest token accounts of this token."
                 : `From its token accounts in the loaded transfers. It can keep more ${symbol} in an account that did not appear there.`}
             </p>
           </>

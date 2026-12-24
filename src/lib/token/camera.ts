@@ -5,6 +5,14 @@
 
 /** From this scale up, labels carry their second line. Below it they would run into each other. */
 export const DETAIL_SCALE = 0.8;
+/** A map with few addresses has room for second lines at a smaller scale. */
+const DETAIL_SCALE_FEW = 0.7;
+const FEW_ADDRESSES = 20;
+
+/** The scale from which a map with this many addresses, the token included, shows second lines. */
+export function detailFrom(addresses: number): number {
+  return addresses <= FEW_ADDRESSES ? DETAIL_SCALE_FEW : DETAIL_SCALE;
+}
 /** A map with few addresses is not blown up beyond this. */
 export const MAX_FIT_SCALE = 1.25;
 /** The smallest scale a map is ever drawn at. */
@@ -16,7 +24,7 @@ const LABEL_ROOM = { wide: 118, narrow: 58, lonely: 24 };
 const NARROW_BELOW = 560;
 /** Room above the map, and below it for the legend, in pixels. */
 const ROOM_ABOVE = 40;
-const ROOM_BELOW = 66;
+const ROOM_BELOW = 82;
 /** Room around the outermost address for its own mark, in the map's units. */
 const MARK_ROOM = 14;
 

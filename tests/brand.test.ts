@@ -33,9 +33,8 @@ describe("colours", () => {
 
   it("draws on a canvas with the colours of the stylesheet", () => {
     expect(GROUND).toMatchObject({ plate: ground["--bg"], ink: ground["--fg"], soft: ground["--fg-3"], faint: ground["--hair-strong"], buy: ground["--in"], sell: ground["--burn"] });
-    // The inside of the stone is the dark of the night sections.
-    expect(STONE).toMatchObject({ plate: night["--bg"], label: night["--fg"], buy: night["--in"], sell: night["--burn"] });
-    expect(STONE_COLOURS.dark[0]).toBe(night["--bg"]);
+    // Trades have the same green and red on the stone as in the dark sections.
+    expect(STONE).toMatchObject({ plate: STONE_COLOURS.dark[0], label: STONE_COLOURS.pale[0], buy: night["--in"], sell: night["--burn"] });
     expect(STONE_COLOURS.glow).toContain(paper["--fire"]);
     expect(STONE_COLOURS.glow).toContain(paper["--amber"]);
   });

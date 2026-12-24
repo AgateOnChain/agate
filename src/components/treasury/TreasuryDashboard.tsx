@@ -71,7 +71,7 @@ function splitParts(project: Project, view: TreasuryView): Part[] {
 function TxLink({ sig }: { sig: string }) {
   return (
     <span className={styles.txLink}>
-      <Link href={`/tx/${sig}`} className="link mono" title={sig}>
+      <Link href={`/tx/${sig}`} className="link exact" title={sig}>
         {shortAddress(sig, 6, 4)}
       </Link>
       <a href={solscanTx(sig)} target="_blank" rel="noreferrer" aria-label="Open this transaction on Solscan" className={styles.iconLink}>

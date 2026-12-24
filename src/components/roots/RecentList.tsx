@@ -28,9 +28,9 @@ export function RecentList() {
         {recent.map((r) => (
           <li key={r.id}>
             <Link href={r.kind === "signature" ? `/tx/${r.id}` : `/roots/${r.id}`}>
-              <strong className={r.label ? undefined : "mono"}>{r.label ?? shortAddress(r.id, 6, 6)}</strong>
+              <strong className={r.label ? undefined : "exact"}>{r.label ?? shortAddress(r.id, 6, 6)}</strong>
               <span>{r.kind === "signature" ? "Transaction" : "Address"}</span>
-              <small className="mono">{shortAddress(r.id, 6, 6)}</small>
+              <small className="exact">{shortAddress(r.id, 6, 6)}</small>
             </Link>
           </li>
         ))}

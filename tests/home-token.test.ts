@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { isCrowded } from "@/lib/token/labels";
 import { EMBLEM_SHAPE } from "@/lib/agate/shape";
-import { tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT, TOKEN_FIGURE_WIDE_FROM } from "@/lib/home/token";
+import { exampleShare, tokenFigureSize, tokenIllustration, tokenLabel, TOKEN_FIGURE_CAP, TOKEN_FIGURE_LAYOUT, TOKEN_FIGURE_WIDE_FROM } from "@/lib/home/token";
 import { isSolanaAddress } from "@/lib/solana/validate";
-import { DETAIL_SCALE, fitMap, reachOfMap } from "@/lib/token/camera";
+import { stoneReach } from "@/lib/agate/ground";
+import { detailFrom, fitMap } from "@/lib/token/camera";
 import { layoutToken, TOKEN_COMPACT, TOKEN_DESKTOP } from "@/lib/token/layout";
 import { buildTokenNetwork, transferSteps } from "@/lib/token/network";
 
@@ -23,7 +24,7 @@ describe("the token illustration on the home page", () => {
     for (const tx of ill.txs) expect(tx.sig).toMatch(/^illustration-/);
   });
 
-  it("names everything it draws, and no name carries a figure", () => {
+  it("names everything it draws, and keeps figures to the shares the page calls examples", () => {
     const { ill, net } = build(TOKEN_FIGURE_CAP.desktop);
     for (const id of net.nodes.keys()) {
       const name = ill.names[id];
@@ -33,7 +34,7 @@ describe("the token illustration on the home page", () => {
       expect(name.title.length, id).toBeLessThanOrEqual(18);
       expect(name.heading.length, id).toBeGreaterThan(name.title.length - 1);
       expect(name.note.length, id).toBeGreaterThan(20);
-      // An illustration that showed amounts or shares would read as data.
+      // The example shares stand apart from the words, so the page can say what they are in one sentence.
       for (const text of [name.title, name.sub, name.heading, name.note]) expect(text, id).not.toMatch(/[0-9%$]/);
     }
   });
@@ -85,26 +86,28 @@ describe("the token illustration on the home page", () => {
     }
   });
 
-  it("labels a large holder by what it did where the picture is too small for two lines", () => {
-    const { ill, net } = build(TOKEN_FIGURE_CAP.compact);
-    const holders = [...net.nodes.values()].filter((n) => n.tier === "holder");
-    // With room, the first line says what it is and the second what it did.
-    for (const n of holders) expect(tokenLabel(ill, n, false)).toEqual({ title: ill.names[n.id].title, sub: ill.names[n.id].sub });
-    expect(new Set(holders.map((n) => tokenLabel(ill, n, false).title)).size).toBe(1);
-    // Without, five dots that all read "A large holder" would say nothing. Its size already shows what it is.
-    const small = holders.map((n) => tokenLabel(ill, n, true));
-    expect(new Set(small.map((l) => l.title)).size).toBe(holders.length);
-    for (const l of small) {
-      expect(l.sub).toBe("");
-      expect(l.title.length).toBeLessThanOrEqual(18);
-      expect(l.title).not.toMatch(/[0-9%$]/);
+  it("shows at every address what it holds, as the picture of a real token does", () => {
+    for (const size of ["desktop", "compact"] as const) {
+      const { ill, net } = build(TOKEN_FIGURE_CAP[size]);
+      for (const n of net.nodes.values()) {
+        const label = tokenLabel(ill, n);
+        if (n.tier === "core") {
+          expect(label).toEqual({ title: ill.symbol, sub: "" });
+          expect(exampleShare(ill, n)).toBeNull();
+        } else if (n.balance === ZERO) {
+          expect(label, n.id).toEqual({ title: ill.names[n.id].title, sub: "Holds none" });
+        } else {
+          expect(label.title, n.id).toMatch(/^\d+(\.\d+)?%$/);
+          expect(label.title, n.id).toBe(exampleShare(ill, n));
+          // The second line says what it is or did.
+          expect([ill.names[n.id].title, ill.names[n.id].sub], n.id).toContain(label.sub);
+        }
+      }
     }
-    // Pools and wallets read the same at both sizes.
-    for (const n of net.nodes.values()) {
-      if (n.tier === "holder") continue;
-      expect(tokenLabel(ill, n, true).title, n.id).toBe(ill.names[n.id].title);
-      expect(tokenLabel(ill, n, false), n.id).toEqual({ title: ill.names[n.id].title, sub: ill.names[n.id].sub });
-    }
+    // The shares are the ones the addresses are drawn with: 180 of 1,000 million is 18 %.
+    const { ill, net } = build(TOKEN_FIGURE_CAP.desktop);
+    expect(tokenLabel(ill, net.nodes.get("pool")!)).toMatchObject({ title: "18%", sub: "A liquidity pool" });
+    expect(tokenLabel(ill, net.nodes.get("holder-a")!)).toMatchObject({ title: "4.2%", sub: "Sold part of it" });
   });
 
   it("has one line with no pool at either end, and says what that line does not mean", () => {
@@ -118,7 +121,7 @@ describe("the token illustration on the home page", () => {
     expect(ill.names[line.to].title).toMatch(/received/i);
     expect(ill.names[line.to].note).toMatch(/does not say|not that/i);
     // Both stand in the same part of the stone, so the line between them is short.
-    const pos = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop);
+    const pos = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop, tokenIllustration().supply);
     const a = pos.get(line.from)!;
     const b = pos.get(line.to)!;
     expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(TOKEN_FIGURE_LAYOUT.desktop.rings.active * 0.8);
@@ -130,7 +133,7 @@ describe("the token illustration on the home page", () => {
   it("keeps the large holders out of the top of the stone, where their labels would meet the pool's", () => {
     for (const size of ["desktop", "compact"] as const) {
       const { net } = build(TOKEN_FIGURE_CAP[size]);
-      const pos = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT[size]);
+      const pos = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT[size], tokenIllustration().supply);
       const hubs = [...net.nodes.values()].filter((n) => n.tier === "hub");
       const top = hubs.reduce((a, b) => (pos.get(a.id)!.y < pos.get(b.id)!.y ? a : b));
       // The pool that traded most stands at the top. A label there is set above its address, in line with the pool's own.
@@ -231,7 +234,7 @@ describe("the token illustration on the home page", () => {
       expect(o.spacing).toBe(explorer.spacing);
       expect(o.core).toBeLessThan(o.rings.hub - o.spacing);
       const { net } = build(TOKEN_FIGURE_CAP[size]);
-      const pos = layoutToken(net, EMBLEM_SHAPE, o);
+      const pos = layoutToken(net, EMBLEM_SHAPE, o, tokenIllustration().supply);
       expect(pos.size).toBe(net.nodes.size);
       const all = [...pos.entries()];
       for (let i = 0; i < all.length; i++) {
@@ -271,21 +274,21 @@ describe("which of the two pictures the home page draws", () => {
 
   it("sets that width where the camera first draws the large picture with second lines", () => {
     const { net } = build(TOKEN_FIGURE_CAP.desktop);
-    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop);
-    const reach = reachOfMap(positions.values(), TOKEN_FIGURE_LAYOUT.desktop.core);
+    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop, tokenIllustration().supply);
+    const reach = stoneReach(EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.desktop.core, positions.values());
     const scaleAt = (width: number) => fitMap({ w: width, h: FIGURE_HEIGHT }, reach, false)!.z;
-    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM)).toBeGreaterThanOrEqual(DETAIL_SCALE);
+    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM)).toBeGreaterThanOrEqual(detailFrom(net.nodes.size));
     // And not much earlier: a picture 40 pixels narrower would already lose them.
-    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM - 40)).toBeLessThan(DETAIL_SCALE);
+    expect(scaleAt(TOKEN_FIGURE_WIDE_FROM - 40)).toBeLessThan(detailFrom(net.nodes.size));
   });
 
   it("draws the small picture with second lines at every width it is used at beside the details", () => {
     const { net } = build(TOKEN_FIGURE_CAP.compact);
-    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.compact);
-    const reach = reachOfMap(positions.values(), TOKEN_FIGURE_LAYOUT.compact.core);
+    const positions = layoutToken(net, EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.compact, tokenIllustration().supply);
+    const reach = stoneReach(EMBLEM_SHAPE, TOKEN_FIGURE_LAYOUT.compact.core, positions.values());
     // 394 pixels is what a window just too wide for a phone's layout leaves beside the details.
     for (const width of [394, 447, 560, 593, TOKEN_FIGURE_WIDE_FROM - 1]) {
-      expect(fitMap({ w: width, h: FIGURE_HEIGHT }, reach, false)!.z, String(width)).toBeGreaterThanOrEqual(DETAIL_SCALE);
+      expect(fitMap({ w: width, h: FIGURE_HEIGHT }, reach, false)!.z, String(width)).toBeGreaterThanOrEqual(detailFrom(net.nodes.size));
     }
   });
 });

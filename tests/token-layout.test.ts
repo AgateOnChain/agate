@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bandRadius, seedOf, stoneShape } from "@/lib/agate/shape";
 import type { ActivityTx } from "@/lib/solana/fetch";
-import { layoutToken, TOKEN_COMPACT, TOKEN_DESKTOP, type Placed } from "@/lib/token/layout";
+import { layoutToken, markRadius, TOKEN_COMPACT, TOKEN_DESKTOP, type Placed } from "@/lib/token/layout";
 import { buildTokenNetwork, type ListedOwner } from "@/lib/token/network";
 
 const MINT = "mint";
@@ -100,6 +100,32 @@ describe("layoutToken", () => {
     // With nothing else on the ring they spread around the whole stone.
     const angles = holders.map((h) => pos.get(h.owner!)!.angle).sort((x, y) => x - y);
     expect(angles[angles.length - 1] - angles[0]).toBeGreaterThan(Math.PI);
+  });
+
+  it("gives a large holder the room its mark needs: no two marks touch, whatever the shares", async () => {
+    // A few very large holders among many small ones, as most tokens have them.
+    const shares = fc.tuple(fc.array(fc.integer({ min: 700, max: 2400 }), { minLength: 1, maxLength: 4 }), fc.array(fc.integer({ min: 1, max: 10 }), { maxLength: 36, size: "max" })).map(([large, small]) => [...large, ...small]);
+    await fc.assert(
+      fc.property(shares, fc.constantFrom(TOKEN_DESKTOP, TOKEN_COMPACT), (list, o) => {
+        const supply = BigInt(10_000);
+        const holders: ListedOwner[] = [...list].sort((a, b) => b - a).map((v, i) => ({ owner: `h${i}`, accounts: [`a${i}`], amount: BigInt(v), programHeld: false }));
+        const net = network([], [], holders);
+        const pos = layoutToken(net, SHAPE, o, supply);
+        const all = holders.map((h) => ({ p: pos.get(h.owner!)!, r: markRadius(net.nodes.get(h.owner!)!, supply, o) }));
+        for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) expect(dist(all[i].p, all[j].p)).toBeGreaterThan(all[i].r + all[j].r);
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it("draws a mark larger the more its address holds, and never so small that it cannot be seen", () => {
+    const net = network([], [], [30, 5, 1].map((v, i) => ({ owner: `h${i}`, accounts: [`a${i}`], amount: BigInt(v), programHeld: false })));
+    const r = [0, 1, 2].map((i) => markRadius(net.nodes.get(`h${i}`)!, BigInt(1000), TOKEN_DESKTOP));
+    expect(r[0]).toBeGreaterThan(r[1]);
+    expect(r[1]).toBeGreaterThan(r[2]);
+    expect(r[2]).toBeGreaterThanOrEqual(4);
+    // Not read yet, or no supply to measure against: the smallest mark, not a guess.
+    expect(markRadius(net.nodes.get("h0")!, null, TOKEN_DESKTOP)).toBeLessThanOrEqual(r[2]);
   });
 
   it("is the same picture every time for the same data", () => {

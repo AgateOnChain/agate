@@ -30,7 +30,7 @@ export function TokenRules({ rules, labels = {} }: { rules: MintRule[]; labels?:
             // Extension names are identifiers: one per line, in the type used for addresses, never broken mid-word.
             <p className={`${styles.answer} ${styles.names}`}>
               {rule.answer.split(", ").map((name) => (
-                <span key={name} className="mono">
+                <span key={name} className="exact">
                   {name}
                 </span>
               ))}
@@ -47,7 +47,7 @@ export function TokenRules({ rules, labels = {} }: { rules: MintRule[]; labels?:
                     <dt>{h.role}</dt>
                     <dd>
                       <Link href={`/roots/${h.address}`} className="link">
-                        {labels[h.address]?.name ?? <span className="mono">{shortAddress(h.address, 6, 6)}</span>}
+                        {labels[h.address]?.name ?? <span className="exact">{shortAddress(h.address, 6, 6)}</span>}
                       </Link>
                     </dd>
                   </div>

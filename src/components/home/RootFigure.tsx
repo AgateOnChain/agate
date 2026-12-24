@@ -752,7 +752,7 @@ function Latest({ latest }: { latest: { sig: string; time: string } }) {
   return (
     <>
       <span className="num">{latest.time}</span>
-      <Link href={`/tx/${latest.sig}`} className="link mono" title={latest.sig}>
+      <Link href={`/tx/${latest.sig}`} className="link exact" title={latest.sig}>
         {shortAddress(latest.sig, 6, 4)}
       </Link>
     </>

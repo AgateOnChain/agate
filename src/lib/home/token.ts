@@ -1,13 +1,14 @@
 import type { ActivityTx } from "../solana/fetch";
+import { shareText } from "../solana/format";
 import type { AccountKind, Movement, TxCategory } from "../solana/types";
 import type { TokenLayoutOptions } from "../token/layout";
 import type { ListedOwner, TokenNode } from "../token/network";
 
 /**
  * The token the home page draws to explain a token's network. It is an illustration and
- * says so on the page: the token does not exist, no id in it is an address, and nothing
- * the reader sees carries an amount. The amounts below only set how large an address and
- * how wide a line is drawn.
+ * says so on the page: the token does not exist, no id in it is an address, and the shares
+ * next to the addresses are examples. They are there because what each address holds is the
+ * first thing a real token's picture says, and the sentence above the picture calls them made up.
  *
  * It is written as transactions, not as a finished picture, so the same code that draws a
  * real token draws this one: what a pool, a buyer or a burn looks like here is what it
@@ -212,16 +213,22 @@ export function tokenIllustration(): TokenIllustration {
   };
 }
 
+/** The example share an address of the illustration holds, as text. Null for the token itself. */
+export function exampleShare(ill: TokenIllustration, node: Pick<TokenNode, "id" | "balance">): string | null {
+  return node.id === ill.mint || node.balance === null ? null : shareText(node.balance, ill.supply);
+}
+
 /**
- * What stands next to an address on the picture. With room, a large holder carries two lines: what it
- * is, and what it did. A small picture has one line for each address, and there the holder is named by
- * what it did, because its size on the middle band already shows what it is.
+ * What stands next to an address on the picture: what it holds, and under it what it is or did, as on a
+ * real token. An address that holds nothing is named by what it did. A small picture shows the first line only.
  */
-export function tokenLabel(ill: TokenIllustration, node: Pick<TokenNode, "id" | "tier">, small: boolean): { title: string; sub: string } {
+export function tokenLabel(ill: TokenIllustration, node: Pick<TokenNode, "id" | "tier" | "balance">): { title: string; sub: string; named?: boolean } {
   const name = ill.names[node.id];
   if (!name) return { title: "", sub: "" };
-  if (small && node.tier === "holder" && name.sub) return { title: name.sub, sub: "" };
-  return { title: name.title, sub: name.sub };
+  const share = exampleShare(ill, node);
+  if (share === null) return { title: name.title, sub: "" };
+  if (node.balance === BigInt(0)) return { title: name.title, sub: "Holds none" };
+  return { title: share, sub: node.tier === "holder" ? name.sub : name.title, named: true };
 }
 
 /**

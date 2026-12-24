@@ -2,25 +2,33 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { TokenResponse } from "@/app/api/token/[mint]/route";
 import sheet from "@/components/Sheet.module.css";
 import { documentedWallet } from "@/lib/registry/projects";
 import { formatUnits, shortAddress } from "@/lib/solana/format";
 import { concentration } from "@/lib/token/holders";
 import styles from "./Token.module.css";
+import type { TokenReading } from "./useToken";
 
 const pct = (v: string | null) => (v === null ? "n/a" : `${v.replace(/\.?0+$/, "") || "0"}%`);
 
 /** The largest accounts of a token, merged per owner, each as a share of the total supply. */
-export function TokenHolders({ token }: { token: TokenResponse }) {
+export function TokenHolders({ token }: { token: TokenReading }) {
   const [all, setAll] = useState(false);
 
-  if (!token.holders) {
+  const reading = token.holders;
+  if (!reading && !token.holdersError) {
+    return (
+      <p className={styles.basis} role="status">
+        Reading the largest accounts. For a widely held token this can take up to a minute.
+      </p>
+    );
+  }
+  if (!reading) {
     return (
       <div className={styles.unread}>
         <div className={sheet.notice}>
           <p>
-            <strong>The largest accounts could not be read.</strong> {token.holdersError?.message ?? "The provider did not return them."}
+            <strong>The largest accounts could not be read.</strong> {token.holdersError}
           </p>
         </div>
       </div>
@@ -28,7 +36,7 @@ export function TokenHolders({ token }: { token: TokenResponse }) {
   }
 
   const supply = BigInt(token.mint.supply);
-  const c = concentration(token.holders, supply, token.owners);
+  const c = concentration(reading.holders, supply, reading.owners);
   const largest = c.groups[0]?.amount ?? BigInt(0);
   const rows = all ? c.groups : c.groups.slice(0, 10);
   const width = (amount: bigint) => (largest > BigInt(0) ? `${Math.max(0.5, Number((amount * BigInt(10000)) / largest) / 100)}%` : "0%");
@@ -54,14 +62,14 @@ export function TokenHolders({ token }: { token: TokenResponse }) {
         </div>
       </dl>
       <p className={styles.basis}>
-        Shares of the total supply, from the {token.holders.length} largest token accounts a node reports, merged per owner. An account held by a program, such as a pool or a vault, usually holds tokens for many people.
+        Shares of the total supply, from the {reading.holders.length} largest token accounts, merged per owner.{reading.holding !== null && ` ${reading.holding.toLocaleString("en-US")} accounts hold some of this token.`} An account held by a program, such as a pool or a vault, usually holds tokens for many people.
       </p>
 
       <ol className={styles.owners}>
         {rows.map((g, i) => {
           const doc = g.owner ? documentedWallet(g.owner) : undefined;
           const name = (g.owner ? token.labels[g.owner]?.name : undefined) ?? (doc ? `${doc.project.name} ${doc.wallet.role.toLowerCase()}` : undefined);
-          const program = g.owner ? token.owners[g.owner]?.ownerProgram : null;
+          const program = g.owner ? reading.owners[g.owner]?.ownerProgram : null;
           const programName = program ? token.labels[program]?.name : undefined;
           const target = g.owner ?? g.accounts[0];
           return (
@@ -69,7 +77,7 @@ export function TokenHolders({ token }: { token: TokenResponse }) {
               <span className={`num ${styles.rank}`}>{i + 1}</span>
               <span className={styles.owner}>
                 <Link href={`/roots/${target}`} className={styles.ownerName}>
-                  {name ?? <span className="mono">{shortAddress(target, 6, 6)}</span>}
+                  {name ?? <span className="exact">{shortAddress(target, 6, 6)}</span>}
                 </Link>
                 <small>
                   {g.owner === null ? "Owner not reported" : g.programHeld ? `Held by ${programName ?? "a program"}` : doc ? `Wallet, role stated by ${doc.project.name}` : "Wallet"}

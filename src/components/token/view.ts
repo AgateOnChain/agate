@@ -1,4 +1,4 @@
-import { formatCompact, percentOf } from "@/lib/solana/format";
+import { formatCompact, shareText } from "@/lib/solana/format";
 import type { TokenNetwork, TokenNode } from "@/lib/token/network";
 import { nameOf } from "../roots/naming";
 import type { Meta } from "../roots/useRoots";
@@ -16,16 +16,6 @@ export interface TokenView {
 
 const ZERO = BigInt(0);
 
-/** A share of the supply as text, without trailing zeros. */
-export function shareText(amount: bigint, supply: bigint | null): string | null {
-  if (supply === null) return null;
-  const p = percentOf(amount, supply, 2);
-  if (p === null) return null;
-  const short = p.replace(/\.?0+$/, "") || "0";
-  // Something is not nothing: a balance too small for two decimals still shows.
-  return short === "0" && amount > ZERO ? "under 0.01%" : `${short}%`;
-}
-
 /** What an address did in the loaded transactions, in a few words: its own swaps where it has any, plain transfers otherwise. */
 export function movedText(n: TokenNode, decimals: number): string {
   const amount = (v: bigint) => formatCompact(v, decimals);
@@ -34,6 +24,22 @@ export function movedText(n: TokenNode, decimals: number): string {
   if (n.bought > ZERO) return `Bought and sold ${amount(n.bought)}`;
   if (n.passThrough) return `Passed on ${amount(n.received)}`;
   return n.received >= n.sent ? `Received ${amount(n.received)}` : `Sent ${amount(n.sent)}`;
+}
+
+/**
+ * The label of an address in the picture. What it holds comes first, as a share of the supply, because one line
+ * is all a crowded picture has room for. A balance that was not read is never replaced by a guess: then the name
+ * leads, and the second line says what the address moved.
+ */
+export function labelOf(n: TokenNode, view: TokenView): { title: string; sub: string; named?: boolean; short?: string } {
+  if (n.tier === "core") return { title: view.symbol, sub: "" };
+  const { title: name, named } = nameOf(n.id, view.meta);
+  if (n.balance === null) return { title: name, sub: n.txCount === 0 ? "" : n.tier === "hub" ? `Moved ${formatCompact(n.received + n.sent, view.decimals)}` : movedText(n, view.decimals) };
+  if (n.balance === ZERO) return { title: name, sub: "Holds none" };
+  const share = shareText(n.balance, view.supply);
+  if (share !== null && !share.startsWith("under")) return { title: share, sub: name, named };
+  const amount = formatCompact(n.balance, view.decimals);
+  return { title: `${amount} ${view.symbol}`, short: amount, sub: name, named };
 }
 
 export function titleOf(id: string, view: TokenView): string {

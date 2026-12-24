@@ -78,7 +78,7 @@ export function StoragePreferences() {
         <li>
           <div className={styles.what}>
             <h3>Recent searches</h3>
-            <p className={`mono ${styles.key}`}>{STORAGE_KEYS.recent}</p>
+            <p className={`exact ${styles.key}`}>{STORAGE_KEYS.recent}</p>
             <p className={styles.about}>
               The last {STORAGE_LIMITS.recent} addresses or transactions you opened from the search field. Each entry holds the address or signature, its kind, a name if Agate knows one, and the time you opened it.
             </p>
@@ -109,7 +109,7 @@ export function StoragePreferences() {
                     <li key={r.id}>
                       <Link href={r.kind === "signature" ? `/tx/${r.id}` : `/roots/${r.id}`}>
                         {r.label ? <span>{r.label}</span> : null}
-                        <span className="mono">{shortAddress(r.id, 6, 6)}</span>
+                        <span className="exact">{shortAddress(r.id, 6, 6)}</span>
                       </Link>
                       <small>{r.kind === "signature" ? "Transaction" : "Address"}</small>
                     </li>
@@ -142,7 +142,7 @@ export function StoragePreferences() {
         <li>
           <div className={styles.what}>
             <h3>Watchlist</h3>
-            <p className={`mono ${styles.key}`}>{STORAGE_KEYS.watchlist}</p>
+            <p className={`exact ${styles.key}`}>{STORAGE_KEYS.watchlist}</p>
             <p className={styles.about}>Up to {STORAGE_LIMITS.watchlist} addresses you chose to watch, each with the same four fields.</p>
           </div>
           <div className={styles.now}>
@@ -171,7 +171,7 @@ export function StoragePreferences() {
         <li>
           <div className={styles.what}>
             <h3>Your choice</h3>
-            <p className={`mono ${styles.key}`}>{STORAGE_KEYS.consent}</p>
+            <p className={`exact ${styles.key}`}>{STORAGE_KEYS.consent}</p>
             <p className={styles.about}>Written only while remembering recent searches is switched off, so that Agate knows not to start again.</p>
           </div>
           <div className={styles.now}>{keys.consent ? <p>Stored: remembering recent searches is off.</p> : <p className={styles.none}>Nothing stored. Remembering is on, which needs no entry.</p>}</div>

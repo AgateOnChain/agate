@@ -120,7 +120,7 @@
   font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
   line-height: 1.05;
   letter-spacing: -0.035em;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .heldText {
@@ -283,7 +283,7 @@
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .intro {

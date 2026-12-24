@@ -1,13 +1,13 @@
 "use client";
 
-import type { TokenResponse } from "@/app/api/token/[mint]/route";
 import sheet from "@/components/Sheet.module.css";
 import { TokenHolders } from "./TokenHolders";
 import { TokenRules } from "./TokenRules";
+import type { TokenReading } from "./useToken";
 import styles from "./Token.module.css";
 
 /** The two readings every token gets: what its mint allows, and who holds the largest accounts. */
-export function TokenSections({ token, large }: { token: TokenResponse; large?: boolean }) {
+export function TokenSections({ token, large }: { token: TokenReading; large?: boolean }) {
   const title = large ? styles.titleLarge : `${sheet.title} ${sheet.bare}`;
   return (
     <>

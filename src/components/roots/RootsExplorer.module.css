@@ -192,7 +192,7 @@
   font-size: 1.75rem;
   line-height: 1.2;
   letter-spacing: -0.03em;
-  font-weight: 450;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -722,7 +722,7 @@
   font-size: 1.25rem;
   line-height: 1.2;
   letter-spacing: -0.025em;
-  font-weight: 450;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -795,7 +795,7 @@
   font-size: 1.75rem;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .stats + .block {
@@ -1020,7 +1020,7 @@
   font-size: 0.9375rem;
 }
 
-.pair dd :global(.mono) {
+.pair dd :global(.exact) {
   color: var(--fg-2);
 }
 
@@ -1144,7 +1144,7 @@
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .section > :global(.t-support) {

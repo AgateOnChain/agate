@@ -19,14 +19,14 @@ import { cutStone } from "./cut-stone.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The dark inside of the stone and its palest layer, on light pages and in dark sections. */
+/** The type and the ground, on light pages and in dark sections. */
 const colour = (token) => BRAND_COLOURS.find((c) => c.token === token);
 const INK = colour("--fg").paper;
-const CREAM = colour("--fg").night;
+const WHITE = colour("--fg").night;
 const PAPER = colour("--bg").paper;
 const NIGHT = colour("--bg").night;
 /** --fg-3 of the dark sections: the second line of the headline. */
-const QUIET = "#cd9c82";
+const QUIET = "#a5968b";
 
 const written = [];
 function write(path, data) {
@@ -87,11 +87,11 @@ function lockup(fill) {
 
 const emblemFile = (fill) => svg(100, 100, `<g fill="${fill}" fill-rule="evenodd">${emblem(100)}</g>`, { title: "Agate" });
 
-/** A cream emblem on a square of dark stone. `share` is how much of the square the emblem's own square takes. */
+/** A white emblem on a black square. `share` is how much of the square the emblem's own square takes. */
 function tile(size, share) {
   const s = size * share;
   const o = (size - s) / 2;
-  return svg(size, size, `<rect width="${size}" height="${size}" fill="${NIGHT}"/><g transform="translate(${n(o)} ${n(o)})" fill="${CREAM}" fill-rule="evenodd">${emblem(s)}</g>`, {
+  return svg(size, size, `<rect width="${size}" height="${size}" fill="${NIGHT}"/><g transform="translate(${n(o)} ${n(o)})" fill="${WHITE}" fill-rule="evenodd">${emblem(s)}</g>`, {
     title: "Agate",
   });
 }
@@ -203,12 +203,12 @@ const STRATA = { cx: 520, cy: 2300, sx: 0.46, sy: 1, band: 30, warp: 190, base: 
 
 const png = (svgText, size) => sharp(Buffer.from(svgText), { density: 72 * 8 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 
-/** From the darkest layer of the stone over its reds, by brightness. */
+/** Black rock, by brightness. Its palest seams take on the glow of the stone that lies in it. */
 const TONES = [
-  [0.03, [31, 6, 4]],
-  [0.13, [64, 17, 10]],
-  [0.24, [116, 31, 17]],
-  [0.42, [190, 72, 34]],
+  [0.03, [11, 11, 12]],
+  [0.13, [27, 24, 23]],
+  [0.24, [62, 42, 34]],
+  [0.42, [168, 78, 38]],
 ];
 function toned(lum) {
   let i = 0;
@@ -234,13 +234,13 @@ const asPng = (picture) => picture.png({ compressionLevel: 9 }).toBuffer();
 // The grain makes a lossless file large. Where a link preview loads it, a JPEG a sixth of the size looks the same.
 const asJpeg = (picture) => picture.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 
-/** Cream type and emblem over the stone, with a soft shadow that keeps them apart from pale bands. */
+/** White type and emblem over the stone, with a soft shadow that keeps them apart from pale bands. */
 function overlay(width, height, marks) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
     `<style>.type .quiet{fill:${QUIET}}</style><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>` +
     `<g transform="translate(0 2)" fill="#000" opacity="0.5" filter="url(#soft)">${marks}</g>` +
-    `<g class="type" fill="${CREAM}">${marks}</g>` +
+    `<g class="type" fill="${WHITE}">${marks}</g>` +
     `</svg>`
   );
 }
@@ -269,13 +269,13 @@ function ico(entries) {
 
 // Vector marks.
 write("public/brand/agate-emblem-dark.svg", emblemFile(INK));
-write("public/brand/agate-emblem-light.svg", emblemFile(CREAM));
+write("public/brand/agate-emblem-light.svg", emblemFile(WHITE));
 write("public/brand/agate-logo-dark.svg", lockup(INK));
-write("public/brand/agate-logo-light.svg", lockup(CREAM));
+write("public/brand/agate-logo-light.svg", lockup(WHITE));
 
 // The logo as pictures.
 write("public/brand/agate-logo-on-paper.png", await sharp(Buffer.from(plate(PAPER, INK))).png({ compressionLevel: 9 }).toBuffer());
-write("public/brand/agate-logo-on-stone.png", await sharp(Buffer.from(plate(NIGHT, CREAM))).png({ compressionLevel: 9 }).toBuffer());
+write("public/brand/agate-logo-on-stone.png", await sharp(Buffer.from(plate(NIGHT, WHITE))).png({ compressionLevel: 9 }).toBuffer());
 
 // Profile picture. Platforms crop it to a circle, so the emblem keeps to the middle.
 write("public/brand/agate-avatar.svg", tile(1024, 0.62));
@@ -284,7 +284,7 @@ write("public/brand/agate-avatar-1024.png", await png(tile(1024, 0.62), 1024));
 // What the browser and the home screen show.
 write(
   "src/app/icon.svg",
-  svg(100, 100, `<g fill-rule="evenodd">${emblem(100)}</g>`, { style: `g{fill:${INK}}@media (prefers-color-scheme:dark){g{fill:${CREAM}}}` }),
+  svg(100, 100, `<g fill-rule="evenodd">${emblem(100)}</g>`, { style: `g{fill:${INK}}@media (prefers-color-scheme:dark){g{fill:${WHITE}}}` }),
 );
 write("src/app/apple-icon.png", await png(tile(180, 0.7), 180));
 write("public/icons/icon-192.png", await png(tile(192, 0.7), 192));

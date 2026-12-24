@@ -9,7 +9,7 @@ The picture is the illustration from the home page. Its token is made up, so it 
 ## What it does
 
 - **Roots** draws the addresses a wallet exchanged value with as a network. Every line is a pair of addresses with the transfers, amounts, times and signatures behind it. Open a node to follow its outgoing or incoming transfers one step further, or trace where an address got its first SOL.
-- **A token's network** opens when the address is a mint. The token stands in the middle, the accounts a program controls (pools, vaults, bonding curves) on the inner band, the owners of the largest accounts on the middle band, and every other address that moved the token in the loaded transactions outside. Select the token to see who holds how much, replay the transfers in the order they happened, or read the same content as a list.
+- **A token's network** opens when the address is a mint. The token stands in the middle, the accounts a program controls (pools, vaults, bonding curves) on the inner band, the owners of the largest accounts on the middle band, and every other address that moved the token in the loaded transactions outside. Every address shows what it holds as a share of the supply. Select the token to see who holds how much, replay the transfers in the order they happened, or read the same content as a list.
 - **The creation block** of a token launched on pump.fun: how much of the supply was bought in the block the token was created in, by which addresses, and what those addresses hold now.
 - **A token's price** in one pool, as GeckoTerminal reports it: candles drawn in ink with the last price, the change and the volume above them, a cursor that works with pointer, finger and keys, and the same candles as a table.
 - **Projects** lists the ten tokens trending over the last hour, as GeckoTerminal ranks them. Each opens its network.
@@ -105,7 +105,7 @@ Keys stay on the server, every API route validates its input and limits requests
 
 - Solana mainnet only.
 - What a page shows is what has been loaded so far. History is read newest first, a page at a time, and every view says how far back it reaches.
-- Public endpoints refuse some requests, the largest accounts of a token among them. The page says so instead of showing a guess.
+- Public endpoints refuse some requests and are slow. Finding the largest accounts of a widely held token takes up to a minute without a keyed provider. When something cannot be read, the page says so instead of showing a guess.
 - The creation block is read for tokens launched on pump.fun only.
 - The trending list and the price history, with their prices, volumes and counts, are GeckoTerminal's, not a reading of the chain. A place on the list or the shape of a chart is neither a recommendation nor a statement about a token.
 - A price history shows one pool, named on the page. The chart has no indicators and no drawing tools.

@@ -89,8 +89,8 @@ export default function Page() {
         </ul>
         {!keyed && (
           <p>
-            <strong>No keyed provider is configured.</strong> The public endpoints are slow, limit requests tightly and do not serve every method. Pages take longer to fill, and the largest accounts of a token cannot be
-            shown.
+            <strong>No keyed provider is configured.</strong> The public endpoints are slow, limit requests tightly and do not serve every method. Pages take longer to fill, and finding the largest accounts of a widely held
+            token can take up to a minute.
           </p>
         )}
         <p>Agate has no database of its own for chain data. Nothing is collected in advance: an address is read when someone opens it.</p>
@@ -261,7 +261,7 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups,{" "}
+          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups, {REQUEST_LIMITS.holders} readings of the largest accounts,{" "}
           {REQUEST_LIMITS.launch} readings of a creation block, {REQUEST_LIMITS.trending} requests for the trending list and {REQUEST_LIMITS.price} for a price history per minute. The count is held in the server&apos;s
           memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>
@@ -296,7 +296,7 @@ export default function Page() {
                 <tr key={address}>
                   <td>{label.name}</td>
                   <td>
-                    <Link href={`/roots/${address}`} className="mono">
+                    <Link href={`/roots/${address}`} className="exact">
                       {shortAddress(address, 6, 6)}
                     </Link>
                   </td>

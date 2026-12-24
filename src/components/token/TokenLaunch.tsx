@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { formatCompact, utcStamp } from "@/lib/solana/format";
+import { formatCompact, shareText, utcStamp } from "@/lib/solana/format";
 import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
 import type { LaunchState } from "./useLaunch";
-import { shareText, titleOf, type TokenView } from "./view";
+import { titleOf, type TokenView } from "./view";
 import styles from "./TokenNetwork.module.css";
 
 /** Where the side panel scrolls to when the overview's figures are followed to their list. */
@@ -123,7 +123,7 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
             {block.signers.length > 0 && (
               <>
                 , signed by{" "}
-                <Link className="link mono" href={`/roots/${block.signers[0]}`}>
+                <Link className="link exact" href={`/roots/${block.signers[0]}`}>
                   {titleOf(block.signers[0], view)}
                 </Link>
               </>

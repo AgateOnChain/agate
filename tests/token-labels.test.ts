@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crosses, CROWDED_FROM, firstFit, isCrowded, labelChoices, labelSpot } from "@/lib/token/labels";
+import { crosses, CROWDED_FROM, farSide, firstFit, isCrowded, labelChoices, labelSpot } from "@/lib/token/labels";
 
 const VIEW = 900;
 
@@ -82,6 +82,53 @@ describe("where a label of the token map may stand", () => {
     expect(labelChoices(0.9, { twoLines: true, fixed: true })).toEqual([{ side: true, lines: 2 }]);
     expect(labelChoices(0.2, { twoLines: false, fixed: true })).toEqual([{ side: false, lines: 1 }]);
     expect(labelChoices(0.2, { twoLines: false, fixed: true, crowded: true })).toEqual([{ side: false, lines: 1 }]);
+  });
+
+  it("keeps the share of a large holder on the dark inside of the stone, where it reads best", () => {
+    expect(labelChoices(0.9, { twoLines: false, holder: true, crowded: true })).toEqual([
+      { side: true, lines: 1, near: true },
+      { side: false, lines: 1, near: true },
+      { side: true, lines: 1 },
+      { side: false, lines: 1 },
+    ]);
+    // With room for the address too, both lines are tried everywhere before the address is given up.
+    expect(labelChoices(0.9, { twoLines: true, holder: true }).map((c) => c.lines)).toEqual([2, 2, 2, 2, 1, 1, 1, 1]);
+    // Over and under the token its neighbours stand left and right of it. There a share can move one line farther out.
+    expect(labelChoices(0.1, { twoLines: false, holder: true }).slice(-3)).toEqual([
+      { side: false, lines: 1, near: true, out: 1 },
+      { side: false, lines: 1, out: 1 },
+      { side: false, lines: 1, near: true, out: 2 },
+    ]);
+    // Beside the token they stand above and below it, and a share a line farther would look like theirs.
+    expect(labelChoices(0.9, { twoLines: false, holder: true }).some((c) => c.out)).toBe(false);
+    // The one the reader points at stands where every other one does.
+    expect(labelChoices(0.9, { twoLines: true, holder: true, fixed: true })).toEqual([{ side: true, lines: 2 }]);
+  });
+
+  it("sends every other share under the token to the far side, starting with the one straight under it", () => {
+    const row = [-0.6, -0.4, -0.2, 0.01, 0.2, 0.4, 0.6].map((ux, i) => ({ id: String(i), ux, uy: Math.sqrt(1 - ux * ux), distance: 200 }));
+    expect([...farSide(row)].sort()).toEqual(["1", "3", "5"]);
+    // The order they are handed over in does not matter, and those beside the token keep their share inside.
+    const beside = { id: "side", ux: 0.95, uy: 0.31, distance: 200 };
+    expect([...farSide([...row, beside].reverse())].sort()).toEqual(["1", "3", "5"]);
+    expect(labelChoices(0.1, { twoLines: false, holder: true, far: true }).slice(0, 2)).toEqual([
+      { side: false, lines: 1 },
+      { side: true, lines: 1 },
+    ]);
+    expect(farSide([]).size).toBe(0);
+  });
+
+  it("keeps the shares of an inner row inside and sets those of an outer row outside", () => {
+    const row = [-0.5, -0.3, -0.1, 0.1, 0.3].map((ux, i) => ({ id: String(i), ux, uy: Math.sqrt(1 - ux * ux), distance: i % 2 ? 224 : 200 }));
+    expect([...farSide(row)].sort()).toEqual(["1", "3"]);
+  });
+
+  it("sets a label beside its address on the side of the token when it is asked to", () => {
+    const right = { x: 500, y: 300, ux: 0.95, uy: 0.1, gap: 14, width: 40, viewWidth: VIEW };
+    const spot = labelSpot(right, { side: true, lines: 1, near: true });
+    expect(spot).toMatchObject({ x: 486, y: 300, align: "right" });
+    expect(spot.box.x1).toBeLessThan(500);
+    expect(labelSpot({ ...right, ux: -0.95 }, { side: true, lines: 1, near: true })).toMatchObject({ x: 514, align: "left" });
   });
 
   it("takes the first place that is free", () => {

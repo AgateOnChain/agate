@@ -6,7 +6,7 @@ import { TtlCache } from "../cache";
 import { labelFor, PROGRAMS } from "./labels";
 import { parseTransaction, type RawTransaction } from "./parse";
 import { mintRules } from "./rules";
-import { hasKeyedProvider, mapLimit, rpc, RpcError, TTL } from "./rpc";
+import { hasKeyedProvider, largestTokenAccounts, mapLimit, rpc, RpcError, TTL } from "./rpc";
 import {
   WSOL_MINT,
   type AccountKind,
@@ -587,21 +587,19 @@ export interface HolderRow {
   amount: string;
 }
 
-/** The 20 largest token accounts of a mint, with their owners. Needs a provider that serves this method. */
-export async function getLargestHolders(mint: string, opts: Opts = {}): Promise<HolderRow[]> {
-  const res = await rpc<{ value: { address: string; amount: string }[] }>(
-    "getTokenLargestAccounts",
-    [mint, { commitment: "finalized" }],
-    { ttl: TTL.holders, signal: opts.signal },
-  );
-  const rows = res.value;
+/** The largest token accounts of a mint, with their owners. `program` is the token program the mint belongs to. */
+export async function getLargestHolders(mint: string, program: string, opts: Opts = {}): Promise<{ rows: HolderRow[]; holding: number | null }> {
+  const { rows, holding } = await largestTokenAccounts(mint, program, opts);
   const accounts = await getAccounts(
     rows.map((r) => r.address),
     opts,
   );
-  return rows.map((r) => ({
-    account: r.address,
-    owner: accounts[r.address]?.tokenAccount?.owner ?? null,
-    amount: r.amount,
-  }));
+  return {
+    holding,
+    rows: rows.map((r) => ({
+      account: r.address,
+      owner: accounts[r.address]?.tokenAccount?.owner ?? null,
+      amount: r.amount,
+    })),
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DETAIL_SCALE, fitMap, MAX_FIT_SCALE, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
+import { DETAIL_SCALE, detailFrom, fitMap, MAX_FIT_SCALE, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
 
 describe("how far a token map reaches", () => {
   it("is the farthest address from the middle, with room for its mark", () => {
@@ -20,8 +20,8 @@ describe("fitting a token map into its frame", () => {
   });
 
   it("keeps room for labels on both sides of a wide frame and scales to the tighter side", () => {
-    // Width leaves (900 - 236) / 400 = 1.66, height leaves (580 - 106) / 400 = 1.185.
-    expect(fitMap({ w: 900, h: 580 }, 200, false)!.z).toBeCloseTo(1.185, 3);
+    // Width leaves (900 - 236) / 400 = 1.66, height leaves (580 - 122) / 400 = 1.145.
+    expect(fitMap({ w: 900, h: 580 }, 200, false)!.z).toBeCloseTo(1.145, 3);
     // A narrower frame is limited by its width: (600 - 236) / 400 = 0.91.
     expect(fitMap({ w: 600, h: 580 }, 200, false)!.z).toBeCloseTo(0.91, 3);
   });
@@ -39,7 +39,7 @@ describe("fitting a token map into its frame", () => {
   it("puts the middle of the map in the middle of the room left above the legend", () => {
     const fit = fitMap({ w: 900, h: 580 }, 200, false)!;
     expect(fit.x).toBe(450);
-    expect(fit.y).toBe(40 + (580 - 40 - 66) / 2);
+    expect(fit.y).toBe(40 + (580 - 40 - 82) / 2);
   });
 
   it("shows a token with no addresses around it at its own size", () => {
@@ -48,5 +48,8 @@ describe("fitting a token map into its frame", () => {
 
   it("names the scale from which second lines are drawn", () => {
     expect(DETAIL_SCALE).toBe(0.8);
+    // A map with a handful of addresses keeps its second lines a little longer.
+    expect(detailFrom(60)).toBe(DETAIL_SCALE);
+    expect(detailFrom(16)).toBeLessThan(DETAIL_SCALE);
   });
 });

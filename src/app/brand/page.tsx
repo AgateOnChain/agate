@@ -67,7 +67,7 @@ export default function Page() {
                   SVG, dark
                 </a>
                 <a className="link" href="/brand/agate-logo-on-paper.png" download>
-                  PNG on pale stone
+                  PNG on white
                 </a>
               </span>
             </figcaption>
@@ -83,7 +83,7 @@ export default function Page() {
                   SVG, light
                 </a>
                 <a className="link" href="/brand/agate-logo-on-stone.png" download>
-                  PNG on dark stone
+                  PNG on black
                 </a>
               </span>
             </figcaption>
@@ -145,7 +145,7 @@ export default function Page() {
         <h2 id="colour-title" className={sheet.title}>
           Colour
         </h2>
-        <p className={sheet.note}>The colours are the layers of a cut agate, from its dark inside to its palest band. Green, red and teal appear only where they tell the reader something. Each colour has a value for light pages and one for dark sections.</p>
+        <p className={sheet.note}>Black on white, and the bright layers of a cut agate. Green, red and teal appear only where they tell the reader something. Each colour has a value for light pages and one for dark sections.</p>
         <ul className={styles.colours}>
           {BRAND_COLOURS.map((c) => {
             const ground = c.token === "--bg";
@@ -157,7 +157,7 @@ export default function Page() {
                 </span>
                 <strong>{c.name}</strong>
                 <p>{c.use}</p>
-                <span className={`mono ${styles.hex}`}>
+                <span className={`exact ${styles.hex}`}>
                   <span>Light</span>
                   <span>{c.paper}</span>
                   <span>Dark</span>
@@ -177,15 +177,16 @@ export default function Page() {
           <div>
             <dt className="t-product">Follow the roots.</dt>
             <dd>
-              <strong>Inter</strong>
-              Text at weight 400, headings at 450, the name at 500. Large sizes use the display cut and tight spacing. No bold headlines and no capitals for labels.
+              <strong>San Francisco and Inter</strong>
+              Apple devices show the site in their own typeface, San Francisco. Every other device shows it in Inter. Text at weight 400, headings and the name at 500, with tight spacing at large
+              sizes. No bold headlines and no capitals for labels.
             </dd>
           </div>
           <div>
-            <dt className={`mono ${styles.specimenMono}`}>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</dt>
+            <dt className={`exact ${styles.specimenExact}`}>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</dt>
             <dd>
-              <strong>IBM Plex Mono</strong>
-              For addresses, signatures and anything a reader compares character by character. The line shown is the address of the SPL Token program.
+              <strong>Addresses</strong>
+              The same typeface at normal spacing, with digits of one width and without ligatures, so a reader can compare them character by character. The line shown is the address of the SPL Token program.
             </dd>
           </div>
           <div>
@@ -196,7 +197,7 @@ export default function Page() {
             </dd>
           </div>
         </dl>
-        <p className={sheet.note}>Both typefaces are open, under the SIL Open Font License, and are served from this site.</p>
+        <p className={sheet.note}>San Francisco belongs to Apple. The site uses it only where a device already has it, and it is part of no file here. Inter is open, under the SIL Open Font License, and is served from this site.</p>
       </section>
 
       <section aria-labelledby="pictures-title" className={sheet.section}>
@@ -209,7 +210,7 @@ export default function Page() {
             width={1500}
             height={500}
             sizes="(max-width: 1440px) 100vw, 1312px"
-            alt="Banner: the Agate emblem in cream above the name in capitals, on bands of dark red stone."
+            alt="Banner: the Agate emblem in white above the name in capitals, on bands of black stone with glowing seams."
           />
           <figcaption className={styles.caption}>
             <span>Profile banner, 1500 by 500 pixels. The emblem and the name stay in the middle, clear of a profile picture at the lower left.</span>
@@ -236,7 +237,7 @@ export default function Page() {
           </figure>
           <figure className={styles.picture}>
             <div className={styles.round}>
-              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in cream on dark brown." />
+              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in white on black." />
             </div>
             <figcaption className={styles.caption}>
               <span>Profile picture, with its round crop.</span>

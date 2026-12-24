@@ -34,7 +34,7 @@ export function Address({ value, full, head = 4, tail = 4, noun = "address" }: P
 
   return (
     <span className={styles.address}>
-      <span className={`mono ${full ? styles.full : ""}`} title={full ? undefined : value}>
+      <span className={`exact ${full ? styles.full : ""}`} title={full ? undefined : value}>
         {full ? value : shortAddress(value, head, tail)}
       </span>
       <button type="button" onClick={copy} className={copied ? styles.copied : undefined} aria-label={copied ? `Copied ${noun}` : `Copy ${noun}`}>
