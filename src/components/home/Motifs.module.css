@@ -10,12 +10,12 @@
   width: var(--w);
   height: 9px;
   border-radius: 5px;
-  background: var(--share, var(--fire));
+  background: var(--share, var(--brown));
   transform-origin: left;
 }
 
 .shares i:nth-child(3n + 2) {
-  background: var(--share-2, var(--amber));
+  background: var(--share-2, var(--sand));
 }
 
 /* --- a round between two looks --------------------------------------------- */
@@ -32,7 +32,7 @@
 }
 
 .filled {
-  stroke: var(--fire);
+  stroke: var(--brown);
   stroke-linecap: round;
   stroke-dasharray: 0.72 1;
 }
@@ -55,11 +55,11 @@
 }
 
 .stones path {
-  fill: var(--amber);
+  fill: var(--sand);
 }
 
 .stones svg:nth-child(3n + 1) path {
-  fill: var(--fire);
+  fill: var(--brown);
 }
 
 /* --- trades --------------------------------------------------------------- */

@@ -5,7 +5,7 @@ import { bandRadius, mulberry32, type StoneShape } from "./shape.ts";
  * The cut stone a network is drawn on.
  *
  * Seen from the core outwards it is dark and calm where the lines run, then lights up through
- * red and orange to cream, turns dark once more for the band the outermost addresses stand on,
+ * brown and sand to a pale grey, turns dark once more for the band the outermost addresses stand on,
  * and ends in a rough rind. Every radius is given before the outline of the stone bends it,
  * the way the layouts give theirs.
  *

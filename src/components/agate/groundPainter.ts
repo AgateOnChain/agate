@@ -124,13 +124,13 @@ void main() {
   float heart = 1.0 - smoothstep(uRadii.x - texel, uRadii.x + texel, at);
   c = mix(c, crystal(q), heart);
   float halo = smoothstep(1.7, 0.5, abs(at - uRadii.x - 0.6 * uUnit) / uUnit);
-  c = mix(c, vec3(0.98, 0.83, 0.63), 0.85 * halo);
+  c = mix(c, vec3(0.93, 0.88, 0.83), 0.85 * halo);
 
   // Light from the upper left, and a slow gleam that passes over the face.
   c *= 1.0 + 0.12 * dot(dir, vec2(-0.5, -0.86)) * smoothstep(uRadii.x, rim, at);
   if (uTime > 0.0) {
     float pass = dot(p, vec2(0.82, 0.57)) / rim - (mod(uTime, 13.0) / 13.0 * 4.4 - 1.7);
-    c += vec3(1.0, 0.86, 0.7) * 0.075 * exp(-pass * pass * 26.0);
+    c += vec3(1.0, 0.94, 0.88) * 0.075 * exp(-pass * pass * 26.0);
   }
   c += (hash(gl_FragCoord.xy) - 0.5) * 0.028;
 
@@ -139,7 +139,7 @@ void main() {
   float inside = 1.0 - smoothstep(rim - 3.6 * uUnit - texel, rim - 3.6 * uUnit + texel, edge);
   float below = max(0.0, at - rim + 5.0 * uUnit - 9.0 * uUnit * dir.y);
   float shade = 0.34 * exp(-below / (13.0 * uUnit)) * smoothstep(46.0, 20.0, (at - rim) / uUnit);
-  vec3 shadow = vec3(0.24, 0.07, 0.02);
+  vec3 shadow = vec3(0.11, 0.09, 0.08);
   float alpha = inside + (1.0 - inside) * shade;
   gl_FragColor = vec4(clamp(c, 0.0, 1.0) * inside + shadow * (1.0 - inside) * shade, alpha);
 }`;

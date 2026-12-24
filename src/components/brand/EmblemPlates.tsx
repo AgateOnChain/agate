@@ -16,7 +16,7 @@ export function EmblemPlates() {
       <div className={styles.plates}>
         <figure className={`paper ${styles.plate}`}>
           <div className={styles.stage}>
-            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in dark brown" />
+            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in near-black" />
           </div>
           <figcaption className={styles.caption}>
             <span>On light grounds</span>

@@ -11,8 +11,8 @@
   inset: calc(-1 * var(--nav-height)) 0 auto;
   height: 900px;
   background:
-    radial-gradient(60% 62% at 82% 0%, rgba(224, 96, 42, 0.3), transparent 70%),
-    radial-gradient(46% 50% at 12% 6%, rgba(123, 32, 18, 0.42), transparent 72%);
+    radial-gradient(60% 62% at 82% 0%, rgba(150, 110, 85, 0.28), transparent 70%),
+    radial-gradient(46% 50% at 12% 6%, rgba(92, 82, 74, 0.36), transparent 72%);
   pointer-events: none;
 }
 
@@ -107,7 +107,7 @@
 
 /* The field lies on the stone, so it has a solid ground. */
 .search :global(form) label {
-  background: var(--search, #1c0b08);
+  background: var(--search, #191716);
 }
 
 /* A picture at the right side of a tile, beside its number. */
@@ -177,7 +177,7 @@
   top: -34px;
   width: 2px;
   height: 34px;
-  background: var(--amber);
+  background: var(--sand);
 }
 
 .answers li + li::after {

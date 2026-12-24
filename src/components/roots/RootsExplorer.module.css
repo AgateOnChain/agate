@@ -627,8 +627,8 @@
   gap: 6px 16px;
   max-width: calc(100% - 80px);
   padding: 8px 14px;
-  background: #2b0a06;
-  color: #fff3e0;
+  background: #1b1918;
+  color: #f4eee7;
   font-size: var(--size-label);
   pointer-events: none;
   border-radius: 12px;
@@ -658,16 +658,16 @@
 }
 
 .legend .lOut {
-  background: #ff8f66;
+  background: #ff8872;
 }
 
 .lWallet {
   border-radius: 50%;
-  background: #fff3e0;
+  background: #f4eee7;
 }
 
 .lProgram {
-  box-shadow: inset 0 0 0 1.5px #fff3e0;
+  box-shadow: inset 0 0 0 1.5px #f4eee7;
 }
 
 .lBurn {
@@ -676,27 +676,27 @@
 }
 
 .lCode {
-  background: #fff3e0;
+  background: #f4eee7;
 }
 
 .lEmpty {
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px #fff3e0;
+  box-shadow: inset 0 0 0 1.5px #f4eee7;
 }
 
 .lUnread {
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #ecc7a3;
+  box-shadow: inset 0 0 0 1px #d8c8b8;
 }
 
 .lMint {
   border-radius: 50%;
-  background: radial-gradient(circle, #fff3e0 0 1.5px, transparent 2px);
-  box-shadow: inset 0 0 0 1.5px #fff3e0;
+  background: radial-gradient(circle, #f4eee7 0 1.5px, transparent 2px);
+  box-shadow: inset 0 0 0 1.5px #f4eee7;
 }
 
 .lSettled {
-  border: 1px dashed #ecc7a3;
+  border: 1px dashed #d8c8b8;
   border-radius: 50%;
 }
 
@@ -706,8 +706,8 @@
   width: 13px;
   height: 11px;
   background:
-    radial-gradient(circle at 4.5px 6.5px, #fff3e0 0 4px, #2b0a06 4.2px 5.4px, transparent 5.6px),
-    radial-gradient(circle at 8.5px 4.5px, transparent 0 3.2px, #fff3e0 3.4px 4.3px, transparent 4.5px);
+    radial-gradient(circle at 4.5px 6.5px, #f4eee7 0 4px, #1b1918 4.2px 5.4px, transparent 5.6px),
+    radial-gradient(circle at 8.5px 4.5px, transparent 0 3.2px, #f4eee7 3.4px 4.3px, transparent 4.5px);
 }
 
 /* --- details, beside the picture ------------------------------------------ */

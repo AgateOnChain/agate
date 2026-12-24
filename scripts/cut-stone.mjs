@@ -116,13 +116,13 @@ export function cutStone(width, height, { x: cx, y: cy, reach }) {
         c *= 1 + 0.045 * lines + 0.24 * (slow - 0.5);
         c = mix(c, c * rough, rind);
         c = mix(c, gem[i], heart);
-        c = mix(c, [0.98, 0.83, 0.63][i], halo);
+        c = mix(c, [0.93, 0.88, 0.83][i], halo);
         c = clamp(c * light + (hash(px, py) - 0.5) * 0.028);
         out[o + i] = Math.round(255 * c);
       }
       // Stone where it is solid, a warm shadow beside it.
       const a = inside + (1 - inside) * shade;
-      if (a > 0) for (let i = 0; i < 3; i++) out[o + i] = Math.round((out[o + i] * inside + [61, 18, 5][i] * (1 - inside) * shade) / a);
+      if (a > 0) for (let i = 0; i < 3; i++) out[o + i] = Math.round((out[o + i] * inside + [28, 23, 20][i] * (1 - inside) * shade) / a);
       out[o + 3] = Math.round(255 * a);
     }
   }

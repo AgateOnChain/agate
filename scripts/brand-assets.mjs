@@ -28,9 +28,9 @@ const WHITE = colour("--fg").night;
 const PAPER = colour("--bg").paper;
 const NIGHT = colour("--bg").night;
 /** The second line of a headline, between --fg-2 and --fg-3. */
-const QUIET = "#c9b3a3";
-/** What the emblem stands on in an icon: the colour of a filled control. */
-const FIRED = "#c9421a";
+const QUIET = "#bdb3aa";
+/** What the emblem stands on where an icon is too small to show the stone. */
+const SLATE = "#2a2725";
 
 const written = [];
 function write(path, data) {
@@ -91,11 +91,11 @@ function lockup(fill) {
 
 const emblemFile = (fill) => svg(100, 100, `<g fill="${fill}" fill-rule="evenodd">${emblem(100)}</g>`, { title: "Agate" });
 
-/** The cream emblem on a square in the colour of the fired layer. `share` is how much of the square the emblem's own square takes. */
+/** The cream emblem on a plain dark square. `share` is how much of the square the emblem's own square takes. */
 function tile(size, share) {
   const s = size * share;
   const o = (size - s) / 2;
-  return svg(size, size, `<rect width="${size}" height="${size}" fill="${FIRED}"/><g transform="translate(${n(o)} ${n(o)})" fill="${WHITE}" fill-rule="evenodd">${emblem(s)}</g>`, {
+  return svg(size, size, `<rect width="${size}" height="${size}" fill="${SLATE}"/><g transform="translate(${n(o)} ${n(o)})" fill="${WHITE}" fill-rule="evenodd">${emblem(s)}</g>`, {
     title: "Agate",
   });
 }
@@ -144,12 +144,10 @@ function litGround(width, height, lights) {
   return out;
 }
 
-const EMBER = [201, 66, 26];
-const GLOW = [224, 96, 42];
+const EMBER = [122, 94, 76];
+const GLOW = [164, 120, 92];
 
 // ---------- raster ----------
-
-const png = (svgText, size) => sharp(Buffer.from(svgText), { density: 72 * 8 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 
 /** The lit ground with a cut stone and marks on it, as a `sharp` picture that can be saved in any format. */
 function picture(width, height, { lights, cut, marks }) {
@@ -219,26 +217,29 @@ write("public/brand/agate-logo-light.svg", lockup(WHITE));
 write("public/brand/agate-logo-on-paper.png", await sharp(Buffer.from(plate(PAPER, INK))).png({ compressionLevel: 9 }).toBuffer());
 write("public/brand/agate-logo-on-stone.png", await sharp(Buffer.from(plate(NIGHT, WHITE))).png({ compressionLevel: 9 }).toBuffer());
 
-// Profile picture: the emblem on a piece of the banner's stone. Platforms crop it to a circle, so
-// the emblem keeps to the middle.
-{
+/** The emblem on a piece of the banner's stone, 1024 pixels wide. `share` as in `tile`. */
+function stoneTile(share) {
   const S = 1024;
-  const E = S * 0.62;
+  const E = S * share;
   const marks = `<g transform="translate(${n((S - E) / 2)} ${n((S - E) / 2)})" fill-rule="evenodd">${emblem(E)}</g>`;
   const stone = { view: { x: 560, y: 20, width: 420 }, calm: { x: 0.5, y: 0.45, rx: 0.5, ry: 0.48, amount: 0.35 }, vignette: 0.2 };
-  write("public/brand/agate-avatar-1024.png", await asPng(onLayers(S, S, stone, marks, 22)));
+  return onLayers(S, S, stone, marks, 22);
 }
+const icon = async (share, size) => asPng(sharp(await asPng(stoneTile(share))).resize(size, size));
+
+// Profile picture. Platforms crop it to a circle, so the emblem keeps to the middle.
+write("public/brand/agate-avatar-1024.png", await asPng(stoneTile(0.62)));
 
 // What the browser and the home screen show.
 write(
   "src/app/icon.svg",
   svg(100, 100, `<g fill-rule="evenodd">${emblem(100)}</g>`, { style: `g{fill:${INK}}@media (prefers-color-scheme:dark){g{fill:${WHITE}}}` }),
 );
-write("src/app/apple-icon.png", await png(tile(180, 0.7), 180));
-write("public/icons/icon-192.png", await png(tile(192, 0.7), 192));
-write("public/icons/icon-512.png", await png(tile(512, 0.7), 512));
+write("src/app/apple-icon.png", await icon(0.7, 180));
+write("public/icons/icon-192.png", await icon(0.7, 192));
+write("public/icons/icon-512.png", await icon(0.7, 512));
 // A maskable icon may lose everything outside the middle 80 percent.
-write("public/icons/icon-maskable-512.png", await png(tile(512, 0.56), 512));
+write("public/icons/icon-maskable-512.png", await icon(0.56, 512));
 write(
   "src/app/favicon.ico",
   ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await sharp(Buffer.from(tile(size * 8, 0.86))).resize(size, size).ensureAlpha().png().toBuffer() })))),

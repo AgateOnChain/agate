@@ -26,7 +26,7 @@ const ANSWERS = [
     Motif: Shares,
   },
   {
-    tone: tiles.amber,
+    tone: tiles.sand,
     title: "Who just traded it?",
     text: "Buys run out of the pool in green, sells run back in red. New ones join the picture while you watch.",
     Motif: Trades,
@@ -49,12 +49,12 @@ const METHOD: { term: string; text: string; tone: string }[] = [
   {
     term: "Derived by Agate",
     text: "Sums, shares and matches are computed from those transactions in whole base units, and the page says how each one is formed.",
-    tone: tiles.amber,
+    tone: tiles.sand,
   },
   {
     term: "Stated by the project",
     text: "Wallet roles and fee policies are quoted from the project with their source. Agate sets them next to what it observed and does not vouch for them.",
-    tone: tiles.fire,
+    tone: tiles.brown,
   },
   {
     term: "Not claimed",
@@ -91,7 +91,7 @@ export default function Home() {
         </header>
 
         <div className={`page ${styles.bento}`}>
-          <section className={`${tiles.tile} ${tiles.fire} ${styles.stone}`}>
+          <section className={`${tiles.tile} ${tiles.brown} ${styles.stone}`}>
             <div className={styles.cut}>
               <CutStone />
             </div>
@@ -113,7 +113,7 @@ export default function Home() {
             <p className={tiles.text}>largest accounts of a token, grouped by owner.</p>
           </section>
 
-          <section className={`${tiles.tile} ${tiles.amber} ${styles.live}`}>
+          <section className={`${tiles.tile} ${tiles.sand} ${styles.live}`}>
             <h2 className={tiles.title}>
               New trades
               <br />

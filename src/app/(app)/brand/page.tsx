@@ -32,7 +32,7 @@ const CLEAR = UNIT / 2;
 const EMBLEM = emblemPaths(UNIT);
 
 const RULES: { term: string; text: string }[] = [
-  { term: "One colour", text: "Dark brown on light grounds, cream on dark ones. Plain black and white where colour is not available. No gradients, shadows or outlines." },
+  { term: "One colour", text: "Near-black on light grounds, cream on dark ones. Plain black and white where colour is not available. No gradients, shadows or outlines." },
   { term: "Its own shape", text: "Do not redraw, stretch, rotate or crop the emblem, and do not rebuild the name in another typeface." },
   { term: "Room to stand", text: "Keep the clear space. On a picture, place the logo on a calm area that is clearly light or clearly dark." },
   { term: "The emblem alone", text: "Where space is tight, as in an icon or a profile picture, use the emblem without the name." },
@@ -71,7 +71,7 @@ export default function Page() {
                   SVG, dark
                 </a>
                 <a className="link" href="/brand/agate-logo-on-paper.png" download>
-                  PNG on cream
+                  PNG on grey
                 </a>
               </span>
             </figcaption>
@@ -149,7 +149,7 @@ export default function Page() {
         <h2 id="colour-title" className={sheet.title}>
           Colour
         </h2>
-        <p className={sheet.note}>A dark, warm ground and the bright layers of a cut agate. Green, red and teal appear only where they tell the reader something. Each colour has a value for the dark pages and one for a light tile.</p>
+        <p className={sheet.note}>Grey stone, from charcoal to a pale layer, with brown veins. Green, red and teal appear only where they tell the reader something. Each colour has a value for the dark pages and one for a light tile.</p>
         <ul className={styles.colours}>
           {BRAND_COLOURS.map((c) => {
             const ground = c.token === "--bg";
@@ -225,7 +225,7 @@ export default function Page() {
             <Image
               src={preview}
               sizes="(max-width: 640px) 100vw, 66vw"
-              alt="Link preview: the Agate logo, the lines Follow the roots and See where value flows, and On-chain intelligence for Solana, next to a cut agate with bright orange bands."
+              alt="Link preview: the Agate logo, the lines Follow the roots and See where value flows, and On-chain intelligence for Solana, next to a cut agate with grey and brown bands."
             />
             <figcaption className={styles.caption}>
               <span>Link preview, 1200 by 630 pixels. A shared link to this site unfolds into it.</span>

@@ -29,7 +29,7 @@
   flex: none;
   height: var(--h);
   border-radius: 9px;
-  background: linear-gradient(180deg, var(--bar-top, #e0602a), var(--bar, #a3301a));
+  background: linear-gradient(180deg, var(--bar-top, #a96c49), var(--bar, #704630));
   transform-origin: bottom;
 }
 

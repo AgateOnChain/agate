@@ -9,29 +9,29 @@
  */
 :root,
 .night {
-  --bg: #120d0c;
-  --bg-2: #1c1513;
-  --bg-3: #29201d;
-  --bg-4: #392c28;
+  --bg: #131211;
+  --bg-2: #1c1b1a;
+  --bg-3: #292726;
+  --bg-4: #3a3735;
   --fg: #fff6ec;
-  --fg-2: #d8c8bb;
-  --fg-3: #ab998b;
-  --hair: rgba(255, 226, 204, 0.1);
-  --hair-strong: rgba(255, 226, 204, 0.22);
+  --fg-2: #d2cbc4;
+  --fg-3: #a59d96;
+  --hair: rgba(255, 244, 234, 0.1);
+  --hair-strong: rgba(255, 244, 234, 0.22);
 
   /* The filled control. */
-  --solid: #c9421a;
-  --solid-hover: #b23611;
+  --solid: #95593a;
+  --solid-hover: #7d4a30;
   --on-solid: #ffffff;
 
   /* The bright layers of the stone, for marks and pictures. Not for small text. */
-  --fire: #e0602a;
-  --amber: #f3ab62;
+  --brown: #a96c49;
+  --sand: #cfae92;
 
   --in: #7fe3a6;
   --in-wash: rgba(127, 227, 166, 0.14);
-  --burn: #ff8f66;
-  --burn-wash: rgba(255, 143, 102, 0.17);
+  --burn: #ff8872;
+  --burn-wash: rgba(255, 136, 114, 0.17);
   --held: #9fd3cf;
   --held-wash: rgba(159, 211, 207, 0.15);
 
@@ -44,27 +44,27 @@
 }
 
 .paper {
-  --bg: #fff4e8;
-  --bg-2: #ffebd8;
-  --bg-3: #fadfc5;
-  --bg-4: #f2cba6;
-  --fg: #240c07;
-  --fg-2: #5a392d;
-  --fg-3: #775344;
-  --hair: rgba(72, 21, 12, 0.13);
-  --hair-strong: rgba(72, 21, 12, 0.3);
+  --bg: #e8e3dd;
+  --bg-2: #ded8d1;
+  --bg-3: #d1cac1;
+  --bg-4: #bfb5aa;
+  --fg: #1e1b19;
+  --fg-2: #4b443f;
+  --fg-3: #5f5750;
+  --hair: rgba(40, 32, 27, 0.13);
+  --hair-strong: rgba(40, 32, 27, 0.3);
 
-  --solid: #240c07;
-  --solid-hover: #48150c;
-  --on-solid: #fff4e8;
+  --solid: #1e1b19;
+  --solid-hover: #3a3430;
+  --on-solid: #e8e3dd;
 
-  --fire: #c8431d;
-  --amber: #ec8640;
+  --brown: #8a573b;
+  --sand: #c08e6a;
 
   --in: #0b6b47;
   --in-wash: #dcefdc;
   --burn: #a8290d;
-  --burn-wash: #fbd9ca;
+  --burn-wash: #ecd3c8;
   --held: #2a666b;
   --held-wash: #dfe9e3;
 
@@ -75,15 +75,15 @@
 
 /* What a network lies on. The same colours as GROUND in src/lib/agate/palette.ts. */
 .ground {
-  --bg: #f2ab78;
-  --bg-2: #efa06a;
-  --bg-3: #ea955c;
-  --bg-4: #e4894e;
-  --fg: #2e0f09;
-  --fg-2: #57210f;
-  --fg-3: #632a18;
-  --hair: #dc8f5b;
-  --hair-strong: #b2653a;
+  --bg: #cdc4bb;
+  --bg-2: #c5bbb1;
+  --bg-3: #bdb2a7;
+  --bg-4: #b3a79b;
+  --fg: #231d1a;
+  --fg-2: #443a34;
+  --fg-3: #4f443d;
+  --hair: #b0a498;
+  --hair-strong: #85776b;
   --in: #0d4a2d;
   --burn: #8a1c0a;
   --held: #1d4c50;

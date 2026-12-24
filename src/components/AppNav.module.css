@@ -72,7 +72,7 @@
 }
 
 .side li a[aria-current="page"] svg {
-  color: var(--amber);
+  color: var(--sand);
 }
 
 .note {
