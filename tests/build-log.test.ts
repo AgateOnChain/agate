@@ -54,7 +54,8 @@ describe("the recorded history", () => {
 
   it("adds up", () => {
     expect(Object.values(recorded.days).reduce((a, b) => a + b, 0)).toBe(recorded.total);
-    expect(recorded.latest[0].hash).toBe(recorded.at);
+    expect(recorded.latest.map((c) => c.title)).not.toContain("Refresh the build log");
+    expect(recorded.latest.map((c) => c.at)).toEqual(recorded.latest.map((c) => c.at).toSorted().toReversed());
     expect(recorded.latest.length).toBeLessThanOrEqual(recorded.total);
     expect(Object.keys(recorded.days).every((d) => d <= recorded.readOn)).toBe(true);
   });

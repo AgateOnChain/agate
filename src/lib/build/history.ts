@@ -13,7 +13,7 @@ export interface BuildLog {
   tests: number;
   /** Commits by day. A day without one is left out. */
   days: Record<string, number>;
-  /** The newest commits, newest first. */
+  /** The newest commits, newest first, without the ones that only refresh this record. */
   latest: { hash: string; title: string; at: string }[];
 }
 

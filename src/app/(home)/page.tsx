@@ -43,7 +43,7 @@ const ANSWERS = [
 const METHOD: { term: string; text: string; tone: string }[] = [
   {
     term: "Read from the chain",
-    text: "Transfers, burns, balances, account owners and total supply come from finalized Solana transactions. Every figure leads to the signature it came from.",
+    text: "Transfers, burns, balances, account owners and total supply come from finalized Solana data. Every transfer leads to the signature it came from.",
     tone: "paper",
   },
   {
@@ -78,7 +78,7 @@ export default function Home() {
             See where value flows.
           </h1>
           <div className={styles.heroSide}>
-            <p>Open any Solana token and see who holds it, who just bought and who just sold. Every figure leads to its transaction.</p>
+            <p>Open any Solana token and see who holds it, who just bought and who just sold. Every trade leads to its transaction.</p>
             <p className={styles.actions}>
               <Link className="btn btn-primary" href="/roots">
                 Open a token

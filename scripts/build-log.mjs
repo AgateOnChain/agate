@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const LATEST = 6;
+/** The commit that stores this file. It counts, but says nothing about the product, so it is not listed. */
+const OWN = "Refresh the build log";
 const run = (command, args) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 1 << 26 });
 
 const commits = run("git", ["log", "--format=%h%x09%ad%x09%s", "--date=iso-strict"])
@@ -24,12 +26,22 @@ const commits = run("git", ["log", "--format=%h%x09%ad%x09%s", "--date=iso-stric
 const days = {};
 for (const c of [...commits].reverse()) days[c.at.slice(0, 10)] = (days[c.at.slice(0, 10)] ?? 0) + 1;
 
-// The suite is run and not only listed: a listing misses tests that are made in a loop. A failing test stops the script here.
+const log = {
+  readOn: commits[0].at.slice(0, 10),
+  at: commits[0].hash,
+  total: commits.length,
+  tests: 0,
+  days,
+  latest: commits.filter((c) => c.title !== OWN).slice(0, LATEST),
+};
+const save = () => writeFileSync("src/content/build-log.json", JSON.stringify(log, null, 2) + "\n");
+mkdirSync("src/content", { recursive: true });
+
+// Saved before the suite runs, because the suite checks this file too. The suite is run and not only listed:
+// a listing misses tests that are made in a loop. A failing test stops the script here.
+save();
 const report = join(mkdtempSync(join(tmpdir(), "agate-")), "tests.json");
 run("npx", ["vitest", "run", "--reporter=json", `--outputFile=${report}`]);
-const tests = JSON.parse(readFileSync(report, "utf8")).numPassedTests;
-const log = { readOn: commits[0].at.slice(0, 10), at: commits[0].hash, total: commits.length, tests, days, latest: commits.slice(0, LATEST) };
-
-mkdirSync("src/content", { recursive: true });
-writeFileSync("src/content/build-log.json", JSON.stringify(log, null, 2) + "\n");
-console.log(`${log.total} commits on ${Object.keys(days).length} days, ${tests} tests, newest ${log.at}`);
+log.tests = JSON.parse(readFileSync(report, "utf8")).numPassedTests;
+save();
+console.log(`${log.total} commits on ${Object.keys(days).length} days, ${log.tests} tests, newest ${log.at}`);

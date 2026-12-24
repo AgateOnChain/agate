@@ -1,18 +1,18 @@
 {
   "readOn": "2026-12-24",
-  "at": "7190fdd",
-  "total": 75,
+  "at": "7f3d69b",
+  "total": 76,
   "tests": 713,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 47,
-    "2026-12-24": 13
+    "2026-12-24": 14
   },
   "latest": [
     {
-      "hash": "7190fdd",
-      "title": "Refresh the build log",
-      "at": "2026-12-24T17:00:55+01:00"
+      "hash": "7f3d69b",
+      "title": "Count the tests that ran, not the ones a listing finds",
+      "at": "2026-12-24T17:01:46+01:00"
     },
     {
       "hash": "310bd65",
