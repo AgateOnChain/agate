@@ -1,43 +1,43 @@
 {
   "readOn": "2026-12-24",
-  "at": "f23a70a",
-  "total": 88,
-  "tests": 757,
+  "at": "51de843",
+  "total": 89,
+  "tests": 758,
   "days": {
     "2026-12-22": 15,
-    "2026-12-23": 47,
-    "2026-12-24": 26
+    "2026-12-23": 45,
+    "2026-12-24": 29
   },
   "latest": [
     {
-      "hash": "f23a70a",
+      "hash": "51de843",
+      "title": "Write down the reasons behind the main choices",
+      "at": "2026-12-24T22:20:15+01:00"
+    },
+    {
+      "hash": "ce52901",
+      "title": "Link the GitHub account AgateOnChain",
+      "at": "2026-12-24T22:19:42+01:00"
+    },
+    {
+      "hash": "ff0a49a",
       "title": "Take the explanations out of the price, the lists and the panels",
       "at": "2026-12-24T22:06:02+01:00"
     },
     {
-      "hash": "7525b3f",
+      "hash": "cda4cf5",
       "title": "Let the build log name an X handle, and still refuse e-mail addresses",
       "at": "2026-12-24T22:03:18+01:00"
     },
     {
-      "hash": "3aaf262",
+      "hash": "a1d487c",
       "title": "Leave the reading method to the docs and show only what was found",
       "at": "2026-12-24T22:02:39+01:00"
     },
     {
-      "hash": "e0abfe8",
+      "hash": "37caa3f",
       "title": "Name no GitHub account until Agate has its own",
       "at": "2026-12-24T21:54:44+01:00"
-    },
-    {
-      "hash": "6b56118",
-      "title": "Link the X account @AgateOnChain",
-      "at": "2026-12-24T21:50:38+01:00"
-    },
-    {
-      "hash": "2bea4f5",
-      "title": "Show GitHub, X and the contract address in the header, the menu, the footer and on the home page",
-      "at": "2026-12-24T21:43:45+01:00"
     }
   ]
 }
