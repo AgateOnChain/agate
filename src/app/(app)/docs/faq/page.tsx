@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
+import { officialPlaces } from "@/lib/registry/official";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 const symbol = `$${AGATE_TOKEN.symbol}`;
 const launched = AGATE_TOKEN.launch !== null;
+const { x } = officialPlaces();
 
 const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] }[] = [
   {
@@ -185,7 +187,17 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
       },
       {
         q: "How do I report a mistake?",
-        a: <p>A public contact channel is not set up yet. When there is one, it will be listed here and in the footer.</p>,
+        a: x.href ? (
+          <p>
+            Write to{" "}
+            <a className="link" href={x.href} target="_blank" rel="noopener noreferrer">
+              {x.value} on X
+            </a>{" "}
+            and name the address or the transaction it is about. Agate never asks for a recovery phrase or a private key, so send neither to anyone.
+          </p>
+        ) : (
+          <p>A public contact channel is not set up yet. When there is one, it will be listed here and in the footer.</p>
+        ),
       },
     ],
   },

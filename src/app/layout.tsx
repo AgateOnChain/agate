@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { officialPlaces } from "@/lib/registry/official";
 import { SITE_DESCRIPTION, siteOrigin } from "@/lib/site";
 import "./globals.css";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   applicationName: "Agate",
   // The picture for both comes from opengraph-image.jpg next to this file.
   openGraph: { type: "website", siteName: "Agate", locale: "en", title: TITLE, description: SITE_DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", site: officialPlaces().x.value ?? undefined, title: TITLE, description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

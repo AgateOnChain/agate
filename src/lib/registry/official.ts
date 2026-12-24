@@ -20,7 +20,7 @@ export interface Accounts {
 
 export const AGATE_ACCOUNTS: Accounts = {
   github: { owner: "AgateOnChain", repository: null },
-  x: { handle: null },
+  x: { handle: "AgateOnChain" },
 };
 
 export interface OfficialPlace {
