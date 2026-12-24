@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ActivityTx } from "@/lib/solana/fetch";
 import { parseTransaction, type RawTransaction } from "@/lib/solana/parse";
 import type { Movement, ParsedTx } from "@/lib/solana/types";
-import { buildTokenNetwork, transferSteps, type TokenNetworkInput } from "@/lib/token/network";
+import { buildTokenNetwork, edgeTrade, tradeOf, transferSteps, type TokenNetworkInput } from "@/lib/token/network";
 
 const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
 
@@ -345,5 +345,58 @@ describe("swaps an address signed itself", () => {
     expect(bought > sold).toBe(true);
     expect(buyers).toEqual([{ id: TRADER, amount: bought - sold, last: buyAgain.blockTime }]);
     expect(sellers).toEqual([]);
+  });
+});
+
+describe("the trades of the loaded period, one by one", () => {
+  it("lists every purchase and sale of its own, in the order they were loaded", () => {
+    const net = buildTokenNetwork(input([buyAgain, sell, buy]));
+    const { trades } = net.swaps;
+    expect(trades.map((t) => t.sig)).toEqual([buyAgain.sig, sell.sig, buy.sig]);
+    expect(trades.map((t) => t.side)).toEqual(["buy", "sell", "buy"]);
+    expect(trades[0]).toEqual({ id: TRADER, side: "buy", amount: sum(ofMint(buyAgain)), at: buyAgain.blockTime, sig: buyAgain.sig });
+    expect(trades[1]).toMatchObject({ id: TRADER, side: "sell", amount: sum(ofMint(sell)) });
+  });
+
+  it("leaves out burns, failed swaps and addresses that only passed tokens on", () => {
+    expect(buildTokenNetwork(input([burn, failed, setup])).swaps.trades).toEqual([]);
+    const passed = party(passThrough, "signu");
+    expect(buildTokenNetwork(input([passThrough])).swaps.trades.some((t) => t.id === passed)).toBe(false);
+  });
+
+  it("adds up to what each address bought and sold", () => {
+    const net = buildTokenNetwork(input([buyAgain, sell, buy, sellPlus]));
+    for (const n of net.nodes.values()) {
+      const own = net.swaps.trades.filter((t) => t.id === n.id);
+      const of = (side: string) => own.filter((t) => t.side === side).reduce((x, t) => x + t.amount, BigInt(0));
+      expect(of("buy")).toBe(n.bought);
+      expect(of("sell")).toBe(n.sold);
+    }
+  });
+});
+
+describe("what the picture colours as bought and sold", () => {
+  it("colours the line of a purchase from the pool to the wallet, and the wallet", () => {
+    const net = buildTokenNetwork(input([buyAgain]));
+    const buyer = net.swaps.buyers[0].id;
+    expect(tradeOf(net.nodes.get(buyer)!)).toBe("buy");
+    expect(edgeTrade(net, net.edges.get(`${POOL}>${buyer}`)!)).toBe("buy");
+    expect(tradeOf(net.nodes.get(POOL)!)).toBeNull();
+    expect(tradeOf(net.nodes.get(SNOWBALL)!)).toBeNull();
+  });
+
+  it("colours the line of a sale from the wallet to the pool, and the wallet", () => {
+    const net = buildTokenNetwork(input([sell]));
+    const seller = net.swaps.sellers[0].id;
+    expect(tradeOf(net.nodes.get(seller)!)).toBe("sell");
+    expect(edgeTrade(net, net.edges.get(`${seller}>${POOL}`)!)).toBe("sell");
+  });
+
+  it("leaves a burn and everything outside a swap uncoloured", () => {
+    const burned = buildTokenNetwork(input([burn]));
+    for (const e of burned.edges.values()) if (e.to === SNOWBALL) expect(edgeTrade(burned, e)).toBeNull();
+    const plain = buildTokenNetwork(input([{ ...buyAgain, category: "transfer" }]));
+    for (const e of plain.edges.values()) expect(edgeTrade(plain, e)).toBeNull();
+    for (const n of plain.nodes.values()) expect(tradeOf(n)).toBeNull();
   });
 });

@@ -280,9 +280,9 @@
     color: var(--fg-3);
   }
 
-  /* Rank, token, price over its change, volume, who traded. The pool is a line of its own under them. */
+  /* Rank, token, price over its change, volume, who traded, the button. The pool is a line of its own under them. */
   .row {
-    grid-template-columns: 1.5rem minmax(170px, 1.5fr) minmax(132px, 0.7fr) minmax(112px, 0.6fr) minmax(170px, 1.1fr);
+    grid-template-columns: 1.5rem minmax(140px, 1.4fr) minmax(108px, 0.6fr) minmax(104px, 0.55fr) minmax(150px, 1fr) 62px;
     column-gap: clamp(14px, 2.4vw, 28px);
     row-gap: 1px;
   }
@@ -316,7 +316,7 @@
   }
 
   .pool {
-    grid-column: 2 / -1;
+    grid-column: 2 / span 4;
     grid-row: 3;
     flex-direction: row;
     flex-wrap: wrap;
@@ -336,11 +336,12 @@
   }
 
   .open {
-    display: none;
+    grid-column: 6;
+    grid-row: 1 / span 2;
   }
 }
 
-/* --- a phone: the token and its price on top, who traded across the full width, volume and age below --- */
+/* --- a phone: the token and its price on top, who traded across the full width, then volume, age and the button --- */
 
 @media (max-width: 720px) {
   /* The first row is as tall as the price, so the change stays right under it when a name takes two lines. */
@@ -349,6 +350,7 @@
     grid-template-rows: min-content 1fr;
     column-gap: 12px;
     row-gap: 2px;
+    align-items: center;
     padding-block: 16px;
   }
 
@@ -391,22 +393,29 @@
     padding-top: 12px;
   }
 
-  /* Volume and the pool's age share the last line, one at each end. Neither sets the width of a column. */
+  /* Volume over the pool's age, and the button beside the two. */
   .volume,
   .pool {
-    grid-column: 2 / -1;
-    grid-row: 4;
-    padding: 9px 0 0;
+    grid-column: 2;
+    padding: 0;
+    justify-self: start;
   }
 
   .volume {
-    justify-self: start;
+    grid-row: 4;
+    padding-top: 10px;
     font-size: var(--size-label);
     color: var(--fg-2);
   }
 
   .pool {
-    justify-self: end;
+    grid-row: 5;
+  }
+
+  .open {
+    grid-column: 3;
+    grid-row: 4 / span 2;
+    margin-top: 10px;
   }
 
   /* Which pool it is needs more room than a phone has. The age is the part that matters at a glance. */

@@ -106,29 +106,43 @@
 
 /* --- legend marks of the token map ------------------------------------------ */
 
+.marks .lBuy,
+.marks .lSell,
+.marks .lBurn {
+  width: 16px;
+  height: 3px;
+  background: #7fe3a6;
+}
+
+.marks .lSell {
+  background: #ff8f66;
+}
+
+.marks .lBurn {
+  background: #ffd36b;
+}
+
 .marks .lHeld {
-  box-shadow: inset 0 0 0 1.5px var(--held);
+  background: #fff3e0;
+  box-shadow:
+    inset 0 0 0 1.5px #fff3e0,
+    inset 0 0 0 3px #2b0a06;
 }
 
 .marks .lHolds {
   border-radius: 50%;
-  background: var(--fg);
+  background: #fff3e0;
 }
 
 .marks .lNone {
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--fg);
+  box-shadow: inset 0 0 0 1.5px #fff3e0;
 }
 
-.marks .lGrey {
+.marks .lUnread {
   border-radius: 50%;
-  background: var(--fg-3);
-}
-
-.marks i.lLine {
-  width: 14px;
-  height: 2px;
-  background: var(--burn);
+  background: radial-gradient(circle, #fff3e0 0 1.4px, transparent 1.9px);
+  box-shadow: inset 0 0 0 1.5px #fff3e0;
 }
 
 /* --- details beside the picture ---------------------------------------------- */
@@ -180,17 +194,18 @@
   height: 11px;
 }
 
+/* The colours the three parts have in the crystal. */
 .split i[data-part="held"] {
-  background: var(--held);
+  background: #fff3e0;
+  box-shadow: inset 0 0 0 1px var(--fg-3);
 }
 
 .split i[data-part="wallets"] {
-  background: var(--fg);
+  background: #f09a55;
 }
 
 .split i[data-part="rest"] {
-  background: var(--bg-3);
-  box-shadow: inset 0 0 0 1px var(--fg);
+  background: #6b4a44;
 }
 
 .split + :global(.t-label) {
@@ -284,7 +299,46 @@
   line-height: 1.5;
 }
 
-/* Buyers and sellers of the loaded period. */
+/* A purchase and a sale in the two colours their lines have in the picture. */
+.bought,
+.trades li[data-side="buy"] .side {
+  color: var(--in);
+}
+
+.sold,
+.trades li[data-side="sell"] .side {
+  color: var(--burn);
+}
+
+.side {
+  font-weight: 550;
+}
+
+/* A trade that came in while the page was open stands out until the next ones arrive. */
+.trades li[data-new] {
+  background: var(--in-wash);
+  box-shadow: -8px 0 0 var(--in-wash), 8px 0 0 var(--in-wash);
+}
+
+.trades li[data-new][data-side="sell"] {
+  background: var(--burn-wash);
+  box-shadow: -8px 0 0 var(--burn-wash), 8px 0 0 var(--burn-wash);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trades li[data-new] {
+    animation: enter 620ms var(--ease-out);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Every trade of the loaded period, the newest first. */
 .trades {
   border-top: 1px solid var(--hair);
 }
@@ -296,7 +350,7 @@
 .trades button,
 .trades a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 76px;
+  grid-template-columns: 54px 68px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 10px;
   width: 100%;

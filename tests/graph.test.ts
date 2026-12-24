@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { buildGraph, DEFAULT_FILTERS, type BuildInput, type Expansion } from "@/lib/graph/model";
-import { COMPACT_LAYOUT, DESKTOP_LAYOUT, layoutAfter, layoutGraph, NOTHING_LAID } from "@/lib/graph/layout";
+import { stonePlace } from "@/lib/agate/ground";
+import { seedOf, stoneShape } from "@/lib/agate/shape";
+import { COMPACT_LAYOUT, DESKTOP_LAYOUT, focusRows, layoutAfter, layoutGraph, NOTHING_LAID } from "@/lib/graph/layout";
 import { parseTransaction, type RawTransaction } from "@/lib/solana/parse";
 import type { ActivityTx } from "@/lib/solana/fetch";
 import { SOL_ASSET, type Movement, type ParsedTx } from "@/lib/solana/types";
@@ -231,6 +233,57 @@ describe("layout", () => {
       if (n.depth !== 1) continue;
       expect(Math.sign(pos.get(n.id)!.x)).toBe(n.side);
     }
+  });
+
+  it("stands the counterparties of the focus on one band of its stone", () => {
+    for (const o of [DESKTOP_LAYOUT, COMPACT_LAYOUT]) {
+      for (const n of [3, 12, 60, 400]) {
+        const g = buildGraph(base([{ address: "FOCUS", direction: "all", txs: synthetic("FOCUS", n) }]));
+        const pos = layoutGraph(g, new Map(), o);
+        const shape = stoneShape(seedOf("FOCUS"));
+        const at = [...g.nodes.values()].filter((x) => x.depth === 1).map((x) => stonePlace(shape, pos.get(x.id)!.x, pos.get(x.id)!.y));
+        expect(at.length).toBeGreaterThan(1);
+        for (const r of at) expect(r).toBeCloseTo(at[0], 3);
+        expect(at[0]).toBeGreaterThanOrEqual(o.reach - 0.001);
+        expect(focusRows(g, pos)).toEqual([expect.closeTo(at[0], 3), expect.closeTo(at[0], 3)]);
+      }
+    }
+  });
+
+  it("finds a free place at the edge for a counterparty that arrives later", () => {
+    const early = buildGraph(base([{ address: "FOCUS", direction: "all", txs: synthetic("FOCUS", 24) }]));
+    const p1 = layoutGraph(early, new Map(), DESKTOP_LAYOUT);
+    const late = buildGraph(base([{ address: "FOCUS", direction: "all", txs: [...synthetic("FOCUS", 24), ...synthetic("FOCUS", 30, "LATE")] }]));
+    const p2 = layoutGraph(late, p1, DESKTOP_LAYOUT);
+    for (const [id, p] of p1) if (late.nodes.has(id)) expect(p2.get(id)).toEqual(p);
+    const ring = [...late.nodes.values()].filter((x) => x.depth === 1);
+    expect(ring.length).toBeGreaterThan([...early.nodes.values()].filter((x) => x.depth === 1).length);
+    for (const a of ring) {
+      expect(Math.sign(p2.get(a.id)!.x)).toBe(a.side);
+      for (const b of ring) {
+        if (a.id === b.id || a.side !== b.side) continue;
+        const [p, q] = [p2.get(a.id)!, p2.get(b.id)!];
+        expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThan(20);
+      }
+    }
+  });
+
+  it("places what lies beyond an opened address outside the stone", () => {
+    const txs = synthetic("FOCUS", 60);
+    const alone = buildGraph(base([{ address: "FOCUS", direction: "all", txs }]));
+    const child = [...alone.nodes.values()].find((n) => n.depth === 1 && n.kind !== "more")!;
+    const g = buildGraph(
+      base([
+        { address: "FOCUS", direction: "all", txs },
+        { address: child.id, direction: "all", txs: synthetic(child.id, 30, "X") },
+      ]),
+    );
+    const pos = layoutGraph(g, layoutGraph(alone, new Map(), DESKTOP_LAYOUT), DESKTOP_LAYOUT);
+    const [, edge] = focusRows(g, pos)!;
+    const shape = stoneShape(seedOf("FOCUS"));
+    const beyond = [...g.nodes.values()].filter((n) => n.depth === 2 && n.side === child.side);
+    expect(beyond.length).toBeGreaterThan(0);
+    for (const n of beyond) expect(stonePlace(shape, pos.get(n.id)!.x, pos.get(n.id)!.y)).toBeGreaterThan(edge + 60);
   });
 
   it("leaves room for every label", () => {

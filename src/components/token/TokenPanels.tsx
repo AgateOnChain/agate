@@ -7,11 +7,12 @@ import { kindLabel, type GEdge } from "@/lib/graph/model";
 import { readNote } from "@/lib/solana/coverage";
 import { formatCompact, formatUnits, timeAgo, utcStamp } from "@/lib/solana/format";
 import type { Concentration } from "@/lib/token/holders";
-import type { SwapSide, TokenNode } from "@/lib/token/network";
+import type { TokenNode } from "@/lib/token/network";
 import { Address } from "../Address";
 import { nameOf, orbAccount, solscanAccount } from "../roots/naming";
 import { PanelHead } from "../roots/panels";
-import type { Slice } from "../roots/useRoots";
+import { GAP_NOTE } from "../roots/notes";
+import type { Arrived, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
 import { LaunchSection, LaunchSummary } from "./TokenLaunch";
@@ -31,6 +32,7 @@ const isHub = (n: TokenNode) => n.tier === "hub";
 export function TokenOverview({
   view,
   slice,
+  arrived,
   keyed,
   balancesFailed,
   launch,
@@ -40,6 +42,7 @@ export function TokenOverview({
 }: {
   view: TokenView;
   slice: Slice | undefined;
+  arrived: Arrived;
   keyed: boolean;
   balancesFailed: boolean;
   launch: LaunchState;
@@ -65,13 +68,15 @@ export function TokenOverview({
         </div>
         <div>
           <dt>Buyers</dt>
-          <dd className="num">{net.swaps.buyers.length}</dd>
+          <dd className={`num ${styles.bought}`}>{net.swaps.buyers.length}</dd>
         </div>
         <div>
           <dt>Sellers</dt>
-          <dd className="num">{net.swaps.sellers.length}</dd>
+          <dd className={`num ${styles.sold}`}>{net.swaps.sellers.length}</dd>
         </div>
       </dl>
+
+      <Trades view={view} arrived={arrived} onSelect={onSelect} />
 
       <div className={ex.block}>
         <button type="button" className="btn btn-primary btn-small" onClick={() => onSelect({ type: "node", id: view.mint })}>
@@ -94,9 +99,6 @@ export function TokenOverview({
         )}
       </div>
 
-      <Trades title="Latest buyers" empty="No address bought through a swap of its own in the loaded period." rows={net.swaps.buyers} view={view} onSelect={onSelect} />
-      <Trades title="Latest sellers" empty="No address sold through a swap of its own in the loaded period." rows={net.swaps.sellers} view={view} onSelect={onSelect} />
-
       {net.burned > ZERO && (
         <div className={ex.block}>
           <h3>Burned in this period</h3>
@@ -112,6 +114,7 @@ export function TokenOverview({
         <ul className={ex.notes}>
           <li>Finalized transactions on Solana mainnet, read through {keyed ? "a keyed RPC provider" : "public RPC endpoints, which are slow and rate limited"}.</li>
           {cov && readNote(cov) && <li>{readNote(cov)}</li>}
+          {arrived.gaps > 0 && <li>{GAP_NOTE}</li>}
           {net.stats.failed > 0 && (
             <li>
               {net.stats.failed} failed {net.stats.failed === 1 ? "transaction is" : "transactions are"} not counted.
@@ -135,33 +138,37 @@ export function TokenOverview({
   );
 }
 
-/** One side of the loaded swaps as a short list. A row selects the address when it is drawn, and opens it otherwise. */
-function Trades({ title, empty, rows, view, onSelect }: { title: string; empty: string; rows: SwapSide[]; view: TokenView; onSelect: (s: TokenSelection | null) => void }) {
+const FEW_TRADES = 7;
+
+/** Every purchase and sale of the loaded period, the newest first. A row selects the address when it is drawn, and opens it otherwise. */
+function Trades({ view, arrived, onSelect }: { view: TokenView; arrived: Arrived; onSelect: (s: TokenSelection | null) => void }) {
   const [all, setAll] = useState(false);
-  const shown = all ? rows : rows.slice(0, 5);
+  const { trades } = view.net.swaps;
+  const shown = all ? trades : trades.slice(0, FEW_TRADES);
   return (
     <div className={ex.block}>
-      <h3>{title}</h3>
-      {rows.length === 0 ? (
-        <p className="t-label">{empty}</p>
+      <h3>Latest trades</h3>
+      {trades.length === 0 ? (
+        <p className="t-label">No address bought or sold through a swap of its own in the loaded period.</p>
       ) : (
         <ul className={styles.trades}>
-          {shown.map((row) => {
+          {shown.map((t) => {
             const inner = (
               <>
-                <span className={styles.name}>{titleOf(row.id, view)}</span>
-                <span className="num">{formatCompact(row.amount, view.decimals)}</span>
-                <span className={`num ${styles.when}`}>{timeAgo(row.last)}</span>
+                <span className={styles.side}>{t.side === "buy" ? "Bought" : "Sold"}</span>
+                <span className="num">{formatCompact(t.amount, view.decimals)}</span>
+                <span className={styles.name}>{titleOf(t.id, view)}</span>
+                <span className={`num ${styles.when}`}>{timeAgo(t.at)}</span>
               </>
             );
             return (
-              <li key={row.id}>
-                {view.net.nodes.has(row.id) ? (
-                  <button type="button" onClick={() => onSelect({ type: "node", id: row.id })}>
+              <li key={`${t.sig}:${t.id}`} data-side={t.side} data-new={arrived.sigs.has(t.sig) || undefined}>
+                {view.net.nodes.has(t.id) ? (
+                  <button type="button" onClick={() => onSelect({ type: "node", id: t.id })}>
                     {inner}
                   </button>
                 ) : (
-                  <Link href={`/roots/${row.id}`} title="Not drawn in the picture. Opens this address.">
+                  <Link href={`/roots/${t.id}`} title="Not drawn in the picture. Opens this address.">
                     {inner}
                   </Link>
                 )}
@@ -170,9 +177,9 @@ function Trades({ title, empty, rows, view, onSelect }: { title: string; empty: 
           })}
         </ul>
       )}
-      {!all && rows.length > shown.length && (
+      {!all && trades.length > shown.length && (
         <button type="button" className={ex.textButton} onClick={() => setAll(true)}>
-          Show all {rows.length}
+          Show all {trades.length}
         </button>
       )}
     </div>
@@ -245,7 +252,7 @@ export function HoldersPanel({
             </li>
           </ul>
           <p className="t-label">
-            The bands of the stone are these three parts. Counted from the {token?.holders?.length ?? conc.groups.length} largest token accounts a node reports, merged per owner. An
+            The crystal in the middle shows these three parts. Counted from the {token?.holders?.length ?? conc.groups.length} largest token accounts a node reports, merged per owner. An
             account a program controls, such as a pool, usually holds tokens for many people.
           </p>
           <div className={ex.block}>

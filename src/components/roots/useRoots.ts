@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { AccountResponse } from "@/app/api/account/[address]/route";
 import { ApiFailure, getJson } from "@/lib/client/api";
+import { joinNewest, LIVE, nextWait } from "@/lib/graph/live";
 import type { Direction } from "@/lib/graph/model";
 import { addCoverage, type Coverage } from "@/lib/solana/coverage";
 import type { ActivityPage, ActivityTx, TokenInfo } from "@/lib/solana/fetch";
@@ -32,6 +33,18 @@ export interface Meta {
   twins?: ReadonlyMap<string, readonly string[]>;
 }
 
+/** Transactions that came in while the page was open, as opposed to history that was loaded. */
+export interface Arrived {
+  /** Goes up with every look that brought something. */
+  rev: number;
+  /** What the latest such look brought. */
+  sigs: ReadonlySet<string>;
+  /** Looks that did not reach back to what was loaded, so transactions in between can be missing. */
+  gaps: number;
+  /** Looks in a row the provider refused. 0 while it answers. */
+  refusals: number;
+}
+
 export interface RootsState {
   id: string;
   account: AccountResponse | null;
@@ -41,6 +54,7 @@ export interface RootsState {
   meta: Meta;
   keyedProvider: boolean;
   fetchedAt: number | null;
+  arrived: Arrived;
 }
 
 type Action =
@@ -50,14 +64,29 @@ type Action =
   | { type: "start"; address: string; direction: Direction }
   | { type: "loading"; address: string }
   | { type: "page"; address: string; page: ActivityPage }
+  | { type: "newest"; address: string; pages: ActivityPage[] }
+  | { type: "refused" }
   | { type: "fail"; address: string; error: ApiError["error"] }
   | { type: "remove"; address: string }
   | { type: "direction"; address: string; direction: Direction };
 
+const NOTHING_ARRIVED: Arrived = { rev: 0, sigs: new Set(), gaps: 0, refusals: 0 };
+
 const emptyMeta = (): Meta => ({ kinds: {}, ownerPrograms: {}, labels: {}, tokens: {} });
 
 function initial(id: string): RootsState {
-  return { id, account: null, accountStatus: "loading", slices: [], meta: emptyMeta(), keyedProvider: false, fetchedAt: null };
+  return { id, account: null, accountStatus: "loading", slices: [], meta: emptyMeta(), keyedProvider: false, fetchedAt: null, arrived: NOTHING_ARRIVED };
+}
+
+/** What a page of activity says about the addresses in it, added to what is known. */
+function learn(meta: Meta, p: ActivityPage): Meta {
+  const kinds = { ...meta.kinds };
+  const ownerPrograms = { ...meta.ownerPrograms };
+  for (const [a, v] of Object.entries(p.accounts)) {
+    kinds[a] = v.kind;
+    ownerPrograms[a] = v.ownerProgram;
+  }
+  return { kinds, ownerPrograms, labels: { ...meta.labels, ...p.labels }, tokens: { ...meta.tokens, ...p.tokens } };
 }
 
 function reducer(state: RootsState, action: Action): RootsState {
@@ -95,17 +124,11 @@ function reducer(state: RootsState, action: Action): RootsState {
       return { ...state, slices: state.slices.map((s) => (s.address === action.address ? { ...s, status: "loading", error: undefined } : s)) };
     case "page": {
       const p = action.page;
-      const kinds = { ...state.meta.kinds };
-      const ownerPrograms = { ...state.meta.ownerPrograms };
-      for (const [a, v] of Object.entries(p.accounts)) {
-        kinds[a] = v.kind;
-        ownerPrograms[a] = v.ownerProgram;
-      }
       return {
         ...state,
         keyedProvider: p.keyedProvider,
         fetchedAt: p.fetchedAt,
-        meta: { kinds, ownerPrograms, labels: { ...state.meta.labels, ...p.labels }, tokens: { ...state.meta.tokens, ...p.tokens } },
+        meta: learn(state.meta, p),
         slices: state.slices.map((s) => {
           if (s.address !== action.address) return s;
           const seen = new Set(s.txs.map((t) => t.sig));
@@ -120,6 +143,23 @@ function reducer(state: RootsState, action: Action): RootsState {
         }),
       };
     }
+    case "newest": {
+      const slice = state.slices.find((s) => s.address === action.address);
+      const fetchedAt = Math.max(state.fetchedAt ?? 0, action.pages[0].fetchedAt);
+      const joined = slice && joinNewest(slice.txs, action.pages.flatMap((p) => p.txs));
+      const answered = state.arrived.refusals === 0 ? state.arrived : { ...state.arrived, refusals: 0 };
+      // Nothing new: only the time of the reading changes, so nothing is drawn or laid out again.
+      if (!joined || joined.added.length === 0) return { ...state, fetchedAt, arrived: answered };
+      return {
+        ...state,
+        fetchedAt,
+        meta: action.pages.reduce(learn, state.meta),
+        slices: state.slices.map((s) => (s === slice ? { ...s, txs: joined.txs } : s)),
+        arrived: { rev: state.arrived.rev + 1, sigs: new Set(joined.added), gaps: state.arrived.gaps + Number(joined.gap), refusals: 0 },
+      };
+    }
+    case "refused":
+      return { ...state, arrived: { ...state.arrived, refusals: state.arrived.refusals + 1 } };
     case "fail":
       return { ...state, slices: state.slices.map((s) => (s.address === action.address ? { ...s, status: "error", error: action.error } : s)) };
     case "remove":
@@ -138,7 +178,12 @@ const toError = (err: unknown): ApiError["error"] =>
     ? { code: err.code, message: err.message, retryAfter: err.retryAfter }
     : { code: "PROVIDER_ERROR", message: "Something went wrong while loading this address." };
 
-export function useRoots(id: string) {
+/**
+ * An address and its activity: the first pages by themselves, more on request, and further addresses
+ * the reader opens. While `live` is true the newest page of the address is read again from time to
+ * time, once its history is in, and what is new joins the rest.
+ */
+export function useRoots(id: string, live = false) {
   const [state, dispatch] = useReducer(reducer, id, initial);
   const abort = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
@@ -146,11 +191,17 @@ export function useRoots(id: string) {
     stateRef.current = state;
   });
 
+  /** When the newest page was last asked for. */
+  const lastLook = useRef(0);
+
   const loadPage = useCallback(async (address: string, opts: { first?: boolean; kind?: AccountKind; cursor?: string } = {}) => {
     const signal = abort.current?.signal;
     const slice = stateRef.current.slices.find((s) => s.address === address);
     const params = new URLSearchParams();
-    if (opts.first) params.set("limit", "12");
+    if (opts.first) {
+      params.set("limit", String(LIVE.page));
+      lastLook.current = Date.now();
+    }
     const cursor = opts.cursor ?? slice?.cursor;
     if (cursor && !opts.first) params.set("cursor", cursor);
     params.set("kind", opts.kind ?? stateRef.current.meta.kinds[address] ?? "wallet");
@@ -200,6 +251,47 @@ export function useRoots(id: string) {
 
     return () => controller.abort();
   }, [id, loadPage]);
+
+  // Something to add to, and nothing else being read for it: then the newest page is looked at again and again.
+  const focus = state.slices[0];
+  const looking = live && !!focus && focus.status === "ready" && focus.pages > 0;
+  useEffect(() => {
+    if (!looking) return;
+    const controller = new AbortController();
+    const ask = (params: Record<string, string>) =>
+      getJson<ActivityPage>(`/api/account/${id}/activity?${new URLSearchParams({ ...params, kind: stateRef.current.meta.kinds[id] ?? "wallet" })}`, controller.signal, 0);
+    let refusals = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const look = async () => {
+      lastLook.current = Date.now();
+      let asked = 0;
+      try {
+        const pages = [await ask({ limit: String(LIVE.page) })];
+        const loaded = stateRef.current.slices[0]?.txs ?? [];
+        // More happened than one page holds: read on until it meets what is loaded, within limits.
+        while (pages.length <= LIVE.catchUp && joinNewest(loaded, pages.flatMap((p) => p.txs)).gap) {
+          const cursor = pages[pages.length - 1].cursor;
+          if (!cursor) break;
+          pages.push(await ask({ cursor }));
+        }
+        if (controller.signal.aborted) return;
+        refusals = 0;
+        dispatch({ type: "newest", address: id, pages });
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        refusals += 1;
+        asked = err instanceof ApiFailure ? (err.retryAfter ?? 0) : 0;
+        dispatch({ type: "refused" });
+      }
+      timer = setTimeout(look, nextWait(refusals, asked));
+    };
+    // After a pause the first look comes soon, but never sooner than the usual time after the last one.
+    timer = setTimeout(look, Math.max(1200, lastLook.current + LIVE.every - Date.now()));
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [id, looking]);
 
   const expand = useCallback(
     (address: string, direction: Direction) => {

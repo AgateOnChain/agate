@@ -16,8 +16,10 @@ import { IconBack, IconExternal, IconGraph, IconList, IconSearch, IconStar } fro
 import { assetName, assetSymbol, edgeSummary, nameOf, nodeSub, nodeTitle, orbAccount, resemblanceOf, solscanAccount, type Resemblance } from "./naming";
 import { TokenNetwork } from "../token/TokenNetwork";
 import { FundingTrace } from "./FundingTrace";
+import { LiveSwitch } from "./LiveSwitch";
+import { GAP_NOTE } from "./notes";
 import { AssetTotals, EdgePanel, PanelHead, type End } from "./panels";
-import { RootsCanvas, type Ring, type Selection } from "./RootsCanvas";
+import { RootsCanvas, type Selection } from "./RootsCanvas";
 import { MAX_EXPANSIONS, useRoots, type Meta, type Slice } from "./useRoots";
 import styles from "./RootsExplorer.module.css";
 
@@ -30,6 +32,8 @@ const TIME_RANGES: { key: string; label: string; seconds: number | null }[] = [
 
 /** Marks the network can show, in the order the legend lists them. Only those on screen are listed. */
 const LEGEND: { mark: string; style: string; label: string; always?: boolean }[] = [
+  { mark: "arrived", style: "lIn", label: "Arrived" },
+  { mark: "left", style: "lOut", label: "Left" },
   { mark: "wallet", style: "lWallet", label: "Wallet", always: true },
   { mark: "held", style: "lProgram", label: "Held by a program" },
   { mark: "program", style: "lCode", label: "Program" },
@@ -50,8 +54,18 @@ function watchSnapshot(): string[] {
   return watchCache.ids;
 }
 
+const onVisibility = (changed: () => void) => {
+  document.addEventListener("visibilitychange", changed);
+  return () => document.removeEventListener("visibilitychange", changed);
+};
+
 export function RootsExplorer({ id }: { id: string }) {
-  const { state, expand, collapse, loadMore, retry } = useRoots(id);
+  // New transactions join by themselves while the page is on screen, until the reader turns that off.
+  // A replay holds them back: it runs over a fixed list.
+  const [live, setLive] = useState(true);
+  const [held, setHeld] = useState(false);
+  const onScreen = useSyncExternalStore(onVisibility, () => !document.hidden, () => true);
+  const { state, expand, collapse, loadMore, retry } = useRoots(id, live && !held && onScreen);
   const compact = useCompact();
   const [filters, setFilters] = useState<GraphFilters>(DEFAULT_FILTERS);
   const [range, setRange] = useState("all");
@@ -65,9 +79,10 @@ export function RootsExplorer({ id }: { id: string }) {
   const [moreFilters, setMoreFilters] = useState(false);
   // The last layout. The next one starts from it, so nodes on screen keep their place.
   const [laid, setLaid] = useState<Laid>(NOTHING_LAID);
+  const [laidRev, setLaidRev] = useState(0);
   const watched = useSyncExternalStore(onStorage, watchSnapshot, () => EMPTY_WATCH);
 
-  const { account, slices } = state;
+  const { account, slices, arrived } = state;
   const focusSlice: Slice | undefined = slices[0];
 
   // Addresses anywhere in the loaded data that share both ends with another one. Looked for in
@@ -134,9 +149,11 @@ export function RootsExplorer({ id }: { id: string }) {
 
   // While only the focus is open, its fan is rebalanced as history arrives and the canvas glides
   // nodes to their place. Once another address is opened, nothing already on screen moves again.
+  // Neither does it when a new transaction comes in: its address takes a free place at the edge.
   // The layout is kept in state and brought up to date here, while rendering, so it is never a render behind the graph.
-  const nextLaid = layoutAfter(laid, graph, compact ? COMPACT_LAYOUT : DESKTOP_LAYOUT, slices.length <= 1);
+  const nextLaid = layoutAfter(laid, graph, compact ? COMPACT_LAYOUT : DESKTOP_LAYOUT, slices.length <= 1 && arrived.rev === laidRev);
   if (nextLaid !== laid) setLaid(nextLaid);
+  if (arrived.rev !== laidRev) setLaidRev(arrived.rev);
   const pos = nextLaid.positions;
 
   const maxima = useMemo(() => {
@@ -163,19 +180,6 @@ export function RootsExplorer({ id }: { id: string }) {
     },
     [effective.asset, maxima],
   );
-
-  const rings = useMemo<Ring[]>(() => {
-    const txs = (focusSlice?.txs ?? []).filter((t) => t.blockTime !== null && t.status === "success");
-    if (txs.length < 3) return [];
-    const times = txs.map((t) => t.blockTime!);
-    const lo = Math.min(...times);
-    const hi = Math.max(...times);
-    // Three equal periods of the loaded history, oldest first: the core and the two bands of the stone.
-    const n = 3;
-    const counts = Array.from({ length: n }, () => 0);
-    for (const t of times) counts[hi === lo ? 0 : Math.min(n - 1, Math.floor(((t - lo) / (hi - lo)) * n))] += 1;
-    return counts.map((c) => ({ share: c / txs.length }));
-  }, [focusSlice]);
 
   const describe = useMemo(
     () => (node: GNode) => {
@@ -283,6 +287,8 @@ export function RootsExplorer({ id }: { id: string }) {
 
   const focusAlike = resemblanceOf(id, meta);
   const marks = new Set<string>();
+  if (sources > 0) marks.add("arrived");
+  if (destinations > 0) marks.add("left");
   for (const n of graph.nodes.values()) {
     if (n.depth === 0 || n.expanded || n.kind === "more") continue;
     marks.add(n.kind === "pda" || n.kind === "program-account" || n.kind === "token-account" || n.kind === "mint" ? "held" : n.kind);
@@ -307,9 +313,12 @@ export function RootsExplorer({ id }: { id: string }) {
           Solana mainnet, finalized transactions only.
           {state.fetchedAt ? <span className="num"> Last read {new Date(state.fetchedAt).toISOString().slice(11, 19)} UTC.</span> : null}
         </p>
-        <button type="button" className="btn btn-quiet btn-small" aria-expanded={guide} aria-controls="roots-guide" onClick={() => setGuide((v) => !v)}>
-          {guide ? "Close the guide" : "How to read this"}
-        </button>
+        <div className={styles.statusActions}>
+          {hasNetwork && loadedTx > 0 && <LiveSwitch on={live} held={held} arrived={arrived} onChange={setLive} />}
+          <button type="button" className="btn btn-quiet btn-small" aria-expanded={guide} aria-controls="roots-guide" onClick={() => setGuide((v) => !v)}>
+            {guide ? "Close the guide" : "How to read this"}
+          </button>
+        </div>
       </div>
       <div id="roots-guide" className={`page ${styles.guide} ${guide ? styles.guideOpen : ""}`} inert={!guide}>
         <div className={styles.guideInner}>
@@ -324,37 +333,39 @@ export function RootsExplorer({ id }: { id: string }) {
               </div>
               <div>
                 <dt>Marks</dt>
-                <dd>A square is an account only a program can move. A filled circle holds the token now, an open circle holds none of it now, a grey one was not read. Size follows the share of the supply.</dd>
+                <dd>
+                  A square is an account only a program can move, a circle is any other address. Green bought from a pool, red sold to one. A filled circle holds the token now, an open
+                  one holds none of it now, one with a dot was not read. Size follows the share of the supply.
+                </dd>
               </div>
               <div>
                 <dt>Lines</dt>
                 <dd>
-                  A line means the token moved between two addresses. It leaves an address like a root and joins the stem that runs along a band to the other end. A thicker line carried
-                  more. Beads travel the way the tokens went. With reduced motion they are arrowheads.
+                  A line means the token moved between two addresses. Green is a buy, red is a sale, a pale line is any other transfer. A thicker line carried more. Beads travel the way the tokens went. With reduced motion they are arrowheads.
                 </dd>
               </div>
               <div>
                 <dt>The stone</dt>
-                <dd>Select it to see who holds how much. Once the largest accounts are read, its bands are the supply in three parts: what programs control at the core, the other largest accounts around it, everyone else outside.</dd>
+                <dd>Select it to see who holds how much. Once the largest accounts are read, the crystal shows the supply in three parts: what programs control, the other largest accounts, and everyone else.</dd>
               </div>
             </dl>
           ) : (
           <dl>
             <div>
               <dt>Left and right</dt>
-              <dd>Addresses on the left sent value to the one they are joined to. Addresses on the right received value from it.</dd>
+              <dd>The address you opened is the crystal in the middle. Addresses on the left sent value to it, addresses on the right received value from it.</dd>
             </div>
             <div>
-              <dt>Thickness</dt>
-              <dd>A thicker root carried more transfers. With one asset selected, the amount decides.</dd>
+              <dt>Lines</dt>
+              <dd>Green arrived, red left. A thicker line carried more transfers. With one asset selected, the amount decides.</dd>
             </div>
             <div>
               <dt>Beads</dt>
               <dd>Beads travel in the direction the value went. With reduced motion they are arrowheads.</dd>
             </div>
             <div>
-              <dt>Bands</dt>
-              <dd>The stone is an address you opened. Its bands are the loaded period in three parts, oldest at the core. A thicker band means more transactions.</dd>
+              <dt>The stone</dt>
+              <dd>Its shape comes from the address, so every address has its own. An address you open from here becomes a small stone, with its counterparties next to it. The bands carry no figures.</dd>
             </div>
           </dl>
           )}
@@ -474,7 +485,7 @@ export function RootsExplorer({ id }: { id: string }) {
       )}
 
       {account && kind === "mint" && (
-        <TokenNetwork key={id} mint={id} mintInfo={account.account.mint} slice={focusSlice} meta={meta} keyed={state.keyedProvider} onLoadMore={() => loadMore(id)} onRetry={() => retry(id)} />
+        <TokenNetwork key={id} mint={id} mintInfo={account.account.mint} slice={focusSlice} arrived={arrived} onHold={setHeld} meta={meta} keyed={state.keyedProvider} onLoadMore={() => loadMore(id)} onRetry={() => retry(id)} />
       )}
 
       {hasNetwork && kind !== "mint" && (
@@ -588,7 +599,7 @@ export function RootsExplorer({ id }: { id: string }) {
             )}
 
             <div className={styles.stage}>
-              <div className={styles.canvasWrap}>
+              <div className={view === "graph" ? `${styles.canvasWrap} ground` : styles.canvasWrap}>
                 {reading && <span className={styles.sweep} aria-hidden="true" />}
                 {view === "graph" ? (
                   <>
@@ -603,7 +614,7 @@ export function RootsExplorer({ id }: { id: string }) {
                       onOpen={openNode}
                       busy={busy}
                       weightOf={weightOf}
-                      rings={rings}
+                      arrived={arrived}
                       fitKey={fitKey}
                       label={`Transfer network of ${naming.title}: ${sources} sources on the left, ${destinations} destinations on the right. Use the list view for the same information as a table.`}
                     />
@@ -668,6 +679,7 @@ export function RootsExplorer({ id }: { id: string }) {
                     graph={graph}
                     meta={meta}
                     slice={focusSlice}
+                    gaps={arrived.gaps}
                     sources={sources}
                     destinations={destinations}
                     keyed={state.keyedProvider}
@@ -708,6 +720,7 @@ function Overview({
   graph,
   meta,
   slice,
+  gaps,
   sources,
   destinations,
   keyed,
@@ -717,6 +730,7 @@ function Overview({
   graph: ReturnType<typeof buildGraph>;
   meta: Meta;
   slice: Slice | undefined;
+  gaps: number;
   sources: number;
   destinations: number;
   keyed: boolean;
@@ -781,6 +795,7 @@ function Overview({
           <li>Finalized transactions on Solana mainnet, read through {keyed ? "a keyed RPC provider" : "public RPC endpoints, which are slow and rate limited"}.</li>
           {cov && readNote(cov) && <li>{readNote(cov)}</li>}
           {cov && cov.unavailable > 0 && <li>{cov.unavailable} transactions could not be loaded from the provider and are not shown.</li>}
+          {gaps > 0 && <li>{GAP_NOTE}</li>}
         </ul>
       </div>
       <p className="t-label">Select an address or a line for its transfers. Double-click an address to follow it further.</p>

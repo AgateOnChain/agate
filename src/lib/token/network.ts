@@ -76,8 +76,9 @@ export interface TokenNetwork {
   /**
    * Addresses whose own swaps left them with more of the token (buyers) or with less (sellers), the latest first.
    * An address that did both stands on the side that outweighs. Addresses the picture has no room for are listed too.
+   * `trades` are the same swaps one by one, in the order they were loaded: the newest first.
    */
-  swaps: { buyers: SwapSide[]; sellers: SwapSide[] };
+  swaps: { buyers: SwapSide[]; sellers: SwapSide[]; trades: SingleTrade[] };
 }
 
 /** One side of the swaps in the loaded period. */
@@ -86,6 +87,16 @@ export interface SwapSide {
   /** What its own swaps left the address with, on balance. Base units, always positive. */
   amount: bigint;
   last: number | null;
+}
+
+/** What one swap left the address that signed it with. */
+export interface SingleTrade {
+  id: string;
+  side: Trade;
+  /** Base units, always positive. */
+  amount: bigint;
+  at: number | null;
+  sig: string;
 }
 
 /** One owner among the largest accounts, as `concentration` groups them. */
@@ -241,6 +252,7 @@ export function buildTokenNetwork(input: TokenNetworkInput): TokenNetwork {
     if (moved) withMovement += 1;
   }
 
+  const trades: SingleTrade[] = [];
   for (const n of nodes.values()) {
     const byTx = perTx.get(n.id);
     n.txCount = byTx?.size ?? 0;
@@ -253,6 +265,8 @@ export function buildTokenNetwork(input: TokenNetworkInput): TokenNetwork {
         if (!swap || !swap.signers.has(n.id) || t.in === t.out) continue;
         if (t.in > t.out) n.bought += t.in - t.out;
         else n.sold += t.out - t.in;
+        const got = t.in > t.out;
+        trades.push({ id: n.id, side: got ? "buy" : "sell", amount: got ? t.in - t.out : t.out - t.in, at: swap.blockTime, sig });
         if (swap.blockTime !== null) n.lastSwap = n.lastSwap === null ? swap.blockTime : Math.max(n.lastSwap, swap.blockTime);
       }
     }
@@ -284,6 +298,7 @@ export function buildTokenNetwork(input: TokenNetworkInput): TokenNetwork {
   const latest = (a: SwapSide, b: SwapSide) => (b.last ?? 0) - (a.last ?? 0) || (a.amount === b.amount ? 0 : a.amount > b.amount ? -1 : 1) || (a.id < b.id ? -1 : 1);
   buyers.sort(latest);
   sellers.sort(latest);
+  trades.sort((a, b) => seen.get(a.sig)! - seen.get(b.sig)! || (a.id < b.id ? -1 : 1));
 
   // Only so many addresses read as a picture. The ones that moved the most stay, the latest first among equals.
   const active = [...nodes.values()].filter((n) => n.tier === "active");
@@ -312,8 +327,31 @@ export function buildTokenNetwork(input: TokenNetworkInput): TokenNetwork {
     stats: { transactions: seen.size, withMovement, failed, movements },
     span: { first, last },
     sequence: seen,
-    swaps: { buyers, sellers },
+    swaps: { buyers, sellers, trades },
   };
+}
+
+/** Whether tokens were bought or sold. */
+export type Trade = "buy" | "sell";
+
+/** The side an address was on in its own swaps, on balance. Null for the token, for program accounts and for everyone who did not swap. */
+export function tradeOf(n: TokenNode): Trade | null {
+  if (n.tier === "core" || n.tier === "hub" || n.bought === n.sold) return null;
+  return n.bought > n.sold ? "buy" : "sell";
+}
+
+/**
+ * What a line stands for when it is part of a trade: tokens that left a program's account for a wallet
+ * in a swap, or went from a wallet into one. Null for burns, mints, plain transfers and the steps
+ * between two programs.
+ */
+export function edgeTrade(net: TokenNetwork, e: GEdge): Trade | null {
+  const from = net.nodes.get(e.from)?.tier;
+  const to = net.nodes.get(e.to)?.tier;
+  const buys = from === "hub" && (to === "active" || to === "holder");
+  const sells = to === "hub" && (from === "active" || from === "holder");
+  if ((!buys && !sells) || !e.movements.some((m) => m.category === "swap")) return null;
+  return buys ? "buy" : "sell";
 }
 
 /** One drawn transfer, for replaying the loaded period. */

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS, WORDMARK_CAPS } from "@/lib/agate/lettering";
-import { BRAND_COLOURS, TONES } from "@/lib/agate/palette";
+import { BRAND_COLOURS, GROUND, STONE, STONE_COLOURS } from "@/lib/agate/palette";
 import { emblemPaths } from "@/lib/agate/shape";
 import { WORDMARK } from "@/lib/agate/wordmark";
 
@@ -21,6 +21,7 @@ function tokens(css: string, selector: string): Record<string, string> {
 const css = read("src/app/globals.css");
 const paper = tokens(css, ":root,\n.paper {");
 const night = tokens(css, ".night {");
+const ground = tokens(css, ".ground {");
 
 describe("colours", () => {
   it("prints on the brand page what the stylesheet uses", () => {
@@ -31,9 +32,12 @@ describe("colours", () => {
   });
 
   it("draws on a canvas with the colours of the stylesheet", () => {
-    expect(TONES.paper).toMatchObject({ plate: paper["--bg"], ink: paper["--fg"], soft: paper["--fg-3"], faint: paper["--hair-strong"], wash: paper["--bg-3"], burn: paper["--burn"] });
-    // At night the hairlines are see-through in the stylesheet, which a canvas cannot mix the same way, so `faint` has its own value there.
-    expect(TONES.night).toMatchObject({ plate: night["--bg"], ink: night["--fg"], soft: night["--fg-3"], wash: night["--bg-3"], burn: night["--burn"] });
+    expect(GROUND).toMatchObject({ plate: ground["--bg"], ink: ground["--fg"], soft: ground["--fg-3"], faint: ground["--hair-strong"], buy: ground["--in"], sell: ground["--burn"] });
+    // The inside of the stone is the dark of the night sections.
+    expect(STONE).toMatchObject({ plate: night["--bg"], label: night["--fg"], buy: night["--in"], sell: night["--burn"] });
+    expect(STONE_COLOURS.dark[0]).toBe(night["--bg"]);
+    expect(STONE_COLOURS.glow).toContain(paper["--fire"]);
+    expect(STONE_COLOURS.glow).toContain(paper["--amber"]);
   });
 });
 

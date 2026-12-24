@@ -1,22 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { alpha, TONES, type Tone, type ToneName } from "@/lib/agate/palette";
-import { bandPoints, seedOf, stoneShape, type StoneShape } from "@/lib/agate/shape";
-import type { LayoutOptions, Point } from "@/lib/graph/layout";
+import { groundRadii, groundReach } from "@/lib/agate/ground";
+import { alpha, GROUND, STONE, STONE_COLOURS } from "@/lib/agate/palette";
+import { bandPoints, bandRadius, seedOf, stoneShape, type StoneShape } from "@/lib/agate/shape";
+import { focusRows, type LayoutOptions, type Point } from "@/lib/graph/layout";
+import { arrivedLines } from "@/lib/graph/live";
 import type { GEdge, GNode, Graph } from "@/lib/graph/model";
+import { Arrivals, drawArrival } from "../agate/arrival";
+import { StoneGround } from "../agate/stoneGround";
 import { IconFit, IconMinus, IconPlus } from "../icons";
 import styles from "./RootsCanvas.module.css";
 
 export type Selection = { type: "node"; id: string } | { type: "edge"; id: string };
 
-/** One band of the focus stone: a period of the loaded history. */
-export interface Ring {
-  /** Share of the loaded transactions that fall in this period, 0 to 1. */
-  share: number;
-}
-
 interface Props {
+  /** What came in while the page was open. Its lines show it once. */
+  arrived?: { rev: number; sigs: ReadonlySet<string> };
   graph: Graph;
   positions: Map<string, Point>;
   layout: LayoutOptions;
@@ -33,14 +33,11 @@ interface Props {
   busy: Set<string>;
   /** Width of a root for its edge, 0 to 1. */
   weightOf: (edge: GEdge) => number;
-  rings: Ring[];
-  /** Ambient mode: no panning, zooming or keyboard, used on the home page. */
+  /** Ambient mode: no panning, zooming or keyboard. */
   ambient?: boolean;
   label: string;
   /** Changing this value fits the whole network into view again. */
   fitKey?: number | string;
-  /** Ink on paper, or light on a dark plate. */
-  tone?: ToneName;
 }
 
 interface Camera {
@@ -111,9 +108,37 @@ interface DrawnEdge {
   /** True when value flows from the trunk end to the tip. */
   outward: boolean;
   color: string;
+  /** Drawn around the line, so it stays apart from what lies behind it. */
+  casing: string;
   w0: number;
   w1: number;
   cross: boolean;
+}
+
+/** The outline of a focus, kept for as long as it is open. */
+let outline: { id: string; shape: StoneShape } | null = null;
+function shapeOf(id: string): StoneShape {
+  if (outline?.id !== id) outline = { id, shape: stoneShape(seedOf(id)) };
+  return outline.shape;
+}
+
+/** A root inside the stone: it leaves the crystal, bends early and reaches its address straight from the middle. */
+function rootInStone(shape: StoneShape, core: number, to: Point, off: number): Curve {
+  const theta = Math.atan2(to.y, to.x);
+  // Roots leave the crystal closer together than they arrive.
+  const side = to.x < 0 ? Math.PI : 0;
+  const turn = Math.atan2(Math.sin(theta - side), Math.cos(theta - side));
+  const start = side + turn * 0.62;
+  const r = core * bandRadius(shape, 1, start);
+  const far = Math.hypot(to.x, to.y);
+  const nx = -Math.sin(theta) * off;
+  const ny = Math.cos(theta) * off;
+  return [
+    { x: Math.cos(start) * r + nx * 0.5, y: Math.sin(start) * r + ny * 0.5 },
+    { x: Math.cos(start) * (r + (far - r) * 0.42) + nx, y: Math.sin(start) * (r + (far - r) * 0.42) + ny },
+    { x: Math.cos(theta) * (far - (far - r) * 0.42) + nx * 1.3, y: Math.sin(theta) * (far - (far - r) * 0.42) + ny * 1.3 },
+    { x: to.x + nx * 0.3, y: to.y + ny * 0.3 },
+  ];
 }
 
 export function RootsCanvas({
@@ -127,14 +152,14 @@ export function RootsCanvas({
   onOpen,
   busy,
   weightOf,
-  rings,
   ambient = false,
   label,
+  arrived,
   fitKey,
-  tone = "paper",
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const groundRef = useRef<HTMLCanvasElement>(null);
   const [announce, setAnnounce] = useState("");
 
   // Everything the animation loop reads lives in one ref, so React renders never restart the loop.
@@ -147,14 +172,12 @@ export function RootsCanvas({
     selection,
     busy,
     weightOf,
-    rings,
-    ambient,
-    tone,
+      ambient,
     onSelect,
     onOpen,
   });
   useEffect(() => {
-    live.current = { graph, positions, layout, describe, describeEdge, selection, busy, weightOf, rings, ambient, tone, onSelect, onOpen };
+    live.current = { graph, positions, layout, describe, describeEdge, selection, busy, weightOf, ambient, onSelect, onOpen };
   });
 
   const state = useRef({
@@ -191,7 +214,27 @@ export function RootsCanvas({
     },
     font: "system-ui, sans-serif",
     lastNodeCount: 0,
+    /** The stone under the network. */
+    stone: null as StoneGround | null,
+    arrivals: new Arrivals(),
+    arrivedRev: 0,
   });
+
+  // --- the stone --------------------------------------------------------------
+
+  /** The size of the stone that holds the counterparties of the focus. */
+  const wantedStone = () => {
+    const { graph: g, positions: pos, layout: lo } = live.current;
+    return groundRadii({ core: lo.core, calm: 0, edge: focusRows(g, pos) });
+  };
+
+  /** Where the name of an address begins: at the rim of the stone for one that stands at its edge, at the address itself otherwise. */
+  const anchorOf = (n: GNode | undefined, p: Point, rim: number): Point => {
+    if (!n || n.depth !== 1 || n.expanded) return p;
+    const theta = Math.atan2(p.y, p.x);
+    const r = rim * bandRadius(shapeOf(live.current.graph.focus), 1, theta);
+    return { x: Math.cos(theta) * r, y: Math.sin(theta) * r };
+  };
 
   // --- camera ---------------------------------------------------------------
 
@@ -209,8 +252,15 @@ export function RootsCanvas({
     let y1 = -Infinity;
     let left = false;
     let right = false;
-    for (const [id, p] of pos) {
+    const rim = wantedStone().rim;
+    if (!only || only.has(g.focus)) {
+      const reach = groundReach(shapeOf(g.focus), rim);
+      x0 = y0 = -reach;
+      x1 = y1 = reach;
+    }
+    for (const [id, at] of pos) {
       if (only && !only.has(id)) continue;
+      const p = anchorOf(g.nodes.get(id), at, rim);
       x0 = Math.min(x0, p.x);
       x1 = Math.max(x1, p.x);
       y0 = Math.min(y0, p.y);
@@ -223,10 +273,10 @@ export function RootsCanvas({
     if (x0 === Infinity) return null;
     // A side whose outermost nodes carry no label beside them ends with an opened address: its ring needs the room.
     const text = labelMax(s.size.w, lo);
-    const side = (labelled: boolean) => (air ? { world: 44, px: (labelled ? lo.labelWidth : 0) + 20 } : labelled ? { world: 10, px: text + LABEL_GAP + 3 } : { world: 44, px: 12 });
+    const side = (labelled: boolean) => (air ? { world: 44, px: (labelled ? lo.labelWidth : 0) + 20 } : labelled ? { world: 10, px: text + LABEL_GAP + 9 } : { world: 44, px: 12 });
     const l = side(left);
     const r = side(right);
-    return { x0: x0 - l.world, x1: x1 + r.world, y0: y0 - 52, y1: y1 + 52, padL: l.px, padR: r.px, padY: amb ? 24 : 54 };
+    return { x0: x0 - l.world, x1: x1 + r.world, y0: y0 - 16, y1: y1 + 16, padL: l.px, padR: r.px, padY: amb ? 24 : 48 };
   };
 
   type Frame = NonNullable<ReturnType<typeof frameOf>>;
@@ -361,6 +411,10 @@ export function RootsCanvas({
     const first = s.born.size === 0;
     fresh.forEach((n, i) => s.born.set(n.id, now + (first ? 120 : 0) + Math.min(i, 30) * 38));
 
+    // The stone grows until every counterparty of the focus stands on it.
+    s.stone ??= new StoneGround();
+    s.stone.aim(wantedStone(), now + (first ? 60 : 0));
+
     if (fresh.length > 0 || s.needsFit) {
       // Fit when the picture first appears, and when new nodes would land out of view.
       const first = s.needsFit || s.lastNodeCount <= 1;
@@ -368,9 +422,11 @@ export function RootsCanvas({
       if (!offscreen) {
         // A node counts as in view only with its label, which stands beside it at a fixed size on screen.
         const label = labelMax(s.size.w, layout) + LABEL_GAP;
+        const rim = wantedStone().rim;
         for (const n of fresh) {
-          const p = positions.get(n.id);
-          if (!p) continue;
+          const at = positions.get(n.id);
+          if (!at) continue;
+          const p = anchorOf(n, at, rim);
           const sx = p.x * s.cam.z + s.cam.x;
           const sy = p.y * s.cam.z + s.cam.y;
           const labelled = n.depth !== 0 && !n.expanded;
@@ -428,12 +484,21 @@ export function RootsCanvas({
 
   useEffect(() => {
     state.current.redraw();
-  }, [selection, busy, rings, describe, tone]);
+  }, [selection, busy, describe]);
+
+  // Each line that just carried something new shows it once, the newest last.
+  useEffect(() => {
+    const s = state.current;
+    if (!arrived || arrived.rev === s.arrivedRev) return;
+    s.arrivedRev = arrived.rev;
+    s.arrivals.add(arrivedLines(graph.edges.values(), arrived.sigs), performance.now());
+    s.redraw();
+  }, [arrived, graph]);
 
   // --- drawing --------------------------------------------------------------
 
   const nodeRadius = (n: GNode, maxTx: number): number => {
-    if (n.depth === 0) return 38;
+    if (n.depth === 0) return live.current.layout.core;
     if (n.expanded) return 17;
     if (n.kind === "more") return 9;
     return 4.2 + 5.2 * Math.sqrt(Math.min(1, n.txCount / Math.max(1, maxTx)));
@@ -443,8 +508,6 @@ export function RootsCanvas({
     const s = state.current;
     const L = live.current;
     const { graph: g } = L;
-    const T: Tone = TONES[L.tone];
-    const night = L.tone === "night";
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const { w, h } = s.size;
 
@@ -483,8 +546,16 @@ export function RootsCanvas({
       }
     }
     for (const id of [...s.shown.keys()]) if (!L.positions.has(id)) s.shown.delete(id);
-    s.moving = moving;
     const pos = s.shown;
+
+    // --- the stone ---
+    const shape = shapeOf(g.focus);
+    const seed = seedOf(g.focus);
+    if (s.stone?.step(now, seed, s.reduced)) moving = true;
+    const plain = s.stone?.paint({ w, h, dpr, cam, shape, seed }, now, s.reduced) === false;
+    const rim = s.stone?.now?.rim ?? 0;
+    const unit = L.layout.core / 46;
+    s.moving = moving;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -570,7 +641,10 @@ export function RootsCanvas({
       // A pair with transfers in both directions gets two roots side by side.
       const hasTwin = nth > 0 || g.edges.has(`${e.to}>${e.from}`);
       const off = hasTwin ? (nth === 0 ? -6 : 6) : 0;
-      const curve: Curve = cross
+      const fromFocus = a.depth === 0 && !cross;
+      const curve: Curve = fromFocus
+        ? rootInStone(shape, L.layout.core, pb, off * unit * 0.8)
+        : cross
         ? [pa, { x: pa.x + dx * 0.25, y: pa.y + (pb.y - pa.y) * 0.5 - 40 }, { x: pb.x - dx * 0.25, y: pb.y - (pb.y - pa.y) * 0.5 - 40 }, pb]
         : [
             { x: pa.x, y: pa.y + off * 0.4 },
@@ -580,9 +654,12 @@ export function RootsCanvas({
           ];
       const weight = clamp(L.weightOf(e), 0, 1);
       const base = cross ? 1.1 : 1.6 + 7.6 * weight;
-      // Every root is ink. Only a burn is coloured: it is the one place value cannot be followed from.
-      const color: string = b.kind === "burned" ? T.burn : cross ? T.soft : T.ink;
-      drawn.push({ edge: e, curve, a: a.id, b: b.id, outward, color, w0: base, w1: Math.max(0.9, base * 0.34), cross });
+      // Green is value that arrived at the address a branch hangs on, red is value that left it.
+      // On the stone the lines are light, beside it dark.
+      const inside = cross ? a.depth <= 1 && b.depth <= 1 : fromFocus;
+      const on = inside ? STONE : GROUND;
+      const color: string = b.kind === "burned" ? on.burn : cross ? on.soft : outward ? on.sell : on.buy;
+      drawn.push({ edge: e, curve, a: a.id, b: b.id, outward, color, casing: on.plate, w0: base, w1: Math.max(1.1, base * 0.4), cross });
     }
     // Thin roots first, so the heavy ones lie on top.
     drawn.sort((x, y) => Number(y.cross) - Number(x.cross) || x.w0 - y.w0);
@@ -591,6 +668,9 @@ export function RootsCanvas({
     ctx.save();
     ctx.translate(cam.x, cam.y);
     ctx.scale(cam.z, cam.z);
+
+    // Without a graphics card the stone is drawn here, as plain bands.
+    if (plain) s.stone?.paintPlain(ctx, shape);
 
     const SEG = 26;
     for (const d of drawn) {
@@ -611,13 +691,17 @@ export function RootsCanvas({
         right.push({ x: pt.x + tan.y * hw, y: pt.y - tan.x * hw });
       }
       const grad = ctx.createLinearGradient(d.curve[0].x, d.curve[0].y, d.curve[3].x, d.curve[3].y);
-      grad.addColorStop(0, alpha(d.color, (d.cross ? 0.6 : night ? 0.76 : 0.94) * strength));
-      grad.addColorStop(1, alpha(d.color, (d.cross ? 0.5 : night ? 0.28 : 0.5) * strength));
+      grad.addColorStop(0, alpha(d.color, (d.cross ? 0.6 : 0.95) * strength));
+      grad.addColorStop(1, alpha(d.color, (d.cross ? 0.5 : 0.82) * strength));
       ctx.beginPath();
       ctx.moveTo(left[0].x, left[0].y);
       for (let i = 1; i < left.length; i++) ctx.lineTo(left[i].x, left[i].y);
       for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
       ctx.closePath();
+      ctx.strokeStyle = alpha(d.casing, 0.8 * strength);
+      ctx.lineWidth = 2.6 * unit;
+      ctx.lineJoin = "round";
+      ctx.stroke();
       ctx.fillStyle = grad;
       ctx.fill();
 
@@ -648,20 +732,8 @@ export function RootsCanvas({
             const pt = bez(d.curve, t);
             const hw = (d.w0 + (d.w1 - d.w0) * Math.pow(t, 0.8)) / 2;
             const fade = Math.min(1, Math.sin(Math.PI * travel) * 1.7);
-            if (night) {
-              // On the dark plate the bead is a point of light.
-              const r = Math.max(1.5, hw + 0.7);
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, r * 2.8, 0, Math.PI * 2);
-              ctx.fillStyle = alpha(T.pearl, 0.1 * fade * strength);
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-              ctx.fillStyle = alpha(T.pearl, 0.95 * fade * strength);
-              ctx.fill();
-            } else {
-              // On paper it is a white pearl inside the root. Where the root is thinner than the
-              // pearl, the pearl gets an ink rim and reads as a bead on a thread.
+              // A pale pearl inside the root. Where the root is thinner than the pearl, the pearl gets
+              // a rim in the root's colour and reads as a bead on a thread.
               const r = Math.max(2.1, hw * 0.58);
               if (r > hw - 0.9) {
                 ctx.beginPath();
@@ -671,11 +743,19 @@ export function RootsCanvas({
               }
               ctx.beginPath();
               ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-              ctx.fillStyle = alpha(T.pearl, fade * strength);
+              ctx.fillStyle = alpha(GROUND.pearl, fade * strength);
               ctx.fill();
-            }
           }
         }
+      }
+    }
+
+    // --- what just came in ---
+    if (s.arrivals.tidy(now)) {
+      s.moving = true;
+      for (const d of drawn) {
+        const age = s.arrivals.age(d.edge.id, now);
+        if (age !== null) drawArrival(ctx, (t) => bez(d.curve, d.outward ? t : 1 - t), d.color, unit, age, s.reduced);
       }
     }
 
@@ -699,29 +779,22 @@ export function RootsCanvas({
       ctx.scale(scale, scale);
       ctx.globalAlpha = a;
 
-      if (n.depth === 0 || n.expanded) {
-        if (n.depth === 0 && night) {
-          // A soft light under the focus stone, so the roots seem to leave from it.
-          const glow = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 3.2);
-          glow.addColorStop(0, alpha(T.ink, 0.1));
-          glow.addColorStop(1, alpha(T.ink, 0));
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = glow;
-          ctx.fill();
-        }
-        drawStone(ctx, n, r, n.depth === 0 ? L.rings : [], now, s.reduced, T);
-      } else {
-        drawDot(ctx, n, r, T, !!L.describe(n).twin);
-      }
+      // What stands on the stone is light, what stands beside it dark.
+      const onStone = n.depth <= 1;
+      const on = onStone ? STONE : GROUND;
+      const mark = onStone ? STONE.label : GROUND.ink;
+      if (n.depth === 0) {
+        // The crystal is part of the stone.
+      } else if (n.expanded) drawStone(ctx, n, r, now, s.reduced);
+      else drawDot(ctx, n, r, mark, on, !!L.describe(n).twin);
 
       if (L.busy.has(n.id)) {
         // Reading this address: a short arc circles the node.
         const turn = s.reduced ? 0 : (now / 900) % 1;
         ctx.beginPath();
-        ctx.arc(0, 0, r + 6, turn * Math.PI * 2, turn * Math.PI * 2 + Math.PI * 0.9);
-        ctx.strokeStyle = alpha(T.ink, 0.9);
-        ctx.lineWidth = 1.6;
+        ctx.arc(0, 0, n.depth === 0 ? r * 1.12 + 6 : r + 6, turn * Math.PI * 2, turn * Math.PI * 2 + Math.PI * 0.9);
+        ctx.strokeStyle = alpha(mark, 0.95);
+        ctx.lineWidth = 1.8;
         ctx.lineCap = "round";
         ctx.stroke();
       }
@@ -729,9 +802,9 @@ export function RootsCanvas({
       if (selected || s.kbd === n.id) {
         // A solid ring marks the selection, a dashed one the keyboard position.
         ctx.beginPath();
-        ctx.arc(0, 0, r + 5.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, n.depth === 0 ? r * 1.12 + 6 : r + 5.5, 0, Math.PI * 2);
         if (!selected) ctx.setLineDash([3.5, 3]);
-        ctx.strokeStyle = alpha(T.ink, 0.92);
+        ctx.strokeStyle = alpha(mark, 0.95);
         ctx.lineWidth = 1.5 / Math.max(0.6, cam.z);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -791,13 +864,14 @@ export function RootsCanvas({
       ctx.font = `500 12.5px ${s.font}`;
       const shown = clip(L.describe(n).title, Math.min(L.layout.labelWidth - 16, maxLabel * 1.4));
       const tw = ctx.measureText(shown).width;
-      const ly = sy + r + 16;
+      const ly = sy + (n.depth === 0 ? r * 1.14 : r) + 16;
       const plate = { x0: sx - tw / 2 - 6, y0: ly - 10, x1: sx + tw / 2 + 6, y1: ly + 10 };
       plates.push(plate);
       // A plate in the colour of the surface keeps the name readable where roots pass behind it.
-      ctx.fillStyle = alpha(T.plate, 0.9 * a);
+      const onStone = n.depth <= 1;
+      ctx.fillStyle = alpha(onStone ? STONE.plate : GROUND.plate, 0.86 * a);
       ctx.fillRect(plate.x0, plate.y0, plate.x1 - plate.x0, plate.y1 - plate.y0);
-      ctx.fillStyle = alpha(T.ink, 0.96 * a);
+      ctx.fillStyle = alpha(onStone ? STONE.label : GROUND.ink, a);
       ctx.fillText(shown, sx, ly);
     }
     for (const { n, sx, sy, r, lit, strong } of beside) {
@@ -807,7 +881,13 @@ export function RootsCanvas({
       const { title, sub } = L.describe(n);
       const hit = hits.find((x) => x.id === n.id)!;
       const dir = n.side;
-      const tx = sx + dir * (r + LABEL_GAP - 5);
+      // An address at the edge has its name outside the stone, at the end of a short line over the rim.
+      const at = pos.get(n.id)!;
+      const edge = n.depth === 1 && rim > 0;
+      const anchor = edge ? anchorOf(n, at, rim) : at;
+      const ax = anchor.x * cam.z + cam.x;
+      const ay = anchor.y * cam.z + cam.y;
+      const tx = edge ? ax + dir * 11 : sx + dir * (r + LABEL_GAP - 5);
       const twoLines = (showSub || strong) && !!sub;
       ctx.font = `500 12.5px ${s.font}`;
       const shownTitle = clip(title);
@@ -818,17 +898,33 @@ export function RootsCanvas({
       const x0 = dir === 1 ? tx : tx - width;
       const half = twoLines ? 15 : 8;
       // The selected and the hovered node keep their label: it is drawn over the plate.
-      if (!strong && plates.some((p) => x0 < p.x1 && x0 + width > p.x0 && sy - half < p.y1 && sy + half > p.y0)) continue;
+      if (!strong && plates.some((p) => x0 < p.x1 && x0 + width > p.x0 && ay - half < p.y1 && ay + half > p.y0)) continue;
+      if (edge) {
+        const far = Math.hypot(at.x, at.y) || 1;
+        const ux = at.x / far;
+        const uy = at.y / far;
+        for (const [colour, width] of [
+          [STONE.plate, 3],
+          [STONE.label, 1.2],
+        ] as const) {
+          ctx.beginPath();
+          ctx.moveTo(sx + ux * (r + 3), sy + uy * (r + 3));
+          ctx.lineTo(ax + ux * 5, ay + uy * 5);
+          ctx.strokeStyle = alpha(colour, 0.85 * a);
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+      }
       ctx.textAlign = dir === 1 ? "left" : "right";
       ctx.font = `500 12.5px ${s.font}`;
-      ctx.fillStyle = alpha(n.kind === "burned" ? T.burn : T.ink, (strong ? 1 : 0.94) * a);
-      ctx.fillText(shownTitle, tx, twoLines ? sy - 7 : sy);
+      ctx.fillStyle = alpha(n.kind === "burned" ? GROUND.burn : GROUND.ink, a);
+      ctx.fillText(shownTitle, tx, twoLines ? ay - 7 : ay);
       if (twoLines) {
         ctx.font = `11.5px ${s.font}`;
-        ctx.fillStyle = alpha(T.soft, a);
-        ctx.fillText(shownSub, tx, sy + 8);
+        ctx.fillStyle = alpha(GROUND.soft, a);
+        ctx.fillText(shownSub, tx, ay + 8);
       }
-      hit.box = dir === 1 ? { x0: sx - 8, y0: sy - 16, x1: tx + width + 6, y1: sy + 16 } : { x0: tx - width - 6, y0: sy - 16, x1: sx + 8, y1: sy + 16 };
+      hit.box = dir === 1 ? { x0: sx - 8, y0: Math.min(sy, ay) - 16, x1: tx + width + 6, y1: Math.max(sy, ay) + 16 } : { x0: tx - width - 6, y0: Math.min(sy, ay) - 16, x1: sx + 8, y1: Math.max(sy, ay) + 16 };
     }
 
     // --- a note on the hovered or selected edge ---
@@ -842,77 +938,56 @@ export function RootsCanvas({
         const tw = ctx.measureText(text).width;
         const x = clamp(mid.x * cam.z + cam.x, tw / 2 + 14, w - tw / 2 - 14);
         const y = clamp(mid.y * cam.z + cam.y - 20, 16, h - 16);
-        // The note is the inverse of the surface, so it reads as a tag and not as part of the drawing.
-        ctx.fillStyle = T.ink;
+        // The note is lighter than anything around it, so it reads as a tag and not as part of the drawing.
+        ctx.fillStyle = STONE.label;
         ctx.fillRect(x - tw / 2 - 10, y - 13, tw + 20, 26);
-        ctx.fillStyle = T.plate;
+        ctx.fillStyle = STONE.plate;
         ctx.fillText(text, x, y + 0.5);
       }
     }
     s.hits = hits;
   }
 
-  /**
-   * An opened address is drawn as a cut stone, like the emblem: bands around a core.
-   * For the focus, each band is one period of the loaded history, oldest at the core,
-   * and is as thick as its share of the transactions.
-   */
-  function drawStone(ctx: CanvasRenderingContext2D, n: GNode, r: number, ringData: Ring[], now: number, reduced: boolean, T: Tone) {
-    const shape: StoneShape = stoneShape(seedOf(n.id));
-    const contour = (t: number, turn: number) => {
-      const pts = bandPoints(shape, t, 0, 0, r, 40);
-      const c = Math.cos(turn);
-      const sn = Math.sin(turn);
-      pts.forEach(([x, y], i) => {
-        const rx = x * c - y * sn;
-        const ry = x * sn + y * c;
-        if (i === 0) ctx.moveTo(rx, ry);
-        else ctx.lineTo(rx, ry);
+  /** An address the reader opened is a small stone of its own: rind, two bright bands and a dark core. */
+  function drawStone(ctx: CanvasRenderingContext2D, n: GNode, r: number, now: number, reduced: boolean) {
+    const own = stoneShape(seedOf(n.id));
+    // The bands sway a little against each other.
+    const sway = (i: number) => (reduced ? 0 : Math.sin(now / 2600 + i * 1.3) * 0.04);
+    [
+      [1.12, STONE_COLOURS.dark[0]],
+      [1, STONE_COLOURS.rind[0]],
+      [0.86, STONE_COLOURS.glow[4]],
+      [0.7, STONE_COLOURS.pale[0]],
+      [0.56, STONE_COLOURS.glow[2]],
+      [0.36, STONE_COLOURS.dark[1]],
+    ].forEach(([t, colour], i) => {
+      const c = Math.cos(sway(i));
+      const sn = Math.sin(sway(i));
+      ctx.beginPath();
+      bandPoints(own, 1, 0, 0, r * (t as number), 40).forEach(([x, y], k) => {
+        if (k === 0) ctx.moveTo(x * c - y * sn, x * sn + y * c);
+        else ctx.lineTo(x * c - y * sn, x * sn + y * c);
       });
       ctx.closePath();
-    };
-    // The bands sway a little against each other. Both edges of a seam share one turn, so a seam keeps its width.
-    const sway = (i: number) => (reduced ? 0 : Math.sin(now / 2600 + i * 1.3) * 0.04);
-
-    // Softened, so a quiet period still shows as a band.
-    const shares = (ringData.length ? ringData.map((d) => d.share) : [1, 1, 1]).map((v) => Math.sqrt(Math.max(v, 0.03)));
-    const total = shares.reduce((sum, v) => sum + v, 0);
-    const seam = Math.max(0.075, 1.8 / r);
-    const usable = 1 - seam * (shares.length - 1);
-
-    ctx.beginPath();
-    contour(1, sway(0));
-    ctx.fillStyle = T.plate;
-    ctx.fill();
-
-    ctx.beginPath();
-    contour(1, sway(0));
-    let edge = 1;
-    // From the rim inwards: the newest period first.
-    for (let i = shares.length - 1; i >= 1; i--) {
-      edge -= (usable * shares[i]) / total;
-      contour(edge, sway(i));
-      edge -= seam;
-      contour(edge, sway(i));
-    }
-    ctx.fillStyle = T.ink;
-    ctx.fill("evenodd");
+      ctx.fillStyle = colour as string;
+      ctx.fill();
+    });
   }
 
-  function drawDot(ctx: CanvasRenderingContext2D, n: GNode, r: number, T: Tone, twin = false) {
+  function drawDot(ctx: CanvasRenderingContext2D, n: GNode, r: number, ink: string, on: { plate: string; soft: string; burn: string }, twin = false) {
     if (twin) {
       // A second outline behind the node: its short form is the same as another address in view.
       const k = Math.max(3.4, r * 0.8);
       ctx.beginPath();
       ctx.arc(k, -k, r, 0, Math.PI * 2);
-      ctx.fillStyle = T.plate;
+      ctx.fillStyle = on.plate;
       ctx.fill();
       ctx.lineWidth = 1.2;
-      ctx.strokeStyle = T.ink;
+      ctx.strokeStyle = ink;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(0, 0, r + 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = T.plate;
+      ctx.fillStyle = on.plate;
       ctx.fill();
     }
     ctx.lineWidth = 1.5;
@@ -920,29 +995,29 @@ export function RootsCanvas({
       case "wallet":
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = T.ink;
+        ctx.fillStyle = ink;
         ctx.fill();
         break;
       case "burned":
         ctx.beginPath();
         ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
-        ctx.strokeStyle = alpha(T.burn, 0.45);
+        ctx.strokeStyle = alpha(on.burn, 0.45);
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(0, 0, Math.max(3, r - 1), 0, Math.PI * 2);
-        ctx.fillStyle = T.burn;
+        ctx.fillStyle = on.burn;
         ctx.fill();
         break;
       case "minted":
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = T.plate;
+        ctx.fillStyle = on.plate;
         ctx.fill();
-        ctx.strokeStyle = T.ink;
+        ctx.strokeStyle = ink;
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(0, 0, 2, 0, Math.PI * 2);
-        ctx.fillStyle = T.ink;
+        ctx.fillStyle = ink;
         ctx.fill();
         break;
       case "program":
@@ -955,12 +1030,12 @@ export function RootsCanvas({
         ctx.beginPath();
         ctx.rect(-k, -k, k * 2, k * 2);
         if (n.kind === "program") {
-          ctx.fillStyle = T.ink;
+          ctx.fillStyle = ink;
           ctx.fill();
         } else {
-          ctx.fillStyle = T.plate;
+          ctx.fillStyle = on.plate;
           ctx.fill();
-          ctx.strokeStyle = T.ink;
+          ctx.strokeStyle = ink;
           ctx.stroke();
         }
         break;
@@ -968,9 +1043,9 @@ export function RootsCanvas({
       case "more":
         ctx.beginPath();
         ctx.rect(-r - 4, -r + 1, (r + 4) * 2, (r - 1) * 2);
-        ctx.fillStyle = T.wash;
+        ctx.fillStyle = alpha(ink, 0.16);
         ctx.fill();
-        ctx.fillStyle = T.soft;
+        ctx.fillStyle = ink;
         for (const dx of [-5, 0, 5]) {
           ctx.beginPath();
           ctx.arc(dx, 0, 1.3, 0, Math.PI * 2);
@@ -980,10 +1055,10 @@ export function RootsCanvas({
       case "unattributed":
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = T.plate;
+        ctx.fillStyle = on.plate;
         ctx.fill();
         ctx.setLineDash([2.5, 2.5]);
-        ctx.strokeStyle = T.soft;
+        ctx.strokeStyle = on.soft;
         ctx.stroke();
         ctx.setLineDash([]);
         break;
@@ -991,10 +1066,10 @@ export function RootsCanvas({
         // An address with no account on chain today is an open ring. One whose kind could not be read is a fainter ring.
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = T.plate;
+        ctx.fillStyle = on.plate;
         ctx.fill();
         if (n.kind !== "unfunded") ctx.lineWidth = 1;
-        ctx.strokeStyle = n.kind === "unfunded" ? T.ink : T.soft;
+        ctx.strokeStyle = n.kind === "unfunded" ? ink : on.soft;
         ctx.stroke();
     }
   }
@@ -1008,6 +1083,8 @@ export function RootsCanvas({
     const ctx = canvas.getContext("2d")!;
     const s = state.current;
     s.font = getComputedStyle(wrap).fontFamily || s.font;
+    const stone = (s.stone ??= new StoneGround());
+    stone.attach(groundRef.current!);
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMq = () => {
@@ -1059,6 +1136,7 @@ export function RootsCanvas({
     s.wake();
 
     return () => {
+      stone.detach();
       s.wake = () => {};
       cancelAnimationFrame(s.raf);
       s.raf = 0;
@@ -1320,7 +1398,8 @@ export function RootsCanvas({
   };
 
   return (
-    <div ref={wrapRef} className={[styles.wrap, ambient ? styles.ambient : "", tone === "night" && !ambient ? "night" : ""].join(" ").trim()}>
+    <div ref={wrapRef} className={ambient ? `${styles.wrap} ${styles.ambient}` : styles.wrap}>
+      <canvas ref={groundRef} className={styles.stone} aria-hidden="true" />
       <canvas
         ref={canvasRef}
         className={styles.canvas}

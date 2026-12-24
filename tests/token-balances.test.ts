@@ -2,7 +2,7 @@ import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 import type { ActivityTx } from "@/lib/solana/fetch";
 import type { AccountSummary } from "@/lib/solana/types";
-import { accountsToRead, balancesByOwner, BALANCE_ACCOUNTS_MAX, parseAccountList, readBalances } from "@/lib/token/balances";
+import { accountsDue, accountsToRead, balancesByOwner, BALANCE_ACCOUNTS_MAX, parseAccountList, readBalances } from "@/lib/token/balances";
 import { buildTokenNetwork } from "@/lib/token/network";
 
 const MINT = "So11111111111111111111111111111111111111112";
@@ -44,9 +44,10 @@ describe("accountsToRead", () => {
     const txs = [transfer(1, "pool", "w1", 100), transfer(2, "pool", "w1", 50), transfer(3, "w2", "pool", 10)];
     const list = accountsToRead(network(txs), txs, 50);
     expect(list).toHaveLength(3);
-    expect(list).toContainEqual({ account: "w1-acc", owner: "w1" });
-    expect(list).toContainEqual({ account: "w2-acc", owner: "w2" });
-    expect(list).toContainEqual({ account: "pool-acc", owner: "pool" });
+    // Each with the slot of the latest loaded transfer that touched it.
+    expect(list).toContainEqual({ account: "w1-acc", owner: "w1", moved: 1002 });
+    expect(list).toContainEqual({ account: "w2-acc", owner: "w2", moved: 1003 });
+    expect(list).toContainEqual({ account: "pool-acc", owner: "pool", moved: 1003 });
   });
 
   it("leaves out accounts of other tokens and of addresses that are not drawn", () => {
@@ -59,6 +60,34 @@ describe("accountsToRead", () => {
     const txs = [transfer(1, "pool", "small", 1), transfer(2, "pool", "large", 900), transfer(3, "pool", "middle", 50)];
     const list = accountsToRead(network(txs), txs, 3);
     expect(list.map((r) => r.owner)).toEqual(["pool", "large", "middle"]);
+  });
+});
+
+describe("accountsDue", () => {
+  const wanted = [
+    { account: "a", owner: "w1", moved: 10 },
+    { account: "b", owner: "w2", moved: 20 },
+  ];
+
+  it("asks for accounts that were never read", () => {
+    expect(accountsDue(wanted, new Map())).toEqual(["a", "b"]);
+    expect(accountsDue(wanted, new Map([["a", 10]]))).toEqual(["b"]);
+  });
+
+  it("asks again for an account that moved the token after it was read, and only for that one", () => {
+    const read = new Map([
+      ["a", 10],
+      ["b", 20],
+    ]);
+    expect(accountsDue(wanted, read)).toEqual([]);
+    expect(accountsDue([{ ...wanted[0], moved: 11 }, wanted[1]], read)).toEqual(["a"]);
+  });
+
+  it("does not ask again when older history is loaded", () => {
+    const txs = [transfer(5, "pool", "w1", 100)];
+    const read = new Map(accountsToRead(network(txs), txs, 50).map((r) => [r.account, r.moved]));
+    const more = [...txs, transfer(1, "pool", "w1", 50)];
+    expect(accountsDue(accountsToRead(network(more), more, 50), read)).toEqual([]);
   });
 });
 

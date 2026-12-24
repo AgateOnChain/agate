@@ -12,11 +12,11 @@ import type { AccountKind, MintInfo } from "@/lib/solana/types";
 import { accountsToRead, BALANCE_ACCOUNTS_MAX } from "@/lib/token/balances";
 import { concentration } from "@/lib/token/holders";
 import { layoutToken, TOKEN_COMPACT, TOKEN_DESKTOP } from "@/lib/token/layout";
-import { buildTokenNetwork, transferSteps, type ListedOwner, type TokenNode } from "@/lib/token/network";
+import { buildTokenNetwork, tradeOf, transferSteps, type ListedOwner, type TokenNode } from "@/lib/token/network";
 import { IconGraph, IconList, IconPause, IconPlay, IconSearch, IconStepBack, IconStepForward } from "../icons";
 import { assetSymbol } from "../roots/naming";
 import { EdgePanel, type End } from "../roots/panels";
-import type { Meta, Slice } from "../roots/useRoots";
+import type { Arrived, Meta, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import { TokenCanvas, type ReplayState, type SupplySplit, type TokenSelection } from "./TokenCanvas";
 import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview } from "./TokenPanels";
@@ -25,13 +25,23 @@ import { TokenSections } from "./TokenSections";
 import { LAUNCH_SECTION_ID } from "./TokenLaunch";
 import { useLaunch } from "./useLaunch";
 import { useToken } from "./useToken";
-import { shareText, titleOf, type TokenView } from "./view";
+import { movedText, shareText, titleOf, type TokenView } from "./view";
 import { useTokenBalances } from "./useTokenBalances";
 import tokenStyles from "./Token.module.css";
 import styles from "./TokenNetwork.module.css";
 
 /** Addresses drawn besides program accounts and the largest owners. More than this stops reading as a picture. */
 const CAP = { desktop: 64, compact: 28 };
+
+const LEGEND = [
+  ["buy", "lBuy", "Bought"],
+  ["sell", "lSell", "Sold"],
+  ["burn", "lBurn", "Burned"],
+  ["held", "lHeld", "Pool or program"],
+  ["holds", "lHolds", "Still holds"],
+  ["none", "lNone", "Holds none now"],
+  ["unread", "lUnread", "Balance not read"],
+] as const;
 
 const NO_TXS: ActivityTx[] = [];
 const NO_BALANCES: Record<string, bigint> = {};
@@ -46,6 +56,10 @@ interface Props {
   slice: Slice | undefined;
   meta: Meta;
   keyed: boolean;
+  /** What came in while the page was open. */
+  arrived: Arrived;
+  /** Called with true while a replay runs or stands still in the middle: new transactions wait until it is over. */
+  onHold: (held: boolean) => void;
   onLoadMore: () => void;
   onRetry: () => void;
 }
@@ -54,7 +68,7 @@ interface Props {
  * A token as a network: the token in the middle, around it the accounts programs control,
  * the owners of the largest accounts and every address that moved it in the loaded transactions.
  */
-export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, onRetry }: Props) {
+export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, keyed, onLoadMore, onRetry }: Props) {
   const router = useRouter();
   const compact = useCompact();
   const reduced = useReducedMotion();
@@ -119,18 +133,20 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
     if (replay.at !== null) setReplay((r) => ({ rev: r.rev + 1, at: null, playing: false }));
   }
 
+  // A replay runs over a fixed list, so what is new waits until all transfers are shown again.
+  const replaying = replay.at !== null;
+  useEffect(() => {
+    onHold(replaying);
+    return () => onHold(false);
+  }, [replaying, onHold]);
+
   const describe = useMemo(
     () => (n: TokenNode) => {
       if (n.tier === "core") return { title: symbol, sub: "" };
       const title = titleOf(n.id, tokenView);
-      const amount = (v: bigint) => formatCompact(v, decimals);
       const share = n.balance !== null && n.balance > ZERO ? shareText(n.balance, supply) : null;
-      if (n.rank !== null || n.tier === "hub") return { title, sub: share ? `${share} of supply` : n.txCount > 0 ? `Moved ${amount(n.received + n.sent)}` : "" };
-      if (n.bought > n.sold) return { title, sub: `Bought ${amount(n.bought - n.sold)}` };
-      if (n.sold > n.bought) return { title, sub: `Sold ${amount(n.sold - n.bought)}` };
-      if (n.passThrough) return { title, sub: `Passed on ${amount(n.received)}` };
-      if (n.received >= n.sent) return { title, sub: `Received ${amount(n.received)}` };
-      return { title, sub: `Sent ${amount(n.sent)}` };
+      if (n.rank !== null || n.tier === "hub") return { title, sub: share ? `${share} of supply` : n.txCount > 0 ? `Moved ${formatCompact(n.received + n.sent, decimals)}` : "" };
+      return { title, sub: movedText(n, decimals) };
     },
     [tokenView, symbol, decimals, supply],
   );
@@ -224,10 +240,14 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
   const failedPage = slice?.status === "error" ? slice : null;
   const hubs = [...net.nodes.values()].filter((n) => n.tier === "hub").length;
   const listedCount = [...net.nodes.values()].filter((n) => n.rank !== null && n.tier !== "hub").length;
+  // The legend names only what the picture shows.
   const marks = new Set<string>();
   for (const n of net.nodes.values()) {
+    const trade = tradeOf(n);
     if (n.tier === "core") continue;
-    marks.add(n.tier === "hub" ? "held" : n.balance === null ? "unread" : n.balance > ZERO ? "holds" : "none");
+    if (trade) marks.add(trade);
+    if (n.tier === "hub") marks.add("held");
+    else marks.add(n.balance === null ? "unread" : n.balance > ZERO ? "holds" : "none");
   }
   if (net.burned > ZERO) marks.add("burn");
 
@@ -330,7 +350,7 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
           )}
 
           <div className={`${ex.stage} ${styles.tall}`}>
-            <div className={ex.canvasWrap}>
+            <div className={view === "graph" ? `${ex.canvasWrap} ground` : ex.canvasWrap}>
               {reading && <span className={ex.sweep} aria-hidden="true" />}
               {view === "graph" ? (
                 <>
@@ -350,6 +370,7 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
                     steps={steps}
                     replay={replay}
                     onReplay={onReplay}
+                    arrived={arrived}
                     label={`Token map of ${symbol}: ${net.nodes.size - 1} addresses around the token, ${hubs} of them controlled by programs and ${listedCount} among the largest accounts. The list view holds the same information as tables.`}
                   />
                   {firstLoad && (
@@ -363,30 +384,12 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
                     </div>
                   )}
                   <ul className={`${ex.legend} ${styles.marks}`} aria-label="Legend">
-                    {marks.has("held") && (
-                      <li>
-                        <i className={styles.lHeld} /> Controlled by a program
-                      </li>
-                    )}
-                    {marks.has("holds") && (
-                      <li>
-                        <i className={styles.lHolds} /> Holds {symbol}
-                      </li>
-                    )}
-                    {marks.has("none") && (
-                      <li>
-                        <i className={styles.lNone} /> Holds none now
-                      </li>
-                    )}
-                    {marks.has("unread") && (
-                      <li>
-                        <i className={styles.lGrey} /> Balance not read
-                      </li>
-                    )}
-                    {marks.has("burn") && (
-                      <li>
-                        <i className={styles.lLine} /> Burned
-                      </li>
+                    {LEGEND.map(([mark, style, text]) =>
+                      marks.has(mark) ? (
+                        <li key={mark}>
+                          <i className={styles[style]} /> {text}
+                        </li>
+                      ) : null,
                     )}
                   </ul>
                 </>
@@ -406,6 +409,7 @@ export function TokenNetwork({ mint, mintInfo, slice, meta, keyed, onLoadMore, o
                 <TokenOverview
                   view={tokenView}
                   slice={slice}
+                  arrived={arrived}
                   keyed={keyed}
                   balancesFailed={balancesFailed}
                   launch={launch}

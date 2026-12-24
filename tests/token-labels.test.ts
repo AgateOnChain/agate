@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CROWDED_FROM, firstFit, isCrowded, labelChoices, labelSpot } from "@/lib/token/labels";
+import { crosses, CROWDED_FROM, firstFit, isCrowded, labelChoices, labelSpot } from "@/lib/token/labels";
 
 const VIEW = 900;
 
@@ -152,5 +152,23 @@ describe("where a label of the token map may stand", () => {
     // And the alternative of an address beside the token is below it unless it leans upwards.
     expect(labelSpot({ x: 500, y: 300, ux: 1, uy: 0, gap: 14, width: 90, viewWidth: VIEW }, { side: false, lines: 1 }).box.y0).toBeGreaterThan(300);
     expect(labelSpot({ x: 500, y: 300, ux: 1, uy: -0.01, gap: 14, width: 90, viewWidth: VIEW }, { side: false, lines: 1 }).box.y1).toBeLessThan(300);
+  });
+});
+
+describe("the short line from an address to its name", () => {
+  const box = { x0: 10, y0: 10, x1: 30, y1: 20 };
+
+  it("crosses a name it runs through, along either axis or at an angle", () => {
+    expect(crosses({ x: 0, y: 15 }, { x: 40, y: 15 }, box)).toBe(true);
+    expect(crosses({ x: 20, y: 0 }, { x: 20, y: 40 }, box)).toBe(true);
+    expect(crosses({ x: 0, y: 0 }, { x: 40, y: 30 }, box)).toBe(true);
+    expect(crosses({ x: 15, y: 15 }, { x: 18, y: 16 }, box)).toBe(true);
+  });
+
+  it("does not cross one it passes or stops short of", () => {
+    expect(crosses({ x: 0, y: 5 }, { x: 40, y: 5 }, box)).toBe(false);
+    expect(crosses({ x: 0, y: 15 }, { x: 8, y: 15 }, box)).toBe(false);
+    expect(crosses({ x: 0, y: 18 }, { x: 16, y: 40 }, box)).toBe(false);
+    expect(crosses({ x: 5, y: 5 }, { x: 5, y: 5 }, box)).toBe(false);
   });
 });

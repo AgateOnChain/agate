@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { alpha, BRAND_COLOURS, TONES } from "@/lib/agate/palette";
-import { bandPoints, seedOf, type StoneShape } from "@/lib/agate/shape";
+import { groundAsk, groundRadii, groundReach } from "@/lib/agate/ground";
+import { alpha, GROUND, STONE } from "@/lib/agate/palette";
+import { bandPoints, bandRadius, seedOf, type StoneShape } from "@/lib/agate/shape";
 import type { GEdge } from "@/lib/graph/model";
 import { DETAIL_SCALE, fitMap, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
 import { flowAt, flowDistance, flowPath, flowTangent, type Point } from "@/lib/token/flow";
-import { firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
+import { crosses, firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
+import { arrivedLines } from "@/lib/graph/live";
 import type { Placed, TokenLayoutOptions } from "@/lib/token/layout";
-import type { Step, TokenNetwork, TokenNode } from "@/lib/token/network";
+import { edgeTrade, tradeOf, type Step, type TokenNetwork, type TokenNode } from "@/lib/token/network";
+import { Arrivals, drawArrival } from "../agate/arrival";
+import { StoneGround } from "../agate/stoneGround";
 import { IconFit, IconMinus, IconPlus } from "../icons";
 import styles from "../roots/RootsCanvas.module.css";
 
@@ -57,6 +61,8 @@ interface Props {
   /** Reports where the replay stands, a few times a second. */
   onReplay: (at: number | null, playing: boolean) => void;
   label: string;
+  /** What came in while the page was open. Its lines show it once. */
+  arrived?: { rev: number; sigs: ReadonlySet<string> };
   /** Changing this value fits the whole map into view again. */
   fitKey?: number | string;
   /**
@@ -91,8 +97,6 @@ interface DrawnEdge {
   w1: number;
 }
 
-const T = TONES.paper;
-const HELD = BRAND_COLOURS.find((c) => c.token === "--held")!.paper;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -111,9 +115,10 @@ const LANE = 22;
 const RING_ORDER = { core: 0, hub: 1, holder: 2, active: 3 } as const;
 
 /** A token's network as one cut stone: the token at the core, addresses on its bands. */
-export function TokenCanvas({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, replay, onReplay, label, fitKey, fixed = false }: Props) {
+export function TokenCanvas({ net, positions, options, shape, supply, split, describe, describeEdge, selection, onSelect, onOpen, busy, steps, replay, onReplay, label, arrived, fitKey, fixed = false }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const groundRef = useRef<HTMLCanvasElement>(null);
   const [announce, setAnnounce] = useState("");
 
   // Everything the animation loop reads lives in one ref, so React renders never restart the loop.
@@ -130,8 +135,10 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     size: { w: 0, h: 0 },
     /** When each node starts to grow in. */
     born: new Map<string, number>(),
-    /** When each band was first needed. */
-    ringBorn: new Map<number, number>(),
+    /** The stone under the map. */
+    stone: null as StoneGround | null,
+    arrivals: new Arrivals(),
+    arrivedRev: 0,
     /** Where each node is drawn right now. Glides to its place when the map is laid out again. */
     shown: new Map<string, Point>(),
     /** The size each node is drawn at right now. Eases towards its real size as balances arrive. */
@@ -174,8 +181,12 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
 
   // --- camera ---------------------------------------------------------------
 
-  /** How far the map reaches from the core, in world units. */
-  const reachOf = (): number => reachOfMap(live.current.positions.values(), live.current.options.core);
+  /** How far the map reaches from the core, in world units: its stone, or an address that stands farther out. */
+  const reachOf = (): number => {
+    const L = live.current;
+    const rim = groundRadii(groundAsk(L.options.core, L.positions.values())).rim;
+    return Math.max(reachOfMap(L.positions.values(), L.options.core), groundReach(L.shape, rim) + 4);
+  };
 
   /** The camera that shows the whole map with room for the labels around it. */
   const cameraForAll = (): Camera | null => fitMap(state.current.size, reachOf(), live.current.positions.size <= 1);
@@ -244,8 +255,11 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     fresh.forEach((n, i) => {
       const at = now + (first ? 140 : 0) + Math.min(i, 70) * 24;
       s.born.set(n.id, at);
-      if (!s.ringBorn.has(n.ring)) s.ringBorn.set(n.ring, at);
     });
+
+    // The stone grows until every address stands on it.
+    s.stone ??= new StoneGround();
+    s.stone.aim(groundRadii(groundAsk(live.current.options.core, positions.values())), now + (first ? 60 : 0));
 
     // A new band makes the map larger. The view follows, unless the reader placed it by hand.
     const reach = reachOf();
@@ -258,6 +272,15 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     // The camera helpers read refs only, so they are not inputs of this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [positions]);
+
+  // Each line that just carried something new shows it once, the newest last.
+  useEffect(() => {
+    const s = state.current;
+    if (!arrived || arrived.rev === s.arrivedRev) return;
+    s.arrivedRev = arrived.rev;
+    s.arrivals.add(arrivedLines(net.edges.values(), arrived.sigs), performance.now());
+    s.redraw();
+  }, [arrived, net]);
 
   useEffect(() => {
     if (fitKey === undefined) return;
@@ -375,6 +398,12 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       }
     }
     for (const id of [...s.radii.keys()]) if (!g.nodes.has(id)) s.radii.delete(id);
+
+    // --- the stone ---
+    const seed = seedOf(g.mint);
+    if (s.stone?.step(now, seed, s.reduced)) moving = true;
+    const plain = s.stone?.paint({ w, h, dpr, cam, shape: L.shape, seed }, now, s.reduced) === false;
+    const radii = s.stone?.now ?? null;
     s.moving = moving;
     const radius = (id: string) => s.radii.get(id) ?? 4;
 
@@ -451,8 +480,9 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         s.flows.set(e.id, flow);
       }
       const weight = Math.log1p(amountOf(e)) / Math.log1p(maxAmount);
-      const base = (1 + 5.2 * Math.pow(weight, 2.2)) * unit;
-      const d: DrawnEdge = { edge: e, pts: flow.points, outward: !flow.flipped, color: e.to === g.mint ? T.burn : T.ink, w0: base, w1: Math.max(0.75, base * 0.36) };
+      const base = (1.7 + 5.4 * Math.pow(weight, 2.2)) * unit;
+      const trade = edgeTrade(g, e);
+      const d: DrawnEdge = { edge: e, pts: flow.points, outward: !flow.flipped, color: e.to === g.mint ? STONE.burn : trade === "buy" ? STONE.buy : trade === "sell" ? STONE.sell : STONE.line, w0: base, w1: Math.max(0.75, base * 0.36) };
       drawn.push(d);
       byId.set(e.id, d);
     }
@@ -465,25 +495,8 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     ctx.translate(cam.x, cam.y);
     ctx.scale(cam.z, cam.z);
 
-    // --- the bands of the stone, as quiet outlines ---
-    const rings: [number, number][] = [
-      [1, L.options.rings.hub],
-      [2, L.options.rings.holder],
-      [3, L.options.rings.active],
-    ];
-    for (const [ring, r] of rings) {
-      const at = s.ringBorn.get(ring);
-      if (at === undefined) continue;
-      const a = s.reduced ? 1 : easeOut(clamp((now - at) / 900, 0, 1));
-      if (a <= 0) continue;
-      const pts = bandPoints(L.shape, 1, 0, 0, r, 96);
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-      ctx.closePath();
-      ctx.strokeStyle = alpha(T.faint, 0.7 * a);
-      ctx.lineWidth = 1 / cam.z;
-      ctx.stroke();
-    }
+    // Without a graphics card the stone is drawn here, as plain bands.
+    if (plain) s.stone?.paintPlain(ctx, L.shape);
 
     const SEG = 32;
     const half = (d: DrawnEdge, t: number) => (d.w0 + (d.w1 - d.w0) * Math.pow(t, 0.8)) / 2;
@@ -537,15 +550,20 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       let grad: CanvasGradient | string;
       if (r1 - r0 > 8) {
         const radial = ctx.createRadialGradient(0, 0, r0, 0, 0, r1);
-        radial.addColorStop(0, alpha(d.color, 0.9 * strength));
-        radial.addColorStop(1, alpha(d.color, 0.46 * strength));
+        radial.addColorStop(0, alpha(d.color, 0.92 * strength));
+        radial.addColorStop(1, alpha(d.color, 0.78 * strength));
         grad = radial;
-      } else grad = alpha(d.color, 0.72 * strength);
+      } else grad = alpha(d.color, 0.8 * strength);
       ctx.beginPath();
       ctx.moveTo(left[0].x, left[0].y);
       for (let i = 1; i < left.length; i++) ctx.lineTo(left[i].x, left[i].y);
       for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
       ctx.closePath();
+      // A dark edge keeps the line apart from the others, and from the bright bands it crosses.
+      ctx.strokeStyle = alpha(STONE.plate, 0.85 * strength);
+      ctx.lineWidth = 2.6 * unit;
+      ctx.lineJoin = "round";
+      ctx.stroke();
       ctx.fillStyle = grad;
       ctx.fill();
 
@@ -567,22 +585,29 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const hw = half(d, t);
         const fade = Math.min(1, Math.sin(Math.PI * travel) * 1.7);
         const r = Math.max(1.9, hw * 0.58);
-        if (r > hw - 0.9) {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, r + 1.1, 0, Math.PI * 2);
-          ctx.fillStyle = alpha(d.color, fade * strength);
-          ctx.fill();
-        }
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(r, hw - 0.4) + 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = alpha(d.color, fade * strength);
+        ctx.fill();
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = alpha(T.pearl, fade * strength);
+        ctx.fillStyle = alpha(STONE.pearl, fade * strength);
         ctx.fill();
+      }
+    }
+
+    // --- what just came in ---
+    if (ph === null && s.arrivals.tidy(now)) {
+      s.moving = true;
+      for (const d of drawn) {
+        const age = s.arrivals.age(d.edge.id, now);
+        if (age !== null) drawArrival(ctx, (t) => flowAt(d.pts, d.outward ? t : 1 - t), d.color, unit, age, s.reduced);
       }
     }
 
     // --- addresses ---
     const hits: Hit[] = [];
-    const labels: { n: TokenNode; sx: number; sy: number; r: number; ux: number; uy: number; lit: boolean; strong: boolean; a: number }[] = [];
+    const labels: { n: TokenNode; sx: number; sy: number; r: number; ux: number; uy: number; lit: boolean; strong: boolean; a: number; rim: { x: number; y: number } | null }[] = [];
     const ordered = [...g.nodes.values()].sort((x, y) => RING_ORDER[y.tier] - RING_ORDER[x.tier]);
     for (const n of ordered) {
       const p = s.shown.get(n.id);
@@ -609,8 +634,8 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const turn = s.reduced ? 0 : (now / 900) % 1;
         ctx.beginPath();
         ctx.arc(0, 0, r * 1.12 + 6, turn * Math.PI * 2, turn * Math.PI * 2 + Math.PI * 0.9);
-        ctx.strokeStyle = alpha(T.ink, 0.9);
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = alpha(STONE.label, 0.95);
+        ctx.lineWidth = 1.8;
         ctx.lineCap = "round";
         ctx.stroke();
       }
@@ -620,7 +645,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         ctx.beginPath();
         ctx.arc(0, 0, (n.tier === "core" ? r * 1.12 : n.tier === "hub" ? r * 1.3 : r) + 5.5, 0, Math.PI * 2);
         if (!selected) ctx.setLineDash([3.5, 3]);
-        ctx.strokeStyle = alpha(T.ink, 0.92);
+        ctx.strokeStyle = alpha(STONE.label, 0.96);
         ctx.lineWidth = 1.5 / Math.max(0.6, cam.z);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -631,7 +656,14 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const sy = p.y * cam.z + cam.y;
       const far = Math.hypot(p.x, p.y) || 1;
       hits.push({ id: n.id, x: sx, y: sy, r: n.tier === "core" ? r * cam.z : Math.max(12, r * cam.z + 4) });
-      labels.push({ n, sx, sy, r: r * cam.z, ux: p.x / far, uy: p.y / far, lit, strong, a });
+      // The names of the addresses at the edge stand outside the stone, next to its rim.
+      const atEdge = radii?.track && L.positions.get(n.id) && (L.positions.get(n.id)!.radius ?? 0) > radii.track[0];
+      let rim: { x: number; y: number } | null = null;
+      if (atEdge) {
+        const reach = radii.rim * bandRadius(L.shape, 1, Math.atan2(p.y, p.x));
+        rim = { x: (p.x / far) * reach * cam.z + cam.x, y: (p.y / far) * reach * cam.z + cam.y };
+      }
+      labels.push({ n, sx, sy, r: r * cam.z, ux: p.x / far, uy: p.y / far, lit, strong, a, rim });
     }
 
     // --- a replay: transfers in flight, or the one the picture stands at ---
@@ -643,7 +675,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const d = byId.get(step.edge);
         if (!d) continue;
         const u = (ph - i) / FLIGHT;
-        const color = step.to === g.mint ? T.burn : T.ink;
+        const color = d.color;
         if (u < 1) {
           const e = easeInOut(clamp(u, 0, 1));
           for (let k = 3; k >= 0; k--) {
@@ -658,7 +690,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
             }
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-            ctx.fillStyle = k === 0 ? T.pearl : alpha(color, 0.28 - k * 0.06);
+            ctx.fillStyle = k === 0 ? STONE.pearl : alpha(color, 0.28 - k * 0.06);
             ctx.fill();
           }
         } else {
@@ -678,7 +710,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     } else if (stand >= 0 && L.steps[stand]) {
       const step = L.steps[stand];
       const d = byId.get(step.edge);
-      const color = step.to === g.mint ? T.burn : T.ink;
+      const color = d?.color ?? STONE.line;
       if (d) arrow(d, 0.56, Math.max(6.5, d.w0 * 1.25) * unit, color);
       const p = s.shown.get(step.to);
       if (p) {
@@ -748,9 +780,9 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       placed.push(plate);
       ctx.font = font;
       ctx.textAlign = "center";
-      ctx.fillStyle = alpha(T.plate, 0.92 * coreLabel.a);
+      ctx.fillStyle = alpha(STONE.plate, 0.78 * coreLabel.a);
       ctx.fillRect(plate.x0, plate.y0, plate.x1 - plate.x0, plate.y1 - plate.y0);
-      ctx.fillStyle = alpha(T.ink, 0.96 * coreLabel.a);
+      ctx.fillStyle = alpha(STONE.label, coreLabel.a);
       ctx.fillText(title, coreLabel.sx, ly);
     }
 
@@ -763,25 +795,33 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     const showSub = cam.z >= DETAIL_SCALE;
     const crowded = isCrowded(L.net.nodes.size);
     for (const item of order) {
-      const { n, sx, sy, r, ux, uy, lit, strong } = item;
+      const { n, sx, sy, r, ux, uy, lit, strong, rim } = item;
       const a = clamp((item.a - 0.6) / 0.4, 0, 1) * (lit ? 1 : dimNode);
       if (a <= 0) continue;
       if (!showAll && !strong) continue;
       const { title, sub } = L.describe(n);
       const most = w < 560 ? 104 : 176;
       // The lines along a band run just outside it, so a program account carries its label beyond them.
-      const gap = n.tier === "hub" ? Math.max(r + 8, (LANE + 9) * unit * cam.z + 6) : r + 8;
+      const inner = n.tier === "hub" && !rim ? Math.max(r + 8, (LANE + 9) * unit * cam.z + 6) : r + 8;
       // Every place on its list, as it would be drawn there. A label that finds none free is left out.
-      const places = labelChoices(ux, { twoLines: (showSub || strong) && !!sub, fixed: strong, crowded }).map((choice) => {
+      const choices = labelChoices(ux, { twoLines: (showSub || strong) && !!sub, fixed: strong, crowded });
+      // Beside the stone there is a second row, farther out, for names the first one has no room for.
+      const rows = rim && !strong ? [...choices.filter((c) => !c.near).map((c) => ({ ...c, out: 0 })), ...choices.filter((c) => !c.near).map((c) => ({ ...c, out: 34 }))] : choices.map((c) => ({ ...c, out: 0 }));
+      const places = rows.map((choice) => {
+        const outside = rim !== null && !choice.near;
+        const ax = outside ? rim.x + ux * choice.out : sx;
+        const ay = outside ? rim.y + uy * choice.out : sy;
+        const gap = outside ? 11 : inner;
         // Beside its address a label has the room that is left to the edge of the view.
-        const room = strong || !choice.side ? most : Math.min(most, ux >= 0 ? w - 6 - (sx + gap) : sx - gap - 6);
+        const room = strong || !choice.side ? most : Math.min(most, ux >= 0 ? w - 6 - (ax + gap) : ax - gap - 6);
         const shownTitle = fit(TITLE, title, room);
         const shownSub = choice.lines === 2 ? fit(SUB, sub, room) : "";
         const width = Math.max(measure(TITLE, shownTitle), shownSub ? measure(SUB, shownSub) : 0);
-        const spot = labelSpot({ x: sx, y: sy, ux, uy, gap, width, viewWidth: w }, choice);
+        const spot = labelSpot({ x: ax, y: ay, ux, uy, gap, width, viewWidth: w }, choice);
         const b = spot.box;
-        const free = room >= 40 && (strong || !(blocked(b, n.id) || b.x0 < 2 || b.x1 > w - 2 || b.y0 < 2 || b.y1 > h - 2));
-        return { spot, title: shownTitle, sub: shownSub, free, whole: shownTitle === title && (choice.lines === 1 || shownSub === sub), near: choice.near };
+        const clear = !outside || !placed.some((p) => crosses({ x: rim.x, y: rim.y }, { x: ax + ux * 5, y: ay + uy * 5 }, p));
+        const free = room >= 40 && (strong || !(!clear || blocked(b, n.id) || b.x0 < 2 || b.x1 > w - 2 || b.y0 < 2 || b.y1 > h - 2));
+        return { spot, title: shownTitle, sub: shownSub, free, whole: shownTitle === title && (choice.lines === 1 || shownSub === sub), near: choice.near, outside, out: choice.out };
       });
       const found = places[firstFit(places)];
       if (!found) continue;
@@ -790,22 +830,43 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
       const shownSub = found.sub;
       const twoLines = shownSub !== "";
       placed.push(box);
+      // On the stone a name is light, beside it dark.
+      const on = found.outside ? GROUND : STONE;
+      const trade = tradeOf(n);
+      const second = trade ? on[trade] : on.soft;
+      if (found.outside && rim) {
+        // A short line leads from the address over the bright bands to its name.
+        const from = r + 3;
+        for (const [colour, width] of [
+          [STONE.plate, 3],
+          [STONE.label, 1.2],
+        ] as const) {
+          ctx.beginPath();
+          ctx.moveTo(sx + ux * from, sy + uy * from);
+          ctx.lineTo(rim.x + ux * (5 + found.out), rim.y + uy * (5 + found.out));
+          ctx.strokeStyle = alpha(colour, 0.85 * a);
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+        ctx.lineWidth = 4;
+      }
       // A program account stands where its lines meet, so its label gets a plate and the lines pass behind it.
-      if (strong || n.tier === "hub") {
-        ctx.fillStyle = alpha(T.plate, strong ? 0.94 : 0.9 * a);
+      const plated = strong || (n.tier === "hub" && !found.outside);
+      if (plated) {
+        ctx.fillStyle = alpha(on.plate, strong ? 0.94 : 0.82 * a);
         ctx.fillRect(box.x0 - 3, box.y0 - 2, box.x1 - box.x0 + 6, box.y1 - box.y0 + 4);
       }
       ctx.textAlign = align;
       ctx.font = TITLE;
-      // A halo in the colour of the paper keeps the text readable where lines pass behind it.
-      ctx.strokeStyle = alpha(T.plate, 0.92 * a);
+      // A halo in the colour behind it keeps the text readable where lines pass.
+      ctx.strokeStyle = alpha(on.plate, (found.outside ? 0.55 : 0.9) * a);
       if (!strong) ctx.strokeText(shownTitle, tx, twoLines ? ty - 7 : ty);
-      ctx.fillStyle = alpha(T.ink, (strong ? 1 : 0.94) * a);
+      ctx.fillStyle = alpha(found.outside ? GROUND.ink : STONE.label, a);
       ctx.fillText(shownTitle, tx, twoLines ? ty - 7 : ty);
       if (twoLines) {
-        ctx.font = SUB;
+        ctx.font = trade ? `500 ${SUB}` : SUB;
         if (!strong) ctx.strokeText(shownSub, tx, ty + 8);
-        ctx.fillStyle = alpha(T.soft, a);
+        ctx.fillStyle = alpha(second, a);
         ctx.fillText(shownSub, tx, ty + 8);
       }
       const hit = hits.find((x) => x.id === n.id);
@@ -824,9 +885,9 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const y = clamp(mid.y * cam.z + cam.y - 20, 16, h - 16);
         ctx.font = font;
         ctx.textAlign = "center";
-        ctx.fillStyle = T.ink;
+        ctx.fillStyle = STONE.label;
         ctx.fillRect(x - tw / 2 - 10, y - 13, tw + 20, 26);
-        ctx.fillStyle = T.plate;
+        ctx.fillStyle = STONE.plate;
         ctx.fillText(text, x, y + 0.5);
       }
     }
@@ -834,126 +895,98 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
   }
 
   /**
-   * The token: a cut stone. Before the largest accounts are read it carries the bands of the emblem.
-   * Once they are, each band is a part of the supply: what programs hold at the core, the other
-   * listed accounts around it, and everyone else outside. A band's area follows its share.
+   * The token: the crystal in the middle of the stone. Once the largest accounts are read it carries two
+   * parts of the supply inside it: what programs hold at the core, the other listed accounts around it.
+   * The crystal that stays free is everyone else. An area follows its share.
    */
   function drawCore(ctx: CanvasRenderingContext2D, r: number, now: number) {
     const s = state.current;
     const L = live.current;
-    const contour = (t: number, turn: number) => {
-      const pts = bandPoints(L.shape, t, 0, 0, r, 44);
+    if (!L.split) return;
+    const fade = s.reduced ? 1 : clamp((now - s.splitAt) / 700, 0, 1);
+    if (fade <= 0) return;
+    const part = (t: number, turn: number, [bright, deep]: readonly [string, string]) => {
       const c = Math.cos(turn);
       const sn = Math.sin(turn);
-      pts.forEach(([x, y], i) => {
+      ctx.beginPath();
+      bandPoints(L.shape, t, 0, 0, r, 44).forEach(([x, y], i) => {
         const rx = x * c - y * sn;
         const ry = x * sn + y * c;
         if (i === 0) ctx.moveTo(rx, ry);
         else ctx.lineTo(rx, ry);
       });
       ctx.closePath();
-    };
-    // The bands sway a little against each other, like light on a polished face.
-    const sway = (i: number) => (s.reduced ? 0 : Math.sin(now / 2600 + i * 1.3) * 0.04);
-    const seam = Math.max(0.06, 1.8 / r);
-    const fade = L.split && !s.reduced ? clamp((now - s.splitAt) / 700, 0, 1) : L.split ? 1 : 0;
-
-    ctx.beginPath();
-    contour(1, sway(0));
-    ctx.fillStyle = T.plate;
-    ctx.fill();
-
-    const base = ctx.globalAlpha;
-    if (fade < 1) {
-      ctx.globalAlpha = base * (1 - fade);
-      ctx.beginPath();
-      contour(1, sway(0));
-      let edge = 1;
-      for (let i = 2; i >= 1; i--) {
-        edge -= (1 - seam * 2) / 3;
-        contour(edge, sway(i));
-        edge -= seam;
-        contour(edge, sway(i));
-      }
-      ctx.fillStyle = T.ink;
-      ctx.fill("evenodd");
-    }
-    if (fade > 0 && L.split) {
-      ctx.globalAlpha = base * fade;
-      const held = clamp(L.split.programHeld, 0, 1);
-      const wallets = clamp(L.split.wallets, 0, 1 - held);
-      // Area grows with the square of the radius. A share that exists always gets a band that can be seen.
-      const t1 = held > 0 ? Math.max(0.16, Math.sqrt(held)) : 0;
-      const t2 = wallets > 0 ? Math.min(0.94, Math.max(t1 + seam + 0.09, Math.sqrt(held + wallets))) : t1;
-      // Everyone else: the light outer band, with the outline of the stone.
-      ctx.beginPath();
-      contour(1, sway(0));
-      ctx.fillStyle = T.wash;
+      const light = ctx.createRadialGradient(-r * t * 0.35, -r * t * 0.45, 0, 0, 0, r * t * 1.15);
+      light.addColorStop(0, bright);
+      light.addColorStop(1, deep);
+      ctx.fillStyle = light;
       ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = T.ink;
+      ctx.lineWidth = Math.max(1.2, r * 0.045);
+      ctx.strokeStyle = STONE.plate;
       ctx.stroke();
-      if (wallets > 0) {
-        ctx.beginPath();
-        contour(Math.min(0.98, t2 + seam), sway(1));
-        ctx.fillStyle = T.plate;
-        ctx.fill();
-        ctx.beginPath();
-        contour(t2, sway(1));
-        ctx.fillStyle = T.ink;
-        ctx.fill();
-      }
-      if (held > 0) {
-        ctx.beginPath();
-        contour(t1 + seam, sway(2));
-        ctx.fillStyle = T.plate;
-        ctx.fill();
-        ctx.beginPath();
-        contour(t1, sway(2));
-        ctx.fillStyle = HELD;
-        ctx.fill();
-      }
-    }
+    };
+    // The parts sway a little against each other, like light on a polished face.
+    const sway = (i: number) => (s.reduced ? 0 : Math.sin(now / 2600 + i * 1.3) * 0.04);
+    const base = ctx.globalAlpha;
+    ctx.globalAlpha = base * fade;
+    const held = clamp(L.split.programHeld, 0, 1);
+    const wallets = clamp(L.split.wallets, 0, 1 - held);
+    // Area grows with the square of the radius. A share that exists always gets a part that can be seen.
+    const t1 = held > 0 ? Math.max(0.16, Math.sqrt(held)) : 0;
+    const t2 = wallets > 0 ? Math.min(0.94, Math.max(t1 + 0.13, Math.sqrt(held + wallets))) : t1;
+    if (wallets > 0) part(t2, sway(1), STONE.wallets);
+    if (held > 0) part(Math.min(t1, 0.94), sway(2), STONE.held);
     ctx.globalAlpha = base;
   }
 
   /**
-   * An address on a band. A square is an account a program controls. A filled circle holds the token,
-   * an open one holds none of it now, and a grey one has not been read.
+   * An address on a band. A square is an account a program controls. A round mark is green for an address
+   * that bought and red for one that sold. Filled it holds the token, open it holds none of it now,
+   * and with a dot its balance was not read.
    */
   function drawMark(ctx: CanvasRenderingContext2D, n: TokenNode, r: number, unit: number) {
     if (n.tier === "hub") {
       const k = r * 0.9;
       ctx.beginPath();
-      ctx.rect(-k, -k, k * 2, k * 2);
-      ctx.fillStyle = T.plate;
+      ctx.rect(-k - 2 * unit, -k - 2 * unit, (k + 2 * unit) * 2, (k + 2 * unit) * 2);
+      ctx.fillStyle = STONE.plate;
       ctx.fill();
+      ctx.beginPath();
+      ctx.rect(-k, -k, k * 2, k * 2);
       ctx.lineWidth = 1.8 * unit;
-      ctx.strokeStyle = HELD;
+      ctx.strokeStyle = STONE.label;
       ctx.stroke();
       if (n.balance !== null && n.balance > BigInt(0)) {
         const inner = Math.max(1.6, k - 3.4 * unit);
         ctx.beginPath();
         ctx.rect(-inner, -inner, inner * 2, inner * 2);
-        ctx.fillStyle = HELD;
+        ctx.fillStyle = STONE.label;
         ctx.fill();
       }
       return;
     }
+    const trade = tradeOf(n);
+    const colour = trade ? STONE[trade] : STONE.label;
     ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + 2 * unit, 0, Math.PI * 2);
+    ctx.fillStyle = STONE.plate;
+    ctx.fill();
+    ctx.beginPath();
+    if (n.balance !== null && n.balance > BigInt(0)) {
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = colour;
+      ctx.fill();
+      return;
+    }
+    ctx.arc(0, 0, r - 0.7, 0, Math.PI * 2);
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
     if (n.balance === null) {
-      ctx.fillStyle = T.soft;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.1, r * 0.3), 0, Math.PI * 2);
+      ctx.fillStyle = colour;
       ctx.fill();
-    } else if (n.balance > BigInt(0)) {
-      ctx.fillStyle = T.ink;
-      ctx.fill();
-    } else {
-      ctx.fillStyle = T.plate;
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = T.ink;
-      ctx.stroke();
     }
   }
 
@@ -966,6 +999,8 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     const ctx = canvas.getContext("2d")!;
     const s = state.current;
     s.font = getComputedStyle(wrap).fontFamily || s.font;
+    const stone = (s.stone ??= new StoneGround());
+    stone.attach(groundRef.current!);
     // A web font that arrives later changes every width that was measured before.
     let alive = true;
     document.fonts?.ready.then(() => {
@@ -1030,6 +1065,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
 
     return () => {
       alive = false;
+      stone.detach();
       s.wake = () => {};
       cancelAnimationFrame(s.raf);
       s.raf = 0;
@@ -1277,6 +1313,7 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
 
   return (
     <div ref={wrapRef} className={fixed ? `${styles.wrap} ${styles.ambient}` : styles.wrap}>
+      <canvas ref={groundRef} className={styles.stone} aria-hidden="true" />
       <canvas
         ref={canvasRef}
         className={styles.canvas}

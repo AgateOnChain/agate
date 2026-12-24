@@ -120,3 +120,24 @@ export function firstFit(places: { free: boolean; whole: boolean; near?: boolean
   const far = among(false);
   return far >= 0 ? far : among(true);
 }
+
+/** Whether the straight line between two points runs through a box. */
+export function crosses(a: { x: number; y: number }, b: { x: number; y: number }, box: Box): boolean {
+  // The part of the line, from 0 at `a` to 1 at `b`, that lies between both pairs of sides.
+  let from = 0;
+  let to = 1;
+  for (const [start, step, low, high] of [
+    [a.x, b.x - a.x, box.x0, box.x1],
+    [a.y, b.y - a.y, box.y0, box.y1],
+  ]) {
+    if (step === 0) {
+      if (start < low || start > high) return false;
+      continue;
+    }
+    const t0 = (low - start) / step;
+    const t1 = (high - start) / step;
+    from = Math.max(from, Math.min(t0, t1));
+    to = Math.min(to, Math.max(t0, t1));
+  }
+  return from <= to;
+}

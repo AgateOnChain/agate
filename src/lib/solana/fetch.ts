@@ -136,8 +136,8 @@ export async function getAccount(address: string, opts: Opts = {}): Promise<Acco
   return summarise(address, res.value);
 }
 
-/** One request for up to 100 addresses. Used to tell wallets from program-owned accounts. */
-export async function getAccounts(addresses: string[], opts: Opts = {}): Promise<Record<string, AccountSummary>> {
+/** One request for up to 100 addresses. Used to tell wallets from program-owned accounts. `fresh` asks a node even when an answer is cached. */
+export async function getAccounts(addresses: string[], opts: Opts & { fresh?: boolean } = {}): Promise<Record<string, AccountSummary>> {
   const out: Record<string, AccountSummary> = {};
   const unique = [...new Set(addresses)];
   for (let i = 0; i < unique.length; i += 100) {
@@ -145,7 +145,7 @@ export async function getAccounts(addresses: string[], opts: Opts = {}): Promise
     const res = await rpc<{ value: (RawAccount | null)[] }>(
       "getMultipleAccounts",
       [chunk, { encoding: "jsonParsed", commitment: "finalized" }],
-      { ttl: TTL.account, signal: opts.signal },
+      { ttl: opts.fresh ? 0 : TTL.account, signal: opts.signal },
     );
     chunk.forEach((a, j) => (out[a] = summarise(a, res.value[j] ?? null)));
   }

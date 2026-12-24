@@ -1,34 +1,39 @@
 /*
- * Agate design tokens: paper and ink.
+ * Agate design tokens: the colours of a cut agate.
  *
- * Pages are white with black type, hairlines and square corners. The hero and
- * the footer are "night": the same system with the two tones swapped.
- * Colour is kept for meaning only: green is value arriving, red is supply
- * destroyed, teal marks what a program holds. Everything else is ink.
+ * Pages lie on a warm, pale layer of the stone, with type in its darkest brown, hairlines and square
+ * corners. The hero and the footer are "night": the dark inside of the stone, with light type.
+ * The networks lie on --ground, the deeper apricot around the stone.
+ * Green, red and teal keep their meaning everywhere: value arriving or bought, supply destroyed or
+ * sold, and what a program holds. Everything else is brown, orange or cream.
  */
 :root,
 .paper {
-  --bg: #ffffff;
-  --bg-2: #f5f6f4;
-  --bg-3: #eceeeb;
-  --bg-4: #e2e6e3;
-  --fg: #0b0b0c;
-  --fg-2: #4d5553;
-  --fg-3: #6a7370;
-  --hair: #e1e5e3;
-  --hair-strong: #c4cbc8;
+  --bg: #fbe6cd;
+  --bg-2: #f7d8b5;
+  --bg-3: #f2c99d;
+  --bg-4: #ebb987;
+  --fg: #2e0f09;
+  --fg-2: #613022;
+  --fg-3: #774131;
+  --hair: #ecc59d;
+  --hair-strong: #cc9468;
 
-  /* The filled control: ink on paper, white at night. */
-  --solid: #0b0b0c;
-  --solid-hover: #2a2d2c;
-  --on-solid: #ffffff;
+  /* The filled control: dark stone on a light page, cream at night. */
+  --solid: #34100a;
+  --solid-hover: #6a2212;
+  --on-solid: #fff3e0;
 
-  --in: #0b7a55;
-  --in-wash: #e7f4ee;
-  --burn: #c9432a;
-  --burn-wash: #fbece7;
-  --held: #3c787e;
-  --held-wash: #e8f1f2;
+  /* The bright layers, for marks and pictures. Not for small text. */
+  --fire: #c8431d;
+  --amber: #ec8640;
+
+  --in: #0d5638;
+  --in-wash: #d9e4bf;
+  --burn: #a02409;
+  --burn-wash: #f8c4a4;
+  --held: #245a5e;
+  --held-wash: #d5dcc8;
 
   color-scheme: light;
 }
@@ -39,30 +44,52 @@
 }
 
 .night {
-  --bg: #0b0b0c;
-  --bg-2: #141516;
-  --bg-3: #1e2021;
-  --bg-4: #2a2d2e;
-  --fg: #ffffff;
-  --fg-2: #a9b0ae;
-  --fg-3: #8b9592;
-  --hair: rgba(255, 255, 255, 0.13);
-  --hair-strong: rgba(255, 255, 255, 0.28);
+  --bg: #2b0a06;
+  --bg-2: #3a110a;
+  --bg-3: #4b180e;
+  --bg-4: #602213;
+  --fg: #fff3e0;
+  --fg-2: #e9c3a2;
+  --fg-3: #cd9c82;
+  --hair: rgba(255, 224, 190, 0.16);
+  --hair-strong: rgba(255, 224, 190, 0.34);
 
-  --solid: #ffffff;
-  --solid-hover: #e2e8e6;
-  --on-solid: #0b0b0c;
+  --solid: #fff3e0;
+  --solid-hover: #f9d3a0;
+  --on-solid: #2b0a06;
 
-  --in: #3fcf8e;
-  --in-wash: rgba(63, 207, 142, 0.14);
-  --burn: #f0694c;
-  --burn-wash: rgba(240, 105, 76, 0.16);
-  --held: #86bcc1;
-  --held-wash: rgba(134, 188, 193, 0.16);
+  --fire: #e0602a;
+  --amber: #f3ab62;
+
+  --in: #7fe3a6;
+  --in-wash: rgba(127, 227, 166, 0.14);
+  --burn: #ff8f66;
+  --burn-wash: rgba(255, 143, 102, 0.17);
+  --held: #9fd3cf;
+  --held-wash: rgba(159, 211, 207, 0.15);
 
   background: var(--bg);
   color: var(--fg);
   color-scheme: dark;
+}
+
+/* What a network lies on. The same colours as GROUND in src/lib/agate/palette.ts. */
+.ground {
+  --bg: #f2ab78;
+  --bg-2: #efa06a;
+  --bg-3: #ea955c;
+  --bg-4: #e4894e;
+  --fg: #2e0f09;
+  --fg-2: #57210f;
+  --fg-3: #632a18;
+  --hair: #dc8f5b;
+  --hair-strong: #b2653a;
+  --in: #0d4a2d;
+  --burn: #8a1c0a;
+  --held: #1d4c50;
+
+  background: var(--bg);
+  color: var(--fg);
 }
 
 :root {

@@ -24,6 +24,8 @@ export interface AccountRef {
   account: string;
   /** Its owner according to the transfer it appeared in. */
   owner: string;
+  /** Slot of the latest loaded transfer that touched it. */
+  moved: number;
 }
 
 export interface BalanceRow {
@@ -36,32 +38,37 @@ export interface BalanceRow {
 
 /** The token accounts of the addresses drawn in the network, the ones that moved the most first. */
 export function accountsToRead(net: TokenNetwork, txs: ActivityTx[], limit: number): AccountRef[] {
-  const seen = new Set<string>();
-  const list: AccountRef[] = [];
-  const add = (account: string | undefined, owner: string | null) => {
-    if (!account || !owner || owner === net.mint || seen.has(account) || !net.nodes.has(owner)) return;
-    seen.add(account);
-    list.push({ account, owner });
+  const seen = new Map<string, AccountRef>();
+  const add = (account: string | undefined, owner: string | null, slot: number) => {
+    if (!account || !owner || owner === net.mint || !net.nodes.has(owner)) return;
+    const known = seen.get(account);
+    if (known) known.moved = Math.max(known.moved, slot);
+    else seen.set(account, { account, owner, moved: slot });
   };
   for (const tx of txs) {
     if (tx.status !== "success") continue;
     for (const m of tx.movements) {
       if (m.asset !== net.mint) continue;
-      add(m.fromAccount, m.from);
-      add(m.toAccount, m.to);
+      add(m.fromAccount, m.from, tx.slot);
+      add(m.toAccount, m.to, tx.slot);
     }
   }
   const moved = (owner: string) => {
     const n = net.nodes.get(owner)!;
     return n.received + n.sent;
   };
-  list.sort((a, b) => {
+  const list = [...seen.values()].sort((a, b) => {
     const x = moved(a.owner);
     const y = moved(b.owner);
     if (x !== y) return x > y ? -1 : 1;
     return a.account < b.account ? -1 : a.account > b.account ? 1 : 0;
   });
   return list.slice(0, Math.max(0, limit));
+}
+
+/** Accounts whose balance is not known any more: never read, or read before the latest transfer that touched them. `read` holds that transfer's slot at the time. */
+export function accountsDue(wanted: AccountRef[], read: ReadonlyMap<string, number>): string[] {
+  return wanted.filter((w) => (read.get(w.account) ?? -1) < w.moved).map((w) => w.account);
 }
 
 /** What the node said about the accounts that were asked for. Anything that is not an account of this token is left out. */
@@ -77,7 +84,7 @@ export function readBalances(mint: string, summaries: Record<string, AccountSumm
 }
 
 /** Balance per owner, in base units. An owner none of whose accounts was answered is left out: its balance is not known. */
-export function balancesByOwner(wanted: AccountRef[], answer: Record<string, BalanceRow>): Record<string, bigint> {
+export function balancesByOwner(wanted: Pick<AccountRef, "account" | "owner">[], answer: Record<string, BalanceRow>): Record<string, bigint> {
   const out: Record<string, bigint> = {};
   for (const { account, owner } of wanted) {
     const row = answer[account];
