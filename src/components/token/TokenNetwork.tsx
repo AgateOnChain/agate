@@ -55,7 +55,6 @@ interface Props {
   /** The loaded activity of the mint. */
   slice: Slice | undefined;
   meta: Meta;
-  keyed: boolean;
   /** What came in while the page was open. */
   arrived: Arrived;
   /** Called with true while a replay runs or stands still in the middle: new transactions wait until it is over. */
@@ -68,7 +67,7 @@ interface Props {
  * A token as a network: the token in the middle, around it the accounts programs control,
  * the owners of the largest accounts and every address that moved it in the loaded transactions.
  */
-export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, keyed, onLoadMore, onRetry }: Props) {
+export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onLoadMore, onRetry }: Props) {
   const router = useRouter();
   const compact = useCompact();
   const reduced = useReducedMotion();
@@ -121,7 +120,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
   // Built once to learn which token accounts are in the picture, then again with what they hold.
   const base = useMemo(() => buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: listed, balances: NO_BALANCES, cap }), [mint, txs, names.kinds, listed, cap]);
   const wanted = useMemo(() => accountsToRead(base, txs, BALANCE_ACCOUNTS_MAX), [base, txs]);
-  const { balances, failed: balancesFailed } = useTokenBalances(mint, wanted);
+  const { balances } = useTokenBalances(mint, wanted);
   // The creation block is read once the picture has its first transfers, so the two do not compete for the provider.
   const launch = useLaunch(mint, (slice?.pages ?? 0) > 0);
   const net = useMemo(
@@ -378,7 +377,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
                   />
                   {firstLoad && (
                     <p className={ex.reading} role="status">
-                      Reading finalized transactions from Solana
+                      Reading transactions from Solana
                     </p>
                   )}
                   {!firstLoad && net.nodes.size === 1 && !failedPage && (
@@ -413,8 +412,6 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
                   view={tokenView}
                   slice={slice}
                   arrived={arrived}
-                  keyed={keyed}
-                  balancesFailed={balancesFailed}
                   conc={conc}
                   holdersError={token?.holdersError ?? tokenError}
                   launch={launch}
@@ -427,8 +424,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
           </div>
 
           <p className={ex.caution}>
-            A percentage is a share of the total supply. A line means finalized transfers of {symbol} were observed between two addresses. It does not show who controls an address. Addresses that traded with the same pool are not
-            connected to each other by that, and nothing here is evidence of common ownership.
+            Percentages are shares of the total supply. A line is an observed transfer of {symbol}. It does not show who controls an address and is not evidence of common ownership.
           </p>
         </div>
       </section>

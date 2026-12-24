@@ -292,7 +292,7 @@ export function TxView({ sig }: { sig: string }) {
     <div className={styles.tx}>
       <div className={`page ${styles.status}`}>
         <p>
-          Solana mainnet, finalized transactions only.
+          Solana mainnet.
           {data ? <span className="num"> Last read {new Date(data.fetchedAt).toISOString().slice(11, 19)} UTC.</span> : null}
         </p>
       </div>
@@ -360,8 +360,8 @@ export function TxView({ sig }: { sig: string }) {
 
       {state.status === "error" && (
         <div className={`page ${styles.state}`} role="alert">
-          <p>{state.error.code === "NOT_FOUND" ? "No finalized transaction with this signature was found on Solana mainnet." : state.error.message}</p>
-          <p className="t-label">A transaction that was sent a moment ago can take a few seconds to be finalized.</p>
+          <p>{state.error.code === "NOT_FOUND" ? "No transaction with this signature was found on Solana mainnet." : state.error.message}</p>
+          <p className="t-label">A transaction that was sent a moment ago can take a few seconds to appear.</p>
           <button type="button" className="btn btn-primary btn-small" onClick={() => setAttempt((n) => n + 1)}>
             Try again
           </button>

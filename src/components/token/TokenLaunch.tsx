@@ -18,10 +18,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 function whyNot(state: LaunchState): string | null {
   const { launch } = state;
   if (!launch || launch.status === "found") return null;
-  if (launch.status === "no-curve") return "Agate reads the creation block of tokens launched on pump.fun. This mint has no bonding-curve account there.";
-  if (launch.status === "too-much-history")
-    return `The bonding-curve account of this token has more history than Agate reads in one go. ${launch.signaturesRead.toLocaleString("en-US")} of its transactions were read and the creation block was not reached.`;
-  return "The oldest block of this token's bonding-curve account does not mint the token, so its creation block could not be established.";
+  return "The creation block of this token could not be found.";
 }
 
 /** The two figures of a creation block: what was bought in it, and what its buyers hold now. */
@@ -60,6 +57,8 @@ export function LaunchSummary({ state, onOpen }: { state: LaunchState; onOpen: (
   const { launch, error, reading } = state;
   const reason = whyNot(state);
   if (!launch && !error && !reading) return null;
+  // A token that was not launched on pump.fun has no such block, so there is nothing to show.
+  if (launch?.status === "no-curve") return null;
   return (
     <div className={ex.block}>
       <h3>Creation block</h3>
@@ -89,12 +88,14 @@ export function LaunchSummary({ state, onOpen }: { state: LaunchState; onOpen: (
   );
 }
 
-/** The long form, under "Who holds": the block, its buyers one by one, and how it was read. */
+/** The long form, under "Who holds": the block, and its buyers one by one. */
 export function LaunchSection({ state, view, onSelect }: { state: LaunchState; view: TokenView; onSelect: (s: TokenSelection | null) => void }) {
   const { launch, error, reading } = state;
   const reason = whyNot(state);
   const block = launch?.block;
   if (!launch && !error && !reading) return null;
+  // A token that was not launched on pump.fun has no such block, so there is nothing to show.
+  if (launch?.status === "no-curve") return null;
   return (
     <div className={ex.block} id={LAUNCH_SECTION_ID}>
       <h3>Creation block</h3>
@@ -128,8 +129,7 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
                 </Link>
               </>
             )}
-            . {count(block.txs, "transaction", "transactions")} of that block named the token&apos;s bonding-curve account
-            {block.failed > 0 ? `, ${block.failed} of them failed` : ""}.
+            .
           </p>
           {block.buyers.length === 0 ? (
             <p className="t-label">Nobody was left with {view.symbol} by the end of that block.</p>
@@ -167,17 +167,10 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
               })}
             </ol>
           )}
-          {launch.capped && <p className="t-label">That block held more transactions than Agate reads. The list can be incomplete.</p>}
-          <ul className={ex.notes}>
-            <li>
-              pump.fun mints a new token into a bonding-curve account derived from the mint. Agate reads the oldest block of that account and adds up, per address, what the block left it with.
-            </li>
-            <li>
-              Buying in the block of the creation takes preparation, such as transactions sent together with it. Launch tools call this share the bundle. It does not show who controls an address, and the
-              buyers are not connected to each other by it.
-            </li>
-            <li>What an address holds now is read from the token account it bought into. It may have passed tokens on to other addresses, which this does not follow.</li>
-          </ul>
+          {launch.capped && <p className="t-label">This list can be incomplete.</p>}
+          <p className="t-label">
+            Launch tools call this share the bundle. Buying in the same block does not show who controls an address, and it does not connect the buyers to each other.
+          </p>
         </>
       )}
     </div>

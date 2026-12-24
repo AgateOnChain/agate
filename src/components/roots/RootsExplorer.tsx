@@ -8,7 +8,7 @@ import { COMPACT_LAYOUT, DESKTOP_LAYOUT, layoutAfter, NOTHING_LAID, type Laid } 
 import { findLookAlikes, sharedEnd, sharedStart } from "@/lib/graph/lookalike";
 import { buildGraph, DEFAULT_FILTERS, edgesOf, kindLabel, type Direction, type GEdge, type GNode, type GraphFilters } from "@/lib/graph/model";
 import { documentedWallet, projectByMint } from "@/lib/registry/projects";
-import { readNote } from "@/lib/solana/coverage";
+import { missingNote } from "@/lib/solana/coverage";
 import { approx, formatCompact, formatUnits, parseUnits, shortAddress, timeAgo, utcStamp } from "@/lib/solana/format";
 import { SOL_ASSET, SOL_DECIMALS } from "@/lib/solana/types";
 import { Address } from "../Address";
@@ -17,7 +17,6 @@ import { assetName, assetSymbol, edgeSummary, nameOf, nodeSub, nodeTitle, orbAcc
 import { TokenNetwork } from "../token/TokenNetwork";
 import { FundingTrace } from "./FundingTrace";
 import { LiveSwitch } from "./LiveSwitch";
-import { GAP_NOTE } from "./notes";
 import { AssetTotals, EdgePanel, PanelHead, type End } from "./panels";
 import { RootsCanvas, type Selection } from "./RootsCanvas";
 import { MAX_EXPANSIONS, useRoots, type Meta, type Slice } from "./useRoots";
@@ -310,7 +309,7 @@ export function RootsExplorer({ id }: { id: string }) {
       {/* --- where the data comes from, and how to read the picture --- */}
       <div className={`page ${styles.status}`}>
         <p>
-          Solana mainnet, finalized transactions only.
+          Solana mainnet.
           {state.fetchedAt ? <span className="num"> Last read {new Date(state.fetchedAt).toISOString().slice(11, 19)} UTC.</span> : null}
         </p>
         <div className={styles.statusActions}>
@@ -386,7 +385,7 @@ export function RootsExplorer({ id }: { id: string }) {
             <Address value={id} full />
           </div>
           {naming.source && <p className="t-label">Name source: {naming.source}</p>}
-          {selfNamed && <p className={`t-label ${styles.selfNamed}`}>Name source: the token&apos;s own metadata. Anyone can give a token any name, so the mint address is what identifies it.</p>}
+          {selfNamed && <p className={`t-label ${styles.selfNamed}`}>Anyone can give a token any name. The mint address is what identifies it.</p>}
           {focusAlike && (
             <p className={styles.alikeLine}>
               {focusAlike.others.length === 1 ? "One address" : `${focusAlike.others.length} addresses`} in the loaded history {focusAlike.others.length === 1 ? "begins and ends" : "begin and end"}{" "}
@@ -485,7 +484,7 @@ export function RootsExplorer({ id }: { id: string }) {
       )}
 
       {account && kind === "mint" && (
-        <TokenNetwork key={id} mint={id} mintInfo={account.account.mint} slice={focusSlice} arrived={arrived} onHold={setHeld} meta={meta} keyed={state.keyedProvider} onLoadMore={() => loadMore(id)} onRetry={() => retry(id)} />
+        <TokenNetwork key={id} mint={id} mintInfo={account.account.mint} slice={focusSlice} arrived={arrived} onHold={setHeld} meta={meta} onLoadMore={() => loadMore(id)} onRetry={() => retry(id)} />
       )}
 
       {hasNetwork && kind !== "mint" && (
@@ -624,7 +623,7 @@ export function RootsExplorer({ id }: { id: string }) {
                     </div>
                     {firstLoad && (
                       <p className={styles.reading} role="status">
-                        Reading finalized transactions from Solana
+                        Reading transactions from Solana
                       </p>
                     )}
                     {!firstLoad && graph.nodes.size === 1 && focusSlice?.status !== "error" && (
@@ -682,7 +681,6 @@ export function RootsExplorer({ id }: { id: string }) {
                     gaps={arrived.gaps}
                     sources={sources}
                     destinations={destinations}
-                    keyed={state.keyedProvider}
                     onLoadMore={() => loadMore(id)}
                     onAsset={(asset) => setFilters((f) => ({ ...f, asset }))}
                   />
@@ -691,8 +689,7 @@ export function RootsExplorer({ id }: { id: string }) {
             </div>
 
             <p className={styles.caution}>
-              A line means finalized transfers were observed between two addresses. It does not show who controls an address, and two connected addresses are not evidence of
-              common ownership.
+              A line is an observed transfer between two addresses. It does not show who controls an address and is not evidence of common ownership.
             </p>
           </div>
         </section>
@@ -723,7 +720,6 @@ function Overview({
   gaps,
   sources,
   destinations,
-  keyed,
   onLoadMore,
   onAsset,
 }: {
@@ -733,11 +729,10 @@ function Overview({
   gaps: number;
   sources: number;
   destinations: number;
-  keyed: boolean;
   onLoadMore: () => void;
   onAsset: (asset: string) => void;
 }) {
-  const cov = slice?.coverage;
+  const missing = missingNote(slice?.coverage, gaps);
   // Until the first page is in, nothing has been counted. A zero would say that something was.
   const waiting = !slice || (slice.status === "loading" && slice.txs.length === 0);
   const count = (n: number) => (waiting ? <span aria-label="Not read yet">…</span> : n);
@@ -758,8 +753,8 @@ function Overview({
           <dd className="num">{count(graph.stats.transactions)}</dd>
         </div>
         <div>
-          <dt>Failed, not counted</dt>
-          <dd className="num">{count(graph.stats.failed)}</dd>
+          <dt>Assets</dt>
+          <dd className="num">{count(graph.assets.length)}</dd>
         </div>
       </dl>
 
@@ -771,8 +766,9 @@ function Overview({
             {slice.status === "loading" ? "Loading older activity" : "Load older activity"}
           </button>
         ) : (
-          slice?.status === "ready" && <p className="t-label">This is the full history of the addresses read.</p>
+          slice?.status === "ready" && !missing && <p className="t-label">This is the full history of the addresses read.</p>
         )}
+        {missing && <p className="t-label">{missing}</p>}
       </div>
 
       {graph.assets.length > 0 && (
@@ -792,15 +788,6 @@ function Overview({
         </div>
       )}
 
-      <div className={styles.block}>
-        <h3>What was read</h3>
-        <ul className={styles.notes}>
-          <li>Finalized transactions on Solana mainnet, read through {keyed ? "a keyed RPC provider" : "public RPC endpoints, which are slow and rate limited"}.</li>
-          {cov && readNote(cov) && <li>{readNote(cov)}</li>}
-          {cov && cov.unavailable > 0 && <li>{cov.unavailable} transactions could not be loaded from the provider and are not shown.</li>}
-          {gaps > 0 && <li>{GAP_NOTE}</li>}
-        </ul>
-      </div>
       <p className="t-label">Select an address or a line for its transfers. Double-click an address to follow it further.</p>
     </div>
   );
@@ -1158,8 +1145,8 @@ function Transactions({ slice, meta, focus, token }: { slice: Slice; meta: Meta;
       </h2>
       <p className="t-support">
         {token
-          ? "Newest first. The amount is the largest single transfer of this token in the transaction, so the steps of one swap are not added up."
-          : "Newest first. The change is what this address held after the transaction compared with before, network fee included when it paid it."}
+          ? "Newest first, each with its largest transfer of this token."
+          : "Newest first, each with what it changed for this address."}
       </p>
       <ul className={`rows ${styles.txList}`}>
         {slice.txs.slice(0, shown).map((tx) => {

@@ -202,7 +202,7 @@ export default function Page() {
             say whose decision it was. The lines of a purchase are green, those of a sale red, and transfers that were no trade are pale.
           </li>
           <li>What an address holds now is read from the token accounts that appear in the loaded transfers. It can hold more in an account that did not appear there. A closed account counts as empty.</li>
-          <li>The picture has room for a limited number of addresses. The ones that moved the least are left out, and the panel says how many.</li>
+          <li>The picture has room for a limited number of addresses. The ones that moved the least are left out. Failed transactions move nothing and are not counted.</li>
         </ul>
         <p>
           <strong>Two addresses that traded with the same pool are not connected to each other by that.</strong> Their lines meet at the pool because that is where the token came from.
@@ -216,7 +216,7 @@ export default function Page() {
         <ul>
           <li>The share bought is measured against the supply minted in the creation. The share held now is measured against today&apos;s supply, from the token accounts the buyers bought into.</li>
           <li>An address that bought and sold again within the block counts with what it kept. Failed transactions are counted and move nothing.</li>
-          <li>A token that was not launched on pump.fun has no such account, and the panel says so. So does a bonding-curve account with more history than Agate reads in one go.</li>
+          <li>A token that was not launched on pump.fun has no such account, so the panel leaves this part out. A bonding-curve account with more history than Agate reads in one go is reported as not found.</li>
         </ul>
         <p>
           <strong>Buying in the block of the creation takes preparation, which is why launch tools call this share the bundle. It does not show who controls an address.</strong> The buyers are not connected to each other

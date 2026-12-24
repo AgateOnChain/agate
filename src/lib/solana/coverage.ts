@@ -48,18 +48,11 @@ export function addCoverage(sofar: Coverage | null, page: PageCoverage): Coverag
 }
 
 /**
- * Says in words which addresses a history was read from. Null for an address without token accounts,
- * where the address itself is all there is to read.
+ * The one sentence a reader gets when something is missing from a picture, and null when nothing is.
+ * How a history is read is explained in the docs. `gaps` counts the times new transactions came faster than they were read.
  */
-export function readNote(c: Coverage): string | null {
-  const total = c.tokenAccounts;
-  if (total === null) return "Only the address itself. Its token accounts could not be listed, so incoming token transfers can be missing.";
-  if (total === 0) return null;
-  const read = Math.min(c.tokenAccountsScanned, total);
-  if (read === 0) {
-    const which = total === 1 ? "not its one token account" : `none of its ${total} token accounts`;
-    return `Only the address itself, ${which}. Incoming token transfers can be missing.`;
-  }
-  if (read === total) return total === 1 ? "The address itself and its one token account." : `The address itself and all ${total} of its token accounts.`;
-  return `The address itself and ${read} of its ${total} token accounts. Incoming token transfers to the other accounts can be missing.`;
+export function missingNote(c: Coverage | null | undefined, gaps = 0): string | null {
+  if (gaps > 0 || (c && c.unavailable > 0)) return "Some transactions could not be loaded and are missing here.";
+  if (c && (c.tokenAccounts === null || c.tokenAccountsScanned < c.tokenAccounts)) return "Some incoming token transfers can be missing.";
+  return null;
 }

@@ -13,12 +13,12 @@ export function LiveSwitch({ on, held, arrived, onChange }: { on: boolean; held:
       onClick={() => onChange(!on)}
       title={
         !on
-          ? "New transactions are not added. Press to add them as they are finalized."
+          ? "New transactions are not added. Press to add them as they arrive."
           : held
             ? "New transactions wait until all transfers are shown again."
             : waits
               ? "The provider is busy. Agate keeps trying, with longer pauses."
-              : "New transactions are added as they are finalized. Press to stop."
+              : "New transactions are added as they arrive. Press to stop."
       }
     >
       <i aria-hidden="true" />

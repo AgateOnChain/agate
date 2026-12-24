@@ -112,7 +112,6 @@ export function EdgePanel({ edge, from, to, meta, onClose }: { edge: GEdge; from
           </button>
         )}
       </div>
-      <p className="t-label">All transfers listed here are from finalized, successful transactions.</p>
     </div>
   );
 }

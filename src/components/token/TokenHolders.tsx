@@ -62,7 +62,7 @@ export function TokenHolders({ token }: { token: TokenReading }) {
         </div>
       </dl>
       <p className={styles.basis}>
-        Shares of the total supply, from the {reading.holders.length} largest token accounts, merged per owner.{reading.holding !== null && ` ${reading.holding.toLocaleString("en-US")} accounts hold some of this token.`} An account held by a program, such as a pool or a vault, usually holds tokens for many people.
+        {reading.holding !== null && `${reading.holding.toLocaleString("en-US")} accounts hold some of this token. `}A pool or a vault usually holds tokens for many people.
       </p>
 
       <ol className={styles.owners}>

@@ -16,7 +16,7 @@ export function TokenSections({ token, large }: { token: TokenReading; large?: b
           What the mint allows
         </h2>
         <p className={styles.intro}>
-          Read from the mint account. Agate lists what each rule allows and who holds it, and gives no score. Whether a power matters depends on the token: a regulated stablecoin keeps several of them on purpose.
+          What each rule allows, and who can use it.
         </p>
         <div className={styles.ruled}>
           <TokenRules rules={token.mint.rules} labels={token.labels} />

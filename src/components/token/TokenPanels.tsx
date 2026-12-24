@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { kindLabel, type GEdge } from "@/lib/graph/model";
-import { readNote } from "@/lib/solana/coverage";
+import { missingNote } from "@/lib/solana/coverage";
 import { formatCompact, formatUnits, shareText, timeAgo, utcStamp } from "@/lib/solana/format";
 import type { Concentration, HolderGroup } from "@/lib/token/holders";
 import type { TokenNode } from "@/lib/token/network";
 import { Address } from "../Address";
 import { nameOf, orbAccount, solscanAccount } from "../roots/naming";
 import { PanelHead } from "../roots/panels";
-import { GAP_NOTE } from "../roots/notes";
 import type { Arrived, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
@@ -36,8 +35,6 @@ export function TokenOverview({
   view,
   slice,
   arrived,
-  keyed,
-  balancesFailed,
   conc,
   holdersError,
   launch,
@@ -48,8 +45,6 @@ export function TokenOverview({
   view: TokenView;
   slice: Slice | undefined;
   arrived: Arrived;
-  keyed: boolean;
-  balancesFailed: boolean;
   /** The largest owners. Null while they are being read, and when that failed: then `holdersError` says why. */
   conc: Concentration | null;
   holdersError: string | null;
@@ -59,19 +54,17 @@ export function TokenOverview({
   onOpenLaunch: () => void;
 }) {
   const { net, symbol, decimals } = view;
-  const cov = slice?.coverage;
-  const drawn = net.nodes.size - 1;
+  const missing = missingNote(slice?.coverage, arrived.gaps);
   // Before the first page is in, nothing is known. That is not the same as nothing.
   const waiting = !slice || (slice.status === "loading" && slice.txs.length === 0);
   const count = (n: number) => (waiting ? <span aria-label="Not read yet">…</span> : n);
-  const read = [...net.nodes.values()].filter((n) => n.tier !== "core" && n.balance !== null).length;
   return (
     <div className={ex.panelBody}>
       <h2 className={ex.panelTitle}>Overview</h2>
       <dl className={ex.stats}>
         <div>
           <dt>Addresses drawn</dt>
-          <dd className="num">{count(drawn)}</dd>
+          <dd className="num">{count(net.nodes.size - 1)}</dd>
         </div>
         <div>
           <dt>Transfers</dt>
@@ -113,8 +106,9 @@ export function TokenOverview({
             {slice.status === "loading" ? "Loading older activity" : "Load older activity"}
           </button>
         ) : (
-          slice?.status === "ready" && <p className="t-label">This is the full history of this token.</p>
+          slice?.status === "ready" && !missing && <p className="t-label">This is the full history of this token.</p>
         )}
+        {missing && <p className="t-label">{missing}</p>}
       </div>
 
       {net.burned > ZERO && (
@@ -126,34 +120,6 @@ export function TokenOverview({
           </p>
         </div>
       )}
-
-      <div className={ex.block}>
-        <h3>What was read</h3>
-        <ul className={ex.notes}>
-          <li>Finalized transactions on Solana mainnet, read through {keyed ? "a keyed RPC provider" : "public RPC endpoints, which are slow and rate limited"}.</li>
-          {cov && readNote(cov) && <li>{readNote(cov)}</li>}
-          {arrived.gaps > 0 && <li>{GAP_NOTE}</li>}
-          {net.stats.failed > 0 && (
-            <li>
-              {net.stats.failed} failed {net.stats.failed === 1 ? "transaction is" : "transactions are"} not counted.
-            </li>
-          )}
-          {net.hidden > 0 && (
-            <li>
-              {net.hidden} more {net.hidden === 1 ? "address" : "addresses"} moved smaller amounts and {net.hidden === 1 ? "is" : "are"} not drawn.
-            </li>
-          )}
-          {!waiting && (
-            <li>
-              Balances were read for {read} of {drawn} addresses, from the largest accounts of this token and those that appear in the loaded transfers.
-              {balancesFailed ? " The last read failed, so some stay marked as not read." : ""}
-            </li>
-          )}
-          <li>
-            A buyer is an address whose own swap left it with more {symbol}, a seller one it left with less. A purchase a relayer signed for someone else is not counted for either.
-          </li>
-        </ul>
-      </div>
     </div>
   );
 }
@@ -309,7 +275,7 @@ export function HoldersPanel({
             </li>
           </ul>
           <p className="t-label">
-            The crystal in the middle shows these three parts. Counted from the {token?.holders?.holders.length ?? conc.groups.length} largest token accounts, merged per owner. An account a program controls, such as a pool, usually holds tokens for many people.
+            The crystal in the middle shows these three parts. A pool or a vault usually holds tokens for many people.
           </p>
           <div className={ex.block}>
             <h3>Largest owners</h3>
@@ -366,7 +332,7 @@ export function HoldersPanel({
             </button>
           )}
           <p className="t-label">
-            What their token accounts from the loaded transfers hold now. An address can keep more {symbol} in an account that did not appear there.
+            An address can hold more {symbol} in other accounts.
           </p>
         </div>
       )}
@@ -424,14 +390,10 @@ export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenV
               <small>{symbol}</small>
             </p>
             {share && <p className="t-support num">{share} of the total supply</p>}
-            <p className="t-label">
-              {node.rank !== null
-                ? "From the largest token accounts of this token."
-                : `From its token accounts in the loaded transfers. It can keep more ${symbol} in an account that did not appear there.`}
-            </p>
+            {node.rank === null && <p className="t-label">It can hold more {symbol} in other accounts.</p>}
           </>
         ) : (
-          <p className="t-label">Not read. Agate reads the balances of up to 100 token accounts per picture, the heaviest first.</p>
+          <p className="t-label">Not read for this address.</p>
         )}
       </div>
 

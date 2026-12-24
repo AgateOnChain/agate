@@ -44,7 +44,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
         Price
       </h2>
       <p className={tokenStyles.intro}>
-        Read from GeckoTerminal for one pool this token trades in
+        From GeckoTerminal, for one pool this token trades in
         {found && (
           <>
             :{" "}
@@ -53,7 +53,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
             </Link>
           </>
         )}
-        . Another pool can trade at another price. This is a record of past trades, not a forecast.
+        . Past trades, not a forecast.
       </p>
 
       <div className={`${tokenStyles.ruled} ${styles.frame}`} data-state={state}>

@@ -6,11 +6,11 @@ import type { AccountResponse } from "@/app/api/account/[address]/route";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { kindLabel } from "@/lib/graph/model";
 import type { Project } from "@/lib/registry/projects";
+import { missingNote } from "@/lib/solana/coverage";
 import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/format";
 import { SOL_ASSET, type MintInfo } from "@/lib/solana/types";
 import { deriveTreasury, type BurnRow, type ClaimRow, type TreasuryRoles, type TreasuryView, type WalletHistory } from "@/lib/treasury/derive";
 import { allotLines, continuingLines } from "@/lib/treasury/flow";
-import { Address } from "../Address";
 import { IconExternal } from "../icons";
 import { assetSymbol, nameOf, solscanTx } from "../roots/naming";
 import type { Meta } from "../roots/useRoots";
@@ -207,7 +207,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
   const failed = histories.find((h) => h.status === "error");
   const reading = state.reading;
   const exhausted = histories.length > 0 && histories.every(isExhausted);
-  const unavailable = histories.reduce((n, h) => n + h.unavailable, 0);
+  const missing = histories.map((h) => missingNote(h)).find((note) => note !== null) ?? null;
   const ready = view.period.ready;
   const parts = useMemo(() => (ready ? splitParts(project, view) : []), [ready, project, view]);
   const totals = view.totals;
@@ -282,7 +282,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
       {/* --- where the data comes from, and how to read the page --- */}
       <div className={`page ${styles.status}`}>
         <p>
-          Solana mainnet, finalized transactions only.
+          Solana mainnet.
           {state.fetchedAt ? <span className="num"> Last read {new Date(state.fetchedAt).toISOString().slice(11, 19)} UTC.</span> : null}
         </p>
         <button type="button" className="btn btn-quiet btn-small" aria-expanded={guide} aria-controls="treasury-guide" onClick={() => setGuide((v) => !v)}>
@@ -721,44 +721,13 @@ export function TreasuryDashboard({ project }: { project: Project }) {
             )}
           </section>
 
-          {/* --- what was read, and what was not --- */}
+          {/* --- the period on this page, and what is missing from it --- */}
           <section aria-labelledby="read-title">
             <h2 id="read-title" className={styles.sectionTitle}>
-              What was read
+              Period on this page
             </h2>
             <p className="t-support num">{periodText}</p>
-            <ul className={styles.read}>
-              {histories.map((h) => {
-                const stats = view.wallets[h.address];
-                return (
-                  <li key={h.address}>
-                    <span>
-                      <Link href={`/roots/${h.address}`} className="link">
-                        {roleOf(h.address, meta)}
-                      </Link>
-                      <Address value={h.address} />
-                    </span>
-                    <span className="t-label num">
-                      {stats?.counted ?? 0} transactions counted{stats?.failed ? `, ${stats.failed} failed ones left out` : ""}, {h.txs.length} loaded
-                      {isExhausted(h) ? ", nothing older exists" : ""}.{" "}
-                      {h.tokenAccounts === null ? "Its token accounts could not be listed." : h.tokenAccounts > 0 ? `Token accounts read: ${h.tokenAccountsScanned} of ${h.tokenAccounts}.` : ""}
-                      {h.address !== treasury.income
-                        ? ""
-                        : h.tokenAccounts === null
-                          ? " Tokens sent to them are not listed."
-                          : h.tokenAccountsScanned < h.tokenAccounts
-                            ? " Tokens sent to its other token accounts are not listed."
-                            : ""}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            {unavailable > 0 && (
-              <p className={styles.warning}>
-                {unavailable} {unavailable === 1 ? "transaction was" : "transactions were"} listed by the provider but could not be loaded. {unavailable === 1 ? "It is" : "They are"} missing from every total on this page.
-              </p>
-            )}
+            {missing && <p className={styles.warning}>{missing}</p>}
             <p className="t-label">
               The roles of these wallets are stated by {project.name}. Agate reads their transfers. It does not vouch for the roles or for the policy, and it never asks for a signature.
             </p>

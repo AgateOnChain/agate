@@ -41,7 +41,7 @@ function endText(end: TraceEnd, hop: FundingHop | undefined): string {
     case "depth":
       return `Agate stops after ${MAX_TRACE_STEPS} steps. Open this address to trace on from there.`;
     case "no-history":
-      return "This address has no finalized transactions, so nothing can be said about its first SOL.";
+      return "This address has no transactions yet.";
     case "no-incoming":
       return "Its oldest transactions show no SOL arriving from another address.";
     case "too-much-history":

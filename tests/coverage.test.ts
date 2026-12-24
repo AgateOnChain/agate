@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addCoverage, readNote, type PageCoverage } from "@/lib/solana/coverage";
+import { addCoverage, missingNote, type PageCoverage } from "@/lib/solana/coverage";
 
 /** What the first page of a wallet with 15 token accounts reports when 3 of them were read. */
 const first: PageCoverage = { scanned: 4, tokenAccounts: 15, tokenAccountsScanned: 3, tokenAccountsListed: true, unavailable: 0 };
@@ -38,35 +38,29 @@ describe("what was read for an address over several pages", () => {
   });
 });
 
-describe("the sentence on which addresses were read", () => {
-  const of = (tokenAccounts: number | null, tokenAccountsScanned: number) => readNote({ tokenAccounts, tokenAccountsScanned, unavailable: 0 });
+describe("the one sentence a reader gets when something is missing", () => {
+  const of = (tokenAccounts: number | null, tokenAccountsScanned: number, unavailable = 0, gaps = 0) => missingNote({ tokenAccounts, tokenAccountsScanned, unavailable }, gaps);
 
-  it("names how many token accounts were read and warns about the others", () => {
-    expect(of(15, 3)).toBe("The address itself and 3 of its 15 token accounts. Incoming token transfers to the other accounts can be missing.");
-  });
-
-  it("does not warn when every token account was read", () => {
-    expect(of(3, 3)).toBe("The address itself and all 3 of its token accounts.");
-    expect(of(1, 1)).toBe("The address itself and its one token account.");
-  });
-
-  it("warns when none was read", () => {
-    expect(of(4, 0)).toBe("Only the address itself, none of its 4 token accounts. Incoming token transfers can be missing.");
-    expect(of(1, 0)).toBe("Only the address itself, not its one token account. Incoming token transfers can be missing.");
-  });
-
-  it("warns when the token accounts could not be listed", () => {
-    expect(of(null, 0)).toBe("Only the address itself. Its token accounts could not be listed, so incoming token transfers can be missing.");
-  });
-
-  it("says nothing for an address without token accounts", () => {
+  it("says nothing when everything was read", () => {
+    expect(of(3, 3)).toBeNull();
     expect(of(0, 0)).toBeNull();
   });
 
-  it("still shows the first page's count after older pages were added", () => {
-    const first: PageCoverage = { scanned: 4, tokenAccounts: 15, tokenAccountsScanned: 3, tokenAccountsListed: true, unavailable: 0 };
-    const older: PageCoverage = { scanned: 4, tokenAccounts: 0, tokenAccountsScanned: 3, tokenAccountsListed: true, unavailable: 0 };
-    const sofar = addCoverage(addCoverage(addCoverage(null, first), older), older);
-    expect(readNote(sofar)).toContain("3 of its 15 token accounts");
+  it("says nothing before anything was read", () => {
+    expect(missingNote(undefined, 0)).toBeNull();
+  });
+
+  it("warns when token accounts were left out or could not be listed", () => {
+    expect(of(15, 3)).toBe("Some incoming token transfers can be missing.");
+    expect(of(null, 0)).toBe("Some incoming token transfers can be missing.");
+  });
+
+  it("warns when transactions could not be loaded or came too fast", () => {
+    expect(of(3, 3, 2)).toBe("Some transactions could not be loaded and are missing here.");
+    expect(of(3, 3, 0, 1)).toBe("Some transactions could not be loaded and are missing here.");
+  });
+
+  it("names the missing transactions first when both apply", () => {
+    expect(of(15, 3, 1)).toBe("Some transactions could not be loaded and are missing here.");
   });
 });
