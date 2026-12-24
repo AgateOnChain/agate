@@ -39,7 +39,7 @@ describe("the places that speak for Agate", () => {
   });
 
   it("publishes the accounts opened under Agate's own name", () => {
-    expect(officialPlaces().github.href).toMatch(/^https:\/\/github\.com\/AgateOnChain(\/agate)?$/);
+    expect(officialPlaces().github.href).toBe("https://github.com/AgateOnChain/agate");
     expect(officialPlaces().x.href).toBe("https://x.com/AgateOnChain");
   });
 
