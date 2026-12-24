@@ -40,9 +40,9 @@ describe("joining the newest page to what is loaded", () => {
     expect(joinNewest(list("e", "d", "c"), list("f", "e", "c")).txs.map((t) => t.sig)).toEqual(["f", "e", "d", "c"]);
   });
 
-  it("never loses or repeats a transaction", () => {
+  it("never loses or repeats a transaction", async () => {
     const sigs = fc.uniqueArray(fc.string({ minLength: 1, maxLength: 4 }), { maxLength: 30 });
-    fc.assert(
+    await fc.assert(
       fc.property(sigs, sigs, (a, b) => {
         const { txs, added } = joinNewest(a.map(tx), b.map(tx));
         const out = txs.map((t) => t.sig);

@@ -108,8 +108,8 @@ describe("the count of calls to the market source", () => {
     expect(budget.wait()).toBe(50);
   });
 
-  it("never lets more calls out in any minute than it was given, and holds none back without need", () => {
-    fc.assert(
+  it("never lets more calls out in any minute than it was given, and holds none back without need", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 6 }), fc.array(fc.integer({ min: 0, max: 25_000 }), { minLength: 1, maxLength: 80 }), (perMinute, gaps) => {
         const { state, send } = setup(perMinute);
         const sent: number[] = [];

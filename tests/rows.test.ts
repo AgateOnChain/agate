@@ -17,8 +17,8 @@ describe("spreadRows", () => {
     expect(spreadRows([{ at: 0, room: 20 }, { at: 0, room: 20 }, { at: 200, room: 20 }])).toEqual([-10, 10, 200]);
   });
 
-  it("never lets two rows overlap, and keeps their order", () => {
-    fc.assert(
+  it("never lets two rows overlap, and keeps their order", async () => {
+    await fc.assert(
       fc.property(rowsOf, (rows) => {
         const out = spreadRows(rows);
         const order = rows.map((_, i) => i).sort((a, b) => out[a] - out[b]);
@@ -31,8 +31,8 @@ describe("spreadRows", () => {
     );
   });
 
-  it("keeps the rows where they are on average", () => {
-    fc.assert(
+  it("keeps the rows where they are on average", async () => {
+    await fc.assert(
       fc.property(rowsOf, (rows) => {
         const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
         expect(sum(spreadRows(rows))).toBeCloseTo(sum(rows.map((r) => r.at)), 5);

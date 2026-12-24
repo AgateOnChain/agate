@@ -49,8 +49,8 @@ describe("what a map asks of its stone", () => {
     expect(groundAsk(46, [row("hub", 132), row("active", 349), row("holder", 255), row("active", 326)])).toEqual({ core: 46, calm: 255, edge: [326, 349] });
   });
 
-  it("holds every address inside the rim", () => {
-    fc.assert(
+  it("holds every address inside the rim", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.record({ ring: fc.constantFrom("hub" as const, "holder" as const, "active" as const), radius: fc.integer({ min: 76, max: 700 }) }), { minLength: 1 }), (placed) => {
         const g = groundRadii(groundAsk(46, placed));
         const far = Math.max(...placed.filter((p) => p.ring === "active").map((p) => p.radius), 0);
@@ -80,8 +80,8 @@ describe("the bands of a stone", () => {
     .record({ core: fc.constantFrom(30, 46), calm: fc.integer({ min: 0, max: 320 }), at: fc.integer({ min: 0, max: 400 }), rows: fc.integer({ min: 0, max: 300 }), alone: fc.boolean() })
     .map((r) => groundRadii({ core: r.core, calm: r.calm, edge: r.alone ? null : [r.at, r.at + r.rows] }));
 
-  it("follow each other without a gap from the core to the rim", () => {
-    fc.assert(
+  it("follow each other without a gap from the core to the rim", async () => {
+    await fc.assert(
       fc.property(radii, fc.integer(), (g, seed) => {
         const bands = stoneBands(g, seed);
         expect(bands[0].from).toBe(g.core);
@@ -101,8 +101,8 @@ describe("the bands of a stone", () => {
     expect(b.map((x) => x.colour)).toEqual(a.map((x) => x.colour));
   });
 
-  it("keep the inside dark enough for the lines and names that are drawn on it", () => {
-    fc.assert(
+  it("keep the inside dark enough for the lines and names that are drawn on it", async () => {
+    await fc.assert(
       fc.property(fc.integer(), (seed) => {
         const g = groundRadii({ core: 46, calm: 232, edge: [326, 326] });
         const dark = stoneBands(g, seed).filter((b) => b.to <= g.calm || (b.from >= g.track![0] && b.to <= g.track![1]));
@@ -127,8 +127,8 @@ describe("the bands of a stone", () => {
 });
 
 describe("where a point lies on the stone", () => {
-  it("undoes the outline, so a place on a band has the band's radius in every direction", () => {
-    fc.assert(
+  it("undoes the outline, so a place on a band has the band's radius in every direction", async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.double({ min: 0, max: Math.PI * 2, noNaN: true }), fc.integer({ min: 10, max: 500 }), (seed, theta, radius) => {
         const shape = stoneShape(seed);
         const r = radius * bandRadius(shape, 1, theta);
