@@ -1,13 +1,13 @@
 import { STONE_COLOURS } from "@/lib/agate/palette";
 import { markOf, markPaths, seedOf } from "@/lib/agate/shape";
 
-const { dark, glow } = STONE_COLOURS;
-/** Bands from the rim inwards. Neighbours always differ, and every one stands out from the pale page. */
+const { glow, pale } = STONE_COLOURS;
+/** Bands from the rim inwards. Neighbours always differ, and every one stands out from the dark page. */
 const COLOURS = [
-  [dark[4], glow[2], dark[0], glow[4]],
-  [glow[1], dark[2], glow[3], dark[0]],
-  [dark[1], glow[4], glow[0], glow[2]],
-  [glow[2], dark[0], glow[4], dark[3]],
+  [glow[4], glow[1], pale[1]],
+  [glow[2], glow[5], glow[3]],
+  [glow[1], glow[4], glow[2]],
+  [glow[5], glow[2], pale[0]],
 ];
 
 interface Props {

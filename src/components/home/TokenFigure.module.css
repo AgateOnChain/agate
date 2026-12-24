@@ -36,13 +36,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--aside);
   align-items: stretch;
-  border-bottom: 1px solid var(--hair);
 }
 
 .picture {
   position: relative;
   height: 580px;
   min-width: 0;
+  border-radius: var(--r-panel);
+  overflow: hidden;
 }
 
 /* The canvas fills its parent by height. This box has one in every browser, however the picture got its own. */
@@ -61,7 +62,8 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   width: fit-content;
-  padding: 7px 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
   background: #2b0a06;
   color: #fff3e0;
   font-size: var(--size-label);
@@ -148,8 +150,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 6px 0 28px 32px;
-  border-left: 1px solid var(--hair);
+  padding: 6px 0 12px 32px;
 }
 
 .head {

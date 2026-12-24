@@ -1,10 +1,15 @@
 /* The route lies on the same ground as every network. */
 .route {
-  padding: 24px clamp(16px, 2.2vw, 28px) 28px;
+  min-width: 0;
+  padding: clamp(20px, 2.1vw, 28px);
+  border-radius: var(--r-tile);
 }
 
 .facts {
-  border-top: 1px solid var(--fg);
+  padding: 6px clamp(18px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .facts > div {
@@ -12,8 +17,11 @@
   grid-template-columns: minmax(140px, 0.32fr) minmax(0, 1fr);
   align-items: baseline;
   gap: 4px 32px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--hair);
+  padding: 15px 0;
+}
+
+.facts > div + div {
+  border-top: 1px solid var(--hair);
 }
 
 .facts dt {
@@ -37,7 +45,51 @@
   color: var(--fg-2);
 }
 
+/* --- the same in short, four facts side by side --------------------------- */
+
+.brief {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-tile);
+}
+
+.brief > div {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+}
+
+.brief dt {
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.brief dd {
+  margin-top: 4px;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.brief small {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--size-support);
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--fg-2);
+}
+
+@media (max-width: 1000px) {
+  .brief {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 560px) {
+  .brief,
   .facts > div {
     grid-template-columns: 1fr;
   }

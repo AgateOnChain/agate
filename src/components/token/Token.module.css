@@ -30,6 +30,7 @@
   height: 9px;
   border: 1px solid var(--fg);
   transform: translateY(-1px);
+  border-radius: 2px;
 }
 
 .rules > li[data-state="open"] .mark {
@@ -137,7 +138,7 @@
 
 .owners {
   margin-top: 22px;
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
 }
 
 .owners > li {
@@ -283,7 +284,12 @@
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* The last row of a card ends with the card. */
+.rules > li:last-child {
+  border-bottom: 0;
 }
 
 .intro {
@@ -296,7 +302,10 @@
 
 .ruled {
   margin-top: 18px;
-  border-top: 1px solid var(--fg);
+  padding: clamp(4px, 0.6vw, 10px) clamp(18px, 2.1vw, 28px) clamp(14px, 1.6vw, 22px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .reading {

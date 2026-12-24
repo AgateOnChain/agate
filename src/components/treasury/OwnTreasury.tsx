@@ -36,9 +36,34 @@ export function PlannedFlow() {
   );
 }
 
+/** The four things to know before the token exists, for the home page. The treasury page has the whole list. */
+export function LaunchBrief() {
+  const { symbol, plannedLaunch, plannedSplit } = AGATE_TOKEN;
+  const facts = [
+    { term: "Token", value: `$${symbol}`, note: "Not launched. Whatever trades under this name today is not from Agate." },
+    { term: "Contract address", value: "None yet", note: "It is published on this site first. Compare every character." },
+    { term: "Planned launch", value: plannedLaunch?.name ?? "Open", note: plannedLaunch ? "No date is set. Agate is not a partner of the platform." : "The platform is named here once it is chosen." },
+    { term: "Fee split", value: plannedSplit ? "Published" : "Not decided", note: "It is published here before the token launches." },
+  ];
+  return (
+    <dl className={styles.brief}>
+      {facts.map((f) => (
+        <div key={f.term}>
+          <dt>{f.term}</dt>
+          <dd>
+            {f.value}
+            <small>{f.note}</small>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** What is published about the token, and what is not yet. */
 export function LaunchFacts() {
   const split = AGATE_TOKEN.plannedSplit;
+  const place = AGATE_TOKEN.plannedLaunch;
   return (
     <dl className={styles.facts}>
       <div>
@@ -53,6 +78,23 @@ export function LaunchFacts() {
         <dd>
           None yet.
           <small>Anything offered as ${AGATE_TOKEN.symbol} today does not come from this project.</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Planned launch</dt>
+        <dd>
+          {place ? (
+            <a className="link" href={place.url} target="_blank" rel="noopener noreferrer">
+              {place.name}
+            </a>
+          ) : (
+            "Not decided."
+          )}
+          <small>
+            {place
+              ? `Planned since ${place.statedOn}, without a date. It is a place to launch and not a partnership: the platform has not reviewed or endorsed Agate.`
+              : "The platform is named here once it is chosen."}
+          </small>
         </dd>
       </div>
       <div>

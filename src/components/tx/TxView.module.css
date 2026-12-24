@@ -17,7 +17,7 @@
   align-items: end;
   gap: 28px 64px;
   padding: clamp(28px, 2.8vw, 40px) 0 clamp(28px, 2.6vw, 40px);
-  border-bottom: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair-strong);
 }
 
 .identity {
@@ -169,7 +169,7 @@
 }
 
 .parts {
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
 }
 
 .bar + .parts {
@@ -283,7 +283,7 @@
 
 .emptyRow {
   padding: 18px 0;
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
   border-bottom: 1px solid var(--hair);
   color: var(--fg-2);
 }
@@ -295,7 +295,7 @@
 /* --- what moved: one row per movement, sender on the left, receiver on the right --- */
 
 .moves {
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
 }
 
 .moves > li {
@@ -401,7 +401,7 @@
   width: 100%;
   margin-top: 22px;
   border-collapse: collapse;
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
   font-size: 0.9375rem;
 }
 
@@ -435,7 +435,7 @@
 
 .details {
   margin-top: 22px;
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
 }
 
 .details > div {

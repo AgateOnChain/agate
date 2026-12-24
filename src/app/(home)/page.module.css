@@ -1,0 +1,386 @@
+/* A glow behind the top of the page, as if light fell through the stone. */
+.top {
+  position: relative;
+  isolation: isolate;
+}
+
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--nav-height)) 0 auto;
+  height: 900px;
+  background:
+    radial-gradient(60% 62% at 82% 0%, rgba(224, 96, 42, 0.3), transparent 70%),
+    radial-gradient(46% 50% at 12% 6%, rgba(123, 32, 18, 0.42), transparent 72%);
+  pointer-events: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 28px 56px;
+  padding: clamp(44px, 6.4vw, 92px) 0 clamp(32px, 3.6vw, 52px);
+}
+
+.hero h1 {
+  font-size: clamp(2.625rem, 1.05rem + 4.5vw, 4.75rem);
+}
+
+.heroSide > p:first-child {
+  font-size: var(--size-lead);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* --- the tiles under the headline ----------------------------------------- */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(276px, auto));
+  gap: var(--gap-tile);
+}
+
+.stone {
+  grid-column: span 7;
+  grid-row: span 2;
+}
+
+.holders,
+.live {
+  grid-column: span 5;
+}
+
+.ten,
+.commits,
+.safe {
+  grid-column: span 4;
+}
+
+.stone h2 {
+  position: relative;
+  max-width: 9em;
+  font-size: clamp(1.875rem, 1.3rem + 1.9vw, 2.875rem);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+}
+
+.stone > p {
+  position: relative;
+  max-width: 19em;
+  margin-top: 16px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+.stone .search {
+  position: relative;
+  margin-top: auto;
+}
+
+/* The stone runs out of its tile on the right, behind the text. */
+.cut {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: -17%;
+  bottom: 0;
+  width: 76%;
+}
+
+.cut canvas {
+  position: absolute;
+  top: 46%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+/* The field lies on the stone, so it has a solid ground. */
+.search :global(form) label {
+  background: var(--search, #1c0b08);
+}
+
+/* A picture at the right side of a tile, beside its number. */
+.round,
+.stones,
+.shares,
+.week {
+  position: absolute;
+  right: clamp(20px, 2.1vw, 28px);
+  bottom: clamp(20px, 2.1vw, 28px);
+  width: 42%;
+}
+
+.holders .shares {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.round {
+  top: 50%;
+  bottom: auto;
+  width: 118px;
+  height: 118px;
+  transform: translateY(-50%);
+}
+
+.stones {
+  bottom: clamp(62px, 5vw, 74px);
+}
+
+.week {
+  --bars: 92px;
+  width: 44%;
+}
+
+.commits > :global(p) {
+  max-width: 9em;
+}
+
+/* --- sections ------------------------------------------------------------- */
+
+.section {
+  padding-top: var(--gap-section);
+}
+
+.more {
+  margin-top: 20px;
+}
+
+/* --- three answers, joined by a root -------------------------------------- */
+
+.answers {
+  display: grid;
+  gap: 34px;
+}
+
+.answers li {
+  position: relative;
+}
+
+/* The root runs from one tile to the next, and a bead travels along it. */
+.answers li + li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  width: 2px;
+  height: 34px;
+  background: var(--amber);
+}
+
+.answers li + li::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  top: -34px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answers li + li::after {
+    animation: down 2.6s var(--ease-in-out) infinite;
+  }
+
+  .answers li:nth-child(3)::after {
+    animation-delay: 700ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answers li + li::after {
+    top: -22px;
+  }
+}
+
+@keyframes down {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px clamp(24px, 6vw, 96px);
+  min-height: 236px;
+  padding-inline: clamp(20px, 3.4vw, 48px);
+}
+
+.answer p {
+  margin-top: 12px;
+  max-width: 28em;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.motif {
+  justify-self: end;
+  width: min(100%, 340px);
+}
+
+/* --- Agate's own treasury ------------------------------------------------- */
+
+.treasury {
+  display: grid;
+  gap: var(--gap-tile);
+}
+
+/* --- four kinds of statement ---------------------------------------------- */
+
+.method {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-tile);
+}
+
+.method > div {
+  min-height: 232px;
+}
+
+.method dt {
+  text-wrap: balance;
+}
+
+.method dd {
+  margin-top: auto;
+  padding-top: 32px;
+  max-width: 34em;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+/* --- closing --------------------------------------------------------------- */
+
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 32px 48px;
+  padding: clamp(24px, 4vw, 56px);
+}
+
+.closingText {
+  align-self: center;
+  min-width: 0;
+}
+
+.closingText > p {
+  margin-top: 18px;
+  max-width: 26em;
+  color: var(--fg-2);
+}
+
+.closing .search {
+  margin-top: 28px;
+}
+
+@media (max-width: 1000px) {
+  .bento {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(250px, auto);
+  }
+
+  .stone {
+    grid-column: 1 / -1;
+    min-height: 500px;
+  }
+
+  .holders,
+  .live,
+  .ten,
+  .commits {
+    grid-column: span 1;
+  }
+
+  .safe {
+    grid-column: 1 / -1;
+  }
+
+  .closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bento,
+  .method,
+  .answer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bento > * {
+    grid-column: 1;
+  }
+
+  .bento {
+    grid-auto-rows: minmax(224px, auto);
+  }
+
+  .stone {
+    min-height: 520px;
+  }
+
+  .cut {
+    top: 24%;
+    right: -34%;
+    width: 112%;
+  }
+
+  .method > div {
+    min-height: 0;
+  }
+
+  .motif {
+    justify-self: center;
+  }
+
+  .round {
+    width: 84px;
+    height: 84px;
+  }
+
+  /* On a phone the bars stand beside the number, clear of the line of text under both. */
+  .holders .shares {
+    top: 92px;
+    transform: none;
+  }
+
+  .holders .shares > :nth-child(n + 5) {
+    display: none;
+  }
+
+  .stones {
+    bottom: 78px;
+  }
+}

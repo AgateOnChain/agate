@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS, WORDMARK_CAPS } from "@/lib/agate/lettering";
+import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS } from "@/lib/agate/lettering";
 import { BRAND_COLOURS, GROUND, STONE, STONE_COLOURS } from "@/lib/agate/palette";
 import { emblemPaths } from "@/lib/agate/shape";
 import { WORDMARK } from "@/lib/agate/wordmark";
@@ -19,21 +19,21 @@ function tokens(css: string, selector: string): Record<string, string> {
 }
 
 const css = read("src/app/globals.css");
-const paper = tokens(css, ":root,\n.paper {");
-const night = tokens(css, ".night {");
+const night = tokens(css, ":root,\n.night {");
+const paper = tokens(css, "\n.paper {");
 const ground = tokens(css, ".ground {");
 
 describe("colours", () => {
   it("prints on the brand page what the stylesheet uses", () => {
     for (const c of BRAND_COLOURS) {
-      expect(paper[c.token], `${c.name} on light pages`).toBe(c.paper);
-      expect(night[c.token], `${c.name} in dark sections`).toBe(c.night);
+      expect(paper[c.token], `${c.name} on a light tile`).toBe(c.paper);
+      expect(night[c.token], `${c.name} on the dark pages`).toBe(c.night);
     }
   });
 
   it("draws on a canvas with the colours of the stylesheet", () => {
     expect(GROUND).toMatchObject({ plate: ground["--bg"], ink: ground["--fg"], soft: ground["--fg-3"], faint: ground["--hair-strong"], buy: ground["--in"], sell: ground["--burn"] });
-    // Trades have the same green and red on the stone as in the dark sections.
+    // Trades have the same green and red on the stone as on the dark pages.
     expect(STONE).toMatchObject({ plate: STONE_COLOURS.dark[0], label: STONE_COLOURS.pale[0], buy: night["--in"], sell: night["--burn"] });
     expect(STONE_COLOURS.glow).toContain(paper["--fire"]);
     expect(STONE_COLOURS.glow).toContain(paper["--amber"]);
@@ -41,11 +41,10 @@ describe("colours", () => {
 });
 
 describe("lettering", () => {
-  const lines = { WORDMARK, WORDMARK_CAPS, LINE_ROOTS, LINE_FLOWS, LINE_DESCRIPTOR };
+  const lines = { WORDMARK, LINE_ROOTS, LINE_FLOWS, LINE_DESCRIPTOR };
 
   it("holds the lines the brand files show", () => {
     expect(WORDMARK.text).toBe("Agate");
-    expect(WORDMARK_CAPS.text).toBe("AGATE");
     expect(`${LINE_ROOTS.text} ${LINE_FLOWS.text}`).toBe("Follow the roots. See where value flows.");
   });
 
@@ -96,7 +95,7 @@ describe("brand files", () => {
 
   it("include every file the brand page and the manifest link to", () => {
     const linked = [
-      ...[...read("src/app/brand/page.tsx").matchAll(/"(\/brand\/[^"]+)"/g)].map((m) => m[1]),
+      ...[...read("src/app/(app)/brand/page.tsx").matchAll(/"(\/brand\/[^"]+)"/g)].map((m) => m[1]),
       ...[...read("src/components/brand/EmblemPlates.tsx").matchAll(/"(\/brand\/[^"]+)"/g)].map((m) => m[1]),
       ...[...read("src/app/manifest.ts").matchAll(/"(\/icons\/[^"]+)"/g)].map((m) => m[1]),
     ];

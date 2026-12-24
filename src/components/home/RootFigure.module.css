@@ -6,8 +6,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--hair-strong);
 }
 
 .source {
@@ -28,8 +26,10 @@
   padding: 0 13px;
   font-size: 0.875rem;
   color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--hair-strong);
+  background: var(--bg-3);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-weight: 500;
   transition:
     background var(--t-hover) var(--ease-out),
     color var(--t-hover) var(--ease-out),
@@ -71,19 +71,27 @@
   transform: translateY(1px);
 }
 
+/* Two views of one thing, as a switch. */
 .segment {
   display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--bg-3);
 }
 
-.segment button + button {
-  margin-left: -1px;
+.segment button {
+  height: 32px;
+  border-radius: 10px;
+  background: none;
 }
 
 /* --- the drawing --------------------------------------------------------- */
 
 /* The drawing lies on the same ground as every network. */
 .panel {
-  margin-top: 14px;
+  margin-top: 16px;
+  border-radius: var(--r-panel);
   padding: 26px clamp(16px, 2.4vw, 32px) 22px;
 }
 

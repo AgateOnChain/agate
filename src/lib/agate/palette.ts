@@ -4,16 +4,16 @@
  */
 
 /**
- * The colours as the brand page prints them: the value on light pages and in dark sections.
+ * The colours as the brand page prints them: the value on the dark pages and on a light tile.
  * A test compares every value with globals.css, so the page cannot print a colour the site does not use.
  */
 export const BRAND_COLOURS = [
-  { name: "Paper", token: "--bg", paper: "#ffffff", night: "#0b0b0c", use: "The page itself, white or black." },
-  { name: "Ink", token: "--fg", paper: "#0b0b0c", night: "#ffffff", use: "Text, the emblem and filled buttons." },
-  { name: "Fire", token: "--fire", paper: "#c8431d", night: "#e0602a", use: "The bright layers of the stone. Pictures and marks, never small text." },
+  { name: "Ground", token: "--bg", paper: "#fff4e8", night: "#120d0c", use: "The page itself, and the light tile on it." },
+  { name: "Ink", token: "--fg", paper: "#240c07", night: "#fff6ec", use: "Text and the emblem." },
+  { name: "Fire", token: "--fire", paper: "#c8431d", night: "#e0602a", use: "The bright layers of the stone. Tiles, pictures and marks, never small text." },
   { name: "Amber", token: "--amber", paper: "#ec8640", night: "#f3ab62", use: "The lighter layers next to it." },
   { name: "Green", token: "--in", paper: "#0b6b47", night: "#7fe3a6", use: "Bought, value arriving, and read from the chain." },
-  { name: "Red", token: "--burn", paper: "#b02a0c", night: "#ff8f66", use: "Sold, destroyed, or failed." },
+  { name: "Red", token: "--burn", paper: "#a8290d", night: "#ff8f66", use: "Sold, destroyed, or failed." },
   { name: "Teal", token: "--held", paper: "#2a666b", night: "#9fd3cf", use: "Locked, or held by a program." },
 ] as const;
 

@@ -125,3 +125,28 @@ export const IconStepForward = (p: P) => (
     <path d="M4.5 3.5v9L11 8zM12 3.5v9" />
   </Svg>
 );
+export const IconFlame = (p: P) => (
+  <Svg {...p}>
+    <path d="M8.2 2c.4 2.3 3.8 3.6 3.8 7.2A4 4 0 0 1 8 13.4a4 4 0 0 1-4-4.1c0-1.6.8-2.6 1.6-3.4.2 1 .7 1.6 1.4 1.9C6.8 5.8 7 3.6 8.2 2Z" />
+  </Svg>
+);
+export const IconVault = (p: P) => (
+  <Svg {...p}>
+    <rect x="2.5" y="3" width="11" height="9.5" rx="2" />
+    <circle cx="8" cy="7.75" r="2.1" />
+    <path d="M8 5.65v-.9M8 10.75v-.9M10.1 7.75h.9M5 7.75h.9" />
+  </Svg>
+);
+export const IconBook = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.5 11.8V4a1.5 1.5 0 0 1 1.5-1.5h7.5v8H5a1.5 1.5 0 0 0 0 3h7.5v-3" />
+  </Svg>
+);
+export const IconBranch = (p: P) => (
+  <Svg {...p}>
+    <circle cx="4.5" cy="3.7" r="1.5" />
+    <circle cx="4.5" cy="12.3" r="1.5" />
+    <circle cx="11.5" cy="5.7" r="1.5" />
+    <path d="M4.5 5.2v5.6M11.5 7.2c0 2-1.6 2.5-3.5 2.7-1.6.2-3.5.5-3.5 1.2" />
+  </Svg>
+);

@@ -1,6 +1,11 @@
 .footer {
   margin-top: var(--gap-section);
-  padding: 72px 0 36px;
+  padding: 64px 0 36px;
+  border-top: 1px solid var(--hair);
+}
+
+.compact {
+  margin-top: clamp(56px, 6vw, 88px);
 }
 
 .inner {
@@ -25,8 +30,8 @@
 .columns h2 {
   margin-bottom: 14px;
   font-size: var(--size-support);
-  font-weight: 400;
-  color: var(--fg-3);
+  font-weight: 600;
+  color: var(--fg);
 }
 
 .columns li + li {
@@ -35,7 +40,7 @@
 
 .columns a {
   font-size: 0.9375rem;
-  color: var(--fg);
+  color: var(--fg-2);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;

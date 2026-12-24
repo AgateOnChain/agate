@@ -1,20 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { Suspense } from "react";
-import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
-import { NavShell } from "@/components/NavShell";
+import { Geist } from "next/font/google";
 import { SITE_DESCRIPTION, siteOrigin } from "@/lib/site";
 import "./globals.css";
 
-/** For every system without San Francisco. Not preloaded: a device that has its own typeface never fetches this one. */
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  axes: ["opsz"],
-  display: "swap",
-  preload: false,
-});
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
 
 const TITLE = "Agate | Follow the roots of on-chain value";
 
@@ -32,21 +21,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: "#120d0c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body>
-        {/* The navigation reads the current path, which is only known at request time. */}
-        <Suspense fallback={<NavShell />}>
-          <Nav />
-        </Suspense>
-        <main id="main">{children}</main>
-        <Footer />
-      </body>
+    <html lang="en" className={geist.variable}>
+      <body>{children}</body>
     </html>
   );
 }

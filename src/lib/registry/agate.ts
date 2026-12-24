@@ -19,6 +19,14 @@ export interface PlannedSplit {
   parts: { label: string; percent: number; burns?: boolean }[];
 }
 
+/** Where the token is meant to launch, as the founder has decided it. A plan and not a partnership. */
+export interface PlannedLaunch {
+  name: string;
+  url: string;
+  /** The day it was decided, as text for the page. */
+  statedOn: string;
+}
+
 export interface Launch {
   mint: string;
   decimals: number;
@@ -41,6 +49,8 @@ export const AGATE_TOKEN: {
   summary: string;
   /** Null while the split is undecided. The pages then say so and draw no shares. */
   plannedSplit: PlannedSplit | null;
+  /** Null while the place is open. */
+  plannedLaunch: PlannedLaunch | null;
   /** Null until the token exists. */
   launch: Launch | null;
 } = {
@@ -49,6 +59,7 @@ export const AGATE_TOKEN: {
   symbol: "AGATE",
   summary: "On-chain intelligence for Solana: wallet connections, token movements and treasury activity.",
   plannedSplit: null,
+  plannedLaunch: null,
   launch: null,
 };
 

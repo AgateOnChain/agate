@@ -23,7 +23,6 @@
   padding: 6px 0 0 12px;
   font-size: var(--size-label);
   color: var(--fg-3);
-  background: var(--bg);
   pointer-events: none;
 }
 

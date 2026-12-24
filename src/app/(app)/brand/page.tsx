@@ -33,7 +33,7 @@ const RULES: { term: string; text: string }[] = [
   { term: "Room to stand", text: "Keep the clear space. On a picture, place the logo on a calm area that is clearly light or clearly dark." },
   { term: "The emblem alone", text: "Where space is tight, as in an icon or a profile picture, use the emblem without the name." },
   { term: "No borrowed standing", text: "Do not use the logo in a way that suggests Agate is a partner of a project, endorses it or has rated it." },
-  { term: "Writing the name", text: `Agate, with a capital A. All capitals are kept for the banner and for the symbol ${symbol}.` },
+  { term: "Writing the name", text: `Agate, with a capital A. All capitals are kept for the symbol ${symbol}.` },
 ];
 
 export default function Page() {
@@ -67,7 +67,7 @@ export default function Page() {
                   SVG, dark
                 </a>
                 <a className="link" href="/brand/agate-logo-on-paper.png" download>
-                  PNG on white
+                  PNG on cream
                 </a>
               </span>
             </figcaption>
@@ -83,7 +83,7 @@ export default function Page() {
                   SVG, light
                 </a>
                 <a className="link" href="/brand/agate-logo-on-stone.png" download>
-                  PNG on black
+                  PNG on dark
                 </a>
               </span>
             </figcaption>
@@ -145,23 +145,23 @@ export default function Page() {
         <h2 id="colour-title" className={sheet.title}>
           Colour
         </h2>
-        <p className={sheet.note}>Black on white, and the bright layers of a cut agate. Green, red and teal appear only where they tell the reader something. Each colour has a value for light pages and one for dark sections.</p>
+        <p className={sheet.note}>A dark, warm ground and the bright layers of a cut agate. Green, red and teal appear only where they tell the reader something. Each colour has a value for the dark pages and one for a light tile.</p>
         <ul className={styles.colours}>
           {BRAND_COLOURS.map((c) => {
             const ground = c.token === "--bg";
             return (
               <li key={c.token}>
                 <span className={styles.swatches} aria-hidden="true">
-                  <span style={{ background: ground ? c.paper : BRAND_COLOURS[0].paper }}>{!ground && <i style={{ background: c.paper }} />}</span>
                   <span style={{ background: ground ? c.night : BRAND_COLOURS[0].night }}>{!ground && <i style={{ background: c.night }} />}</span>
+                  <span style={{ background: ground ? c.paper : BRAND_COLOURS[0].paper }}>{!ground && <i style={{ background: c.paper }} />}</span>
                 </span>
                 <strong>{c.name}</strong>
                 <p>{c.use}</p>
                 <span className={`exact ${styles.hex}`}>
-                  <span>Light</span>
-                  <span>{c.paper}</span>
                   <span>Dark</span>
                   <span>{c.night}</span>
+                  <span>Light</span>
+                  <span>{c.paper}</span>
                 </span>
               </li>
             );
@@ -177,9 +177,8 @@ export default function Page() {
           <div>
             <dt className="t-product">Follow the roots.</dt>
             <dd>
-              <strong>San Francisco and Inter</strong>
-              Apple devices show the site in their own typeface, San Francisco. Every other device shows it in Inter. Text at weight 400, headings and the name at 500, with tight spacing at large
-              sizes. No bold headlines and no capitals for labels.
+              <strong>Geist</strong>
+              One typeface for the whole site. Text stands at weight 400, headings at 600 with tight spacing at large sizes. Labels are in sentence case, without capitals.
             </dd>
           </div>
           <div>
@@ -197,7 +196,7 @@ export default function Page() {
             </dd>
           </div>
         </dl>
-        <p className={sheet.note}>San Francisco belongs to Apple. The site uses it only where a device already has it, and it is part of no file here. Inter is open, under the SIL Open Font License, and is served from this site.</p>
+        <p className={sheet.note}>Geist and Inter are open, under the SIL Open Font License. Geist is served from this site. Inter appears only as the drawn outline of the name and of the lines in the pictures.</p>
       </section>
 
       <section aria-labelledby="pictures-title" className={sheet.section}>
@@ -206,15 +205,15 @@ export default function Page() {
         </h2>
         <figure className={styles.picture}>
           <Image
-            src="/brand/agate-x-banner-1500x500.png"
+            src="/brand/agate-banner-1500x500.png"
             width={1500}
             height={500}
             sizes="(max-width: 1440px) 100vw, 1312px"
-            alt="Banner: the Agate emblem in white above the name in capitals, on bands of black stone with glowing seams."
+            alt="Banner: the Agate logo and the lines Follow the roots and See where value flows, next to a cut agate with bright orange bands on a dark, warm ground."
           />
           <figcaption className={styles.caption}>
-            <span>Profile banner, 1500 by 500 pixels. The emblem and the name stay in the middle, clear of a profile picture at the lower left.</span>
-            <a className="link" href="/brand/agate-x-banner-1500x500.png" download>
+            <span>Banner, 1500 by 500 pixels. The type stays in the upper part, clear of a profile picture at the lower left.</span>
+            <a className="link" href="/brand/agate-banner-1500x500.png" download>
               PNG
             </a>
           </figcaption>
@@ -237,7 +236,7 @@ export default function Page() {
           </figure>
           <figure className={styles.picture}>
             <div className={styles.round}>
-              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in white on black." />
+              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in cream on a fired orange ground." />
             </div>
             <figcaption className={styles.caption}>
               <span>Profile picture, with its round crop.</span>

@@ -39,12 +39,13 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
   },
 ];
 
-export function Footer() {
+/** `compact` is the footer next to the side column: no gap above it, because the content brings its own. */
+export function Footer({ compact = false }: { compact?: boolean }) {
   return (
-    <footer className={`night ${styles.footer}`}>
+    <footer className={[styles.footer, compact ? styles.compact : ""].join(" ").trim()}>
       <div className={`page ${styles.inner}`}>
         <div className={styles.about}>
-          <Wordmark size={26} />
+          <Wordmark size={27} />
           <p>
             Agate reads public Solana data. It shows observed transfers, not ownership, and nothing here is financial advice.
           </p>

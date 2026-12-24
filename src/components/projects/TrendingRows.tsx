@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Stone } from "@/components/Stone";
 import { signedPercent, usdCompact, usdPrice } from "@/lib/market/format";
 import type { TrendingToken } from "@/lib/market/trending";
-import { buyerShare, poolAge, poolWhere, readAgo } from "@/lib/market/view";
+import { buyerShare, poolAge, readAgo } from "@/lib/market/view";
 import { shortAddress } from "@/lib/solana/format";
 import styles from "./TrendingRows.module.css";
 import { useTrending } from "./useTrending";
@@ -66,7 +66,7 @@ function Row({ token, now }: { token: TrendingToken; now: number }) {
           <span className={styles.label}>Pool opened </span>
           <span className="num">{poolAge(token.pool, now)}</span>
         </span>
-        <span className={styles.where}>{poolWhere(token.pool)}</span>
+        <span className={styles.where}>on {token.pool.dex}</span>
       </span>
       <span className={`btn btn-line btn-small ${styles.open}`}>
         Open<span className="visually-hidden"> network</span>

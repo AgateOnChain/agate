@@ -1,0 +1,197 @@
+/* --- holders -------------------------------------------------------------- */
+
+.shares {
+  display: grid;
+  gap: 7px;
+}
+
+.shares i {
+  display: block;
+  width: var(--w);
+  height: 9px;
+  border-radius: 5px;
+  background: var(--share, var(--fire));
+  transform-origin: left;
+}
+
+.shares i:nth-child(3n + 2) {
+  background: var(--share-2, var(--amber));
+}
+
+/* --- a round between two looks --------------------------------------------- */
+
+.round {
+  overflow: visible;
+}
+
+.ring,
+.filled {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: 9;
+}
+
+.filled {
+  stroke: var(--fire);
+  stroke-linecap: round;
+  stroke-dasharray: 0.72 1;
+}
+
+.dot {
+  fill: var(--fg);
+}
+
+/* --- a row of stones ------------------------------------------------------- */
+
+.stones {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stones svg {
+  width: 100%;
+  height: auto;
+}
+
+.stones path {
+  fill: var(--amber);
+}
+
+.stones svg:nth-child(3n + 1) path {
+  fill: var(--fire);
+}
+
+/* --- trades --------------------------------------------------------------- */
+
+.trades svg,
+.trace svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trades path {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: 1.6;
+}
+
+.trades .core path {
+  fill: var(--fg);
+  stroke: none;
+}
+
+.trades circle {
+  fill: var(--in);
+  offset-distance: 92%;
+  offset-rotate: 0deg;
+}
+
+.trades .sell circle {
+  fill: var(--burn);
+  offset-distance: 8%;
+}
+
+/* --- trace ---------------------------------------------------------------- */
+
+.way {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+
+.plate {
+  fill: var(--plate, var(--bg));
+}
+
+.stone path {
+  fill: var(--fg);
+}
+
+.stone {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shares i {
+    transform: scaleX(0.04);
+  }
+
+  .shares[data-seen] i {
+    transform: none;
+    transition: transform 900ms var(--ease-out);
+    transition-delay: calc(var(--i) * 60ms);
+  }
+
+  .filled {
+    animation: fill var(--round) linear infinite;
+  }
+
+  .stones svg {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .stones[data-seen] svg {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 620ms var(--ease-out);
+    transition-delay: calc(var(--i) * 70ms);
+  }
+
+  .trades circle {
+    animation: travel 3.4s var(--ease-in-out) var(--at) infinite;
+  }
+
+  .way {
+    stroke-dashoffset: 1;
+  }
+
+  .stone {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .trace[data-seen] .way {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1500ms var(--ease-in-out) 200ms;
+  }
+
+  .trace[data-seen] .stone {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 420ms var(--ease-out),
+      transform 700ms var(--ease-out);
+    transition-delay: calc(var(--i) * 620ms);
+  }
+}
+
+@keyframes fill {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+  }
+}
+
+@keyframes travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}

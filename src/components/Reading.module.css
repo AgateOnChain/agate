@@ -7,7 +7,7 @@
   grid-template-columns: 190px minmax(0, 1fr);
   align-items: start;
   gap: 0 clamp(32px, 7vw, 112px);
-  padding-top: clamp(48px, 7vw, 104px);
+  padding-top: clamp(36px, 4.4vw, 64px);
   padding-bottom: 16px;
 }
 
@@ -48,7 +48,7 @@
 
 .top {
   padding-bottom: clamp(28px, 4vw, 48px);
-  border-bottom: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair-strong);
 }
 
 .top :global(.t-lead) {

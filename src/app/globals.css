@@ -1,63 +1,30 @@
 /*
- * Agate design tokens: black on white, with the colours of a cut agate.
+ * Agate design tokens: a dark ground, large rounded tiles, and the colours of a cut agate.
  *
- * Pages are white with black type, hairlines and square corners. The hero and the footer are "night": the
- * same two tones swapped. Colour comes from the stone: fields and quiet surfaces carry a breath of its
- * apricot, and the networks lie on --ground, where the stone itself is drawn.
+ * Every page is dark and warm. What matters stands on a tile, and a tile has one of the tones of the stone:
+ * see src/components/Tiles.module.css. "paper" is the light tile. The networks lie on --ground, where the
+ * stone itself is drawn.
  * Green, red and teal keep their meaning everywhere: value arriving or bought, supply destroyed or
  * sold, and what a program holds.
  */
 :root,
-.paper {
-  --bg: #ffffff;
-  --bg-2: #fdf4ea;
-  --bg-3: #faead8;
-  --bg-4: #f4d9bc;
-  --fg: #0b0b0c;
-  --fg-2: #4a4440;
-  --fg-3: #6b615a;
-  --hair: #ecdfd2;
-  --hair-strong: #cfbcaa;
+.night {
+  --bg: #120d0c;
+  --bg-2: #1c1513;
+  --bg-3: #29201d;
+  --bg-4: #392c28;
+  --fg: #fff6ec;
+  --fg-2: #d8c8bb;
+  --fg-3: #ab998b;
+  --hair: rgba(255, 226, 204, 0.1);
+  --hair-strong: rgba(255, 226, 204, 0.22);
 
-  /* The filled control: black on a light page, white at night. */
-  --solid: #0b0b0c;
-  --solid-hover: #34100a;
+  /* The filled control. */
+  --solid: #c9421a;
+  --solid-hover: #b23611;
   --on-solid: #ffffff;
 
   /* The bright layers of the stone, for marks and pictures. Not for small text. */
-  --fire: #c8431d;
-  --amber: #ec8640;
-
-  --in: #0b6b47;
-  --in-wash: #e2f2e8;
-  --burn: #b02a0c;
-  --burn-wash: #fce4da;
-  --held: #2a666b;
-  --held-wash: #e3eff0;
-
-  color-scheme: light;
-}
-
-.paper {
-  background: var(--bg);
-  color: var(--fg);
-}
-
-.night {
-  --bg: #0b0b0c;
-  --bg-2: #171413;
-  --bg-3: #221d1a;
-  --bg-4: #302723;
-  --fg: #ffffff;
-  --fg-2: #cbbfb5;
-  --fg-3: #a5968b;
-  --hair: rgba(255, 236, 220, 0.15);
-  --hair-strong: rgba(255, 236, 220, 0.32);
-
-  --solid: #ffffff;
-  --solid-hover: #f9d3a0;
-  --on-solid: #0b0b0c;
-
   --fire: #e0602a;
   --amber: #f3ab62;
 
@@ -68,9 +35,42 @@
   --held: #9fd3cf;
   --held-wash: rgba(159, 211, 207, 0.15);
 
+  color-scheme: dark;
+}
+
+.night {
   background: var(--bg);
   color: var(--fg);
-  color-scheme: dark;
+}
+
+.paper {
+  --bg: #fff4e8;
+  --bg-2: #ffebd8;
+  --bg-3: #fadfc5;
+  --bg-4: #f2cba6;
+  --fg: #240c07;
+  --fg-2: #5a392d;
+  --fg-3: #775344;
+  --hair: rgba(72, 21, 12, 0.13);
+  --hair-strong: rgba(72, 21, 12, 0.3);
+
+  --solid: #240c07;
+  --solid-hover: #48150c;
+  --on-solid: #fff4e8;
+
+  --fire: #c8431d;
+  --amber: #ec8640;
+
+  --in: #0b6b47;
+  --in-wash: #dcefdc;
+  --burn: #a8290d;
+  --burn-wash: #fbd9ca;
+  --held: #2a666b;
+  --held-wash: #dfe9e3;
+
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: light;
 }
 
 /* What a network lies on. The same colours as GROUND in src/lib/agate/palette.ts. */
@@ -90,24 +90,33 @@
 
   background: var(--bg);
   color: var(--fg);
+  color-scheme: light;
 }
 
 :root {
   /* Type */
-  /* San Francisco where the system has it, Inter everywhere else. One family for everything, addresses included. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  --size-hero: clamp(2.75rem, 1.1rem + 6.2vw, 6rem);
-  --size-section: clamp(2.125rem, 1.35rem + 3.3vw, 3.875rem);
-  --size-product: clamp(2rem, 1.55rem + 1.2vw, 2.75rem);
+  /* Geist, one family for everything, addresses included. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --size-hero: clamp(2.75rem, 1.4rem + 4.9vw, 5.5rem);
+  --size-section: clamp(1.875rem, 1.45rem + 1.7vw, 2.875rem);
+  --size-figure: clamp(3.5rem, 2.3rem + 4.4vw, 6.25rem);
+  --size-product: clamp(1.75rem, 1.45rem + 1vw, 2.375rem);
   --size-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --size-body: 1rem;
   --size-support: 0.875rem;
   --size-label: 0.8125rem;
 
   /* Space */
-  --gutter: clamp(20px, 4.45vw, 64px);
-  --page: min(1312px, 100% - 2 * var(--gutter));
-  --gap-section: clamp(88px, 12vw, 176px);
+  --gutter: clamp(16px, 2.6vw, 36px);
+  --page: min(1240px, 100% - 2 * var(--gutter));
+  --gap-section: clamp(72px, 9vw, 132px);
+  --gap-tile: clamp(12px, 1.5vw, 20px);
+
+  /* Corners: a tile, a panel inside it, a control, a small mark. */
+  --r-tile: clamp(22px, 2.1vw, 28px);
+  --r-panel: 18px;
+  --r-control: 14px;
+  --r-small: 9px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -119,7 +128,7 @@
   --t-panel: 340ms;
   --t-reveal: 700ms;
 
-  --nav-height: 76px;
+  --nav-height: 84px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,7 +197,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 500;
+  font-weight: 600;
   text-wrap: balance;
 }
 
@@ -207,12 +216,12 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  border-radius: 0;
 }
 
 button {
   background: none;
   border: 0;
+  border-radius: var(--r-small);
   padding: 0;
   cursor: pointer;
 }
@@ -238,23 +247,23 @@ canvas {
 
 .t-hero {
   font-size: var(--size-hero);
-  line-height: 0.99;
-  letter-spacing: -0.04em;
-  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+  font-weight: 600;
 }
 
 .t-section {
   font-size: var(--size-section);
   line-height: 1.05;
   letter-spacing: -0.035em;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .t-product {
   font-size: var(--size-product);
   line-height: 1.08;
   letter-spacing: -0.032em;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .t-lead {
@@ -316,10 +325,11 @@ canvas {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 20px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-control);
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition:
@@ -363,6 +373,7 @@ canvas {
 .btn-small {
   min-height: 36px;
   padding: 0 13px;
+  border-radius: 10px;
   font-size: var(--size-support);
 }
 
@@ -388,8 +399,9 @@ canvas {
 /* --- shared surface: one frame, rows inside ------------------------------- */
 
 .surface {
-  background: var(--bg);
+  background: var(--bg-2);
   border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
 }
 
 .rows > * + * {
@@ -400,8 +412,9 @@ canvas {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
   font-size: 0.78125rem;
   color: var(--fg-2);
   background: var(--bg-3);

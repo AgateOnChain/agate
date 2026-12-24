@@ -1,10 +1,9 @@
-/* --- a mark on its two grounds, in one frame ------------------------------- */
+/* --- a mark on its two grounds, side by side ------------------------------- */
 
 .plates {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 28px;
-  border: 1px solid var(--hair);
+  gap: var(--gap-tile);
 }
 
 .plate {
@@ -12,6 +11,13 @@
   flex-direction: column;
   min-width: 0;
   margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+}
+
+.plate:global(.night) {
+  background: var(--bg-2);
 }
 
 .stage {
@@ -33,7 +39,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px 20px;
-  padding: 13px 20px 14px;
+  padding: 14px 24px 16px;
   border-top: 1px solid var(--hair);
   font-size: var(--size-support);
   line-height: 1.5;
@@ -84,14 +90,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: center;
-  gap: 32px 72px;
-  margin-top: 28px;
+  gap: var(--gap-tile);
 }
 
 .diagram {
   display: block;
   width: 100%;
   height: auto;
+  overflow: hidden;
+  border-radius: var(--r-tile);
   color: var(--fg);
 }
 
@@ -111,8 +118,20 @@
   vector-effect: non-scaling-stroke;
 }
 
-.sizes {
-  border-top: 1px solid var(--fg);
+.sizes,
+.colours,
+.type,
+.rules {
+  padding: 6px clamp(18px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
+.sizes > div:last-child,
+.colours li:last-child,
+.type > div:last-child {
+  border-bottom: 0;
 }
 
 .sizes > div {
@@ -146,10 +165,6 @@
 
 /* --- colours ---------------------------------------------------------------- */
 
-.colours {
-  margin-top: 8px;
-}
-
 .colours li {
   display: grid;
   grid-template-columns: 112px minmax(140px, 0.5fr) minmax(0, 1fr) auto;
@@ -161,7 +176,9 @@
 
 .swatches {
   display: flex;
+  overflow: hidden;
   border: 1px solid var(--hair-strong);
+  border-radius: var(--r-small);
 }
 
 .swatches span {
@@ -243,8 +260,11 @@
 /* --- pictures --------------------------------------------------------------- */
 
 .picture {
-  margin: 28px 0 0;
+  margin: 0;
+  overflow: hidden;
   border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .picture img {
@@ -256,7 +276,8 @@
 .pair {
   display: grid;
   grid-template-columns: 1.905fr 1fr;
-  gap: 0 28px;
+  gap: var(--gap-tile);
+  margin-top: var(--gap-tile);
 }
 
 /* A profile picture is cropped to a circle. The ring shows where. */
@@ -279,11 +300,11 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 56px;
+  padding-block: 14px;
 }
 
 .rules > div {
-  padding: 20px 0 24px;
-  border-bottom: 1px solid var(--hair);
+  padding: 16px 0 20px;
 }
 
 .rules dt {

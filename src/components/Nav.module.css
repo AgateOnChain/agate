@@ -1,97 +1,111 @@
-/*
- * A white bar that floats over whatever is behind it: paper on product
- * pages, the dark hero on the home page.
- */
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--nav-height);
-  padding-top: 12px;
-  pointer-events: none;
+}
+
+/* The bar has no surface of its own while the page is at its top. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--hair);
+  backdrop-filter: blur(16px);
+}
+
+@supports (animation-timeline: scroll()) {
+  .header::before {
+    animation: surface linear both;
+    animation-timeline: scroll();
+    animation-range: 0 120px;
+  }
+
+  .open::before {
+    animation: none;
+  }
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+  }
 }
 
 .skip {
   position: absolute;
   left: var(--gutter);
-  top: -60px;
+  top: -80px;
   z-index: 60;
-  padding: 10px 14px;
+  padding: 11px 16px;
+  border-radius: var(--r-control);
   background: var(--solid);
   color: var(--on-solid);
-  font-weight: 500;
-  pointer-events: auto;
+  font-weight: 600;
 }
 
 .skip:focus {
-  top: 12px;
-}
-
-.capsule {
-  pointer-events: auto;
-  width: var(--page);
-  margin-inline: auto;
-  border: 1px solid var(--hair);
-  box-shadow: 0 14px 34px -22px rgba(11, 11, 12, 0.3);
+  top: 14px;
 }
 
 .bar {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 50px;
-  padding: 0 7px 0 14px;
+  gap: 8px;
+  width: var(--page);
+  height: var(--nav-height);
+  margin-inline: auto;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  margin-right: 18px;
+  height: 44px;
+  margin-right: clamp(16px, 4vw, 60px);
 }
 
 .links {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex: 1;
 }
 
 .links a {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 12px;
-  font-size: 0.9375rem;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  font-weight: 500;
+  color: var(--fg-2);
+  transition:
+    color var(--t-hover) var(--ease-out),
+    background-color var(--t-hover) var(--ease-out);
+}
+
+.links a:hover {
   color: var(--fg);
-  transition: background-color var(--t-hover) var(--ease-out);
+  background: var(--bg-2);
 }
 
-.links a:hover,
-.links a[aria-current="page"] {
-  background: var(--bg-3);
+.actions {
+  display: flex;
+  gap: 10px;
 }
 
-.search {
-  width: min(320px, 30vw);
-}
-
-.toggle,
-.searchLink {
+.toggle {
   display: none;
-  width: 36px;
-  height: 36px;
   place-items: center;
-  color: var(--fg);
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: var(--r-control);
   background: var(--bg-3);
 }
 
-.searchLink {
-  margin-left: auto;
-}
-
-.toggle:hover,
-.searchLink:hover {
+.toggle:hover {
   background: var(--bg-4);
 }
 
@@ -102,44 +116,13 @@
   transition: grid-template-rows var(--t-panel) var(--ease-out);
 }
 
-.menuInner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.menu nav {
-  border-top: 1px solid var(--hair);
-}
-
-.menu nav a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 13px 14px;
-  font-size: 1.0625rem;
-}
-
-.menu nav a + a {
-  border-top: 1px solid var(--hair);
-}
-
-.menu nav a small {
-  font-size: var(--size-support);
-  color: var(--fg-3);
-}
-
-.menu nav a[aria-current="page"] {
-  background: var(--bg-2);
-}
-
 @media (max-width: 860px) {
   .links,
-  .search {
+  .actions {
     display: none;
   }
 
-  .toggle,
-  .searchLink {
+  .toggle {
     display: grid;
   }
 

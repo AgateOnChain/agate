@@ -1,27 +1,14 @@
 /**
  * Lines of text in the brand pictures, as outlines.
  *
- * Set in Inter (SIL Open Font License 1.1), at optical size 32 for the name and the claim and
- * 28 for the small line. Stored as paths so that the banner and the preview picture can be
+ * Set in Inter (SIL Open Font License 1.1), at optical size 32 for the claim and 28 for
+ * the small line. Stored as paths so that the banner and the preview picture can be
  * rebuilt on any machine without the font. Only the brand script reads this file. The wordmark
  * itself is in wordmark.ts.
  *
  * To set another line, outline it in a design tool with the same font and settings and add it here.
  */
 import type { Lettering } from "./wordmark.ts";
-
-/** The name in capitals with wide spacing, for the banner. */
-export const WORDMARK_CAPS: Lettering = {
-  text: "AGATE",
-  weight: 500,
-  tracking: 0.46,
-  width: 4970.5,
-  capHeight: 728,
-  xHeight: 516,
-  ascent: 969,
-  descent: 241,
-  d: "M8 0L272.2 -727.5L403.1 -727.5L665.3 0L547.3 0L407.3 -410.4Q390.1 -462.5 370.2 -524.5Q350.3 -586.5 322.5 -678.3L353.1 -678.3Q325.1 -586.5 305.1 -524.5Q285.1 -462.5 267.4 -410.4L123.3 0ZM154.5 -188.9L154.5 -281.1L518.9 -281.1L518.9 -188.9ZM1477 11.7Q1378.2 11.7 1302.3 -36Q1226.4 -83.7 1183.2 -168.3Q1140 -252.9 1140 -363.3Q1140 -475.6 1183.5 -560.2Q1227 -644.8 1303.1 -692Q1379.2 -739.3 1476.3 -739.3Q1535.9 -739.3 1588.1 -721.1Q1640.3 -703 1681.2 -669.6Q1722.2 -636.3 1749.2 -590.6Q1776.3 -544.9 1784.8 -489.4L1674.6 -489.4Q1667.1 -523.1 1649.6 -550.8Q1632.1 -578.5 1606.2 -598.6Q1580.3 -618.6 1547.9 -629.5Q1515.4 -640.4 1477.8 -640.4Q1408.9 -640.4 1357.4 -605.5Q1305.9 -570.7 1277.4 -508.5Q1249 -446.2 1249 -363.3Q1249 -280.8 1277.5 -218.8Q1306 -156.7 1357.6 -122Q1409.3 -87.2 1478.3 -87.2Q1536 -87.2 1582.1 -111.9Q1628.2 -136.6 1655.3 -180.7Q1682.4 -224.8 1682.4 -283.2L1713.2 -281.2L1502.5 -281.2L1502.5 -371.4L1789.3 -371.4L1789.3 -288.1Q1789.3 -201.3 1748.3 -133.6Q1707.3 -65.9 1636.9 -27.1Q1566.5 11.7 1477 11.7ZM2275.2 0L2539.4 -727.5L2670.3 -727.5L2932.5 0L2814.5 0L2674.5 -410.4Q2657.3 -462.5 2637.4 -524.5Q2617.5 -586.5 2589.7 -678.3L2620.4 -678.3Q2592.3 -586.5 2572.3 -524.5Q2552.4 -462.5 2534.6 -410.4L2390.5 0ZM2421.7 -188.9L2421.7 -281.1L2786.1 -281.1L2786.1 -188.9ZM3326.4 -632.5L3326.4 -727.5L3897.9 -727.5L3897.9 -632.5L3666.9 -632.5L3666.9 0L3558.2 0L3558.2 -632.5ZM4447.8 0L4447.8 -727.5L4937.2 -727.5L4937.2 -632.5L4556.4 -632.5L4556.4 -417.9L4908.9 -417.9L4908.9 -323.9L4556.4 -323.9L4556.4 -95L4937.2 -95L4937.2 0Z",
-};
 
 /** First line of the claim. */
 export const LINE_ROOTS: Lettering = {

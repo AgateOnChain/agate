@@ -1,5 +1,5 @@
 /*
- * The plain page: a statement and a short text at the top, then sections under a ruled title.
+ * The plain page: a statement and a short text at the top, then sections, each a title and one card.
  * The treasury page before launch, the project pages, the docs and the legal pages are all set on it.
  */
 .sheet {
@@ -11,7 +11,7 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: end;
   gap: 24px 72px;
-  padding: clamp(56px, 8vw, 120px) 0 clamp(40px, 5vw, 72px);
+  padding: clamp(36px, 4.4vw, 64px) 0 clamp(28px, 3vw, 40px);
 }
 
 .head :global(.t-lead) {
@@ -19,15 +19,17 @@
 }
 
 .section {
-  padding-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(36px, 4vw, 56px);
 }
 
 .title {
-  font-size: var(--size-support);
-  font-weight: 400;
-  color: var(--fg-3);
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--fg);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--fg);
+  padding-bottom: 16px;
+  border-bottom: 0;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
 }
 
 .bare {
@@ -44,10 +46,15 @@
 
 .note {
   max-width: 54em;
-  padding-top: 14px;
+  margin-top: 18px;
   font-size: var(--size-support);
   line-height: 1.55;
   color: var(--fg-2);
+}
+
+/* Right under a title it belongs to the title, and the card follows it. */
+.title + .note {
+  margin: -8px 0 20px;
 }
 
 .flow {
@@ -61,7 +68,10 @@
 .shows {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--hair);
+  padding: 8px 0;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .shows > div {
@@ -70,7 +80,7 @@
 }
 
 .shows > div:first-child {
-  padding-left: 0;
+  padding-left: 28px;
   border-left: 0;
 }
 
@@ -98,7 +108,6 @@
   }
 
   .shows > div:nth-child(odd) {
-    padding-left: 0;
     border-left: 0;
   }
 
@@ -113,8 +122,9 @@
     grid-template-columns: 1fr;
   }
 
-  .shows > div {
-    padding: 18px 0 22px;
+  .shows > div,
+  .shows > div:first-child {
+    padding: 18px 20px 20px;
     border-left: 0;
   }
 
@@ -126,7 +136,10 @@
 /* --- facts: a label, its value, and where the value comes from ------------ */
 
 .facts {
-  border-bottom: 1px solid var(--hair);
+  padding: 6px clamp(18px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .facts > div {
@@ -167,8 +180,15 @@
 
 /* --- rows that lead somewhere: a name, a line of text, a short note ------- */
 
-.links > li {
-  border-bottom: 1px solid var(--hair);
+.links {
+  padding: 6px clamp(18px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
+.links > li + li {
+  border-top: 1px solid var(--hair);
 }
 
 .links a {
@@ -178,11 +198,12 @@
   gap: 4px 32px;
   margin: 0 calc(-1 * clamp(10px, 1.4vw, 20px));
   padding: 16px clamp(10px, 1.4vw, 20px);
+  border-radius: var(--r-control);
   transition: background-color var(--t-hover) var(--ease-out);
 }
 
 .links a:hover {
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 
 .links strong {
@@ -310,7 +331,7 @@
 
 .table th {
   padding: 0 20px 10px 0;
-  border-bottom: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair-strong);
   text-align: left;
   font-weight: 400;
   color: var(--fg-3);
@@ -337,11 +358,12 @@
 .notice {
   max-width: 54em;
   padding: 14px 18px;
-  border: 1px solid var(--hair-strong);
+  border: 1px solid var(--hair);
   background: var(--bg-2);
   font-size: var(--size-support);
   line-height: 1.55;
   color: var(--fg-2);
+  border-radius: var(--r-panel);
 }
 
 .notice strong {

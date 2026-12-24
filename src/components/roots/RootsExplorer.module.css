@@ -31,12 +31,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   font-size: var(--size-label);
   color: var(--fg-2);
   box-shadow: inset 0 0 0 1px var(--hair-strong);
   transition: background-color var(--t-hover) var(--ease-out);
+  border-radius: 10px;
 }
 
 .live:hover {
@@ -220,7 +221,9 @@
   justify-content: space-between;
   gap: 20px 32px;
   padding: 24px;
-  border: 1px solid var(--hair-strong);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
 }
 
 .redirect p {
@@ -231,7 +234,10 @@
 /* --- the network: one frame for the controls, the picture and its details -- */
 
 .frame {
-  border: 1px solid var(--hair-strong);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+  overflow: hidden;
 }
 
 .toolbar {
@@ -240,7 +246,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 10px;
+  padding: 12px;
   border-bottom: 1px solid var(--hair);
 }
 
@@ -259,15 +265,16 @@
 
 .select select {
   appearance: none;
-  height: 34px;
+  height: 36px;
   max-width: 190px;
   padding: 0 30px 0 11px;
   border: 0;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  background: var(--bg-3);
+  box-shadow: none;
   font-size: var(--size-support);
   cursor: pointer;
   transition: box-shadow var(--t-hover) var(--ease-out);
+  border-radius: 11px;
 }
 
 .select select:hover {
@@ -289,14 +296,18 @@
 
 .segmented {
   display: inline-flex;
-  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  box-shadow: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--bg-3);
 }
 
 .segmented button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 32px;
   padding: 0 11px;
   font-size: var(--size-support);
   color: var(--fg-2);
@@ -304,44 +315,40 @@
   transition:
     background-color var(--t-hover) var(--ease-out),
     color var(--t-hover) var(--ease-out);
-}
-
-.segmented button + button {
-  border-left: 1px solid var(--hair-strong);
+  border-radius: 10px;
+  font-weight: 500;
 }
 
 .segmented button:hover {
   color: var(--fg);
-  background: var(--bg-2);
+  background: none;
 }
 
 .segmented button[aria-pressed="true"] {
-  background: var(--solid);
-  border-left-color: var(--solid);
-  color: var(--on-solid);
-}
-
-.segmented button[aria-pressed="true"] + button {
-  border-left-color: var(--solid);
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .toolButton {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 11px;
+  height: 38px;
+  padding: 0 13px;
   font-size: var(--size-support);
   color: var(--fg);
   white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  box-shadow: none;
   transition:
     box-shadow var(--t-hover) var(--ease-out),
     background-color var(--t-hover) var(--ease-out);
+  border-radius: 12px;
+  background: var(--bg-3);
+  font-weight: 500;
 }
 
 .toolButton:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px var(--fg);
+  background: var(--bg-4);
 }
 
 .toolButton:disabled {
@@ -350,7 +357,7 @@
 }
 
 .toolButton[aria-expanded="true"] {
-  background: var(--bg-3);
+  background: var(--bg-4);
 }
 
 .count {
@@ -362,19 +369,21 @@
   background: var(--solid);
   color: var(--on-solid);
   font-size: 0.6875rem;
+  border-radius: 9px;
 }
 
 .find {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 13px;
   background: var(--bg-3);
   color: var(--fg-3);
   transition:
     box-shadow var(--t-hover) var(--ease-out),
     background-color var(--t-hover) var(--ease-out);
+  border-radius: 12px;
 }
 
 .find:focus-within {
@@ -437,9 +446,10 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  background: var(--bg);
+  background: var(--bg-3);
   box-shadow: inset 0 0 0 1px var(--hair-strong);
   cursor: pointer;
+  border-radius: 5px;
 }
 
 .check input:checked {
@@ -469,9 +479,10 @@
   height: 30px;
   padding: 0 8px;
   border: 0;
-  background: var(--bg);
+  background: var(--bg-3);
   box-shadow: inset 0 0 0 1px var(--hair-strong);
   font-variant-numeric: tabular-nums;
+  border-radius: 9px;
 }
 
 .min input:focus {
@@ -615,11 +626,12 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   max-width: calc(100% - 80px);
-  padding: 7px 12px;
+  padding: 8px 14px;
   background: #2b0a06;
   color: #fff3e0;
   font-size: var(--size-label);
   pointer-events: none;
+  border-radius: 12px;
 }
 
 .legend:empty {
@@ -866,7 +878,8 @@
 .alike {
   margin-top: 18px;
   padding: 14px 14px 16px;
-  border: 1px solid var(--fg);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-control);
 }
 
 .alike h3 {
@@ -1056,6 +1069,7 @@
   width: 22px;
   height: 22px;
   color: var(--fg-3);
+  border-radius: 8px;
 }
 
 .iconLink:hover {
@@ -1098,7 +1112,7 @@
   position: sticky;
   top: 0;
   padding: 12px 16px;
-  background: var(--bg);
+  background: var(--bg-2);
   border-bottom: 1px solid var(--hair-strong);
   text-align: left;
   font-size: var(--size-label);
@@ -1119,11 +1133,11 @@
 }
 
 .table tbody tr:hover {
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 
 .table .activeRow {
-  background: var(--bg-3);
+  background: var(--bg-4);
 }
 
 /* --- ledgers under the network -------------------------------------------- */
@@ -1132,7 +1146,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: start;
-  gap: 56px 72px;
+  gap: 48px var(--gap-tile);
   padding-top: clamp(56px, 7vw, 96px);
 }
 
@@ -1144,7 +1158,7 @@
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .section > :global(.t-support) {
@@ -1159,8 +1173,10 @@
 .txList,
 .holdings {
   margin-top: 22px;
-  border-top: 1px solid var(--fg);
-  border-bottom: 1px solid var(--hair);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+  padding: 6px clamp(18px, 2.1vw, 28px);
 }
 
 .txRow {
@@ -1171,10 +1187,11 @@
   margin: 0 -10px;
   padding: 12px 10px;
   transition: background-color var(--t-hover) var(--ease-out);
+  border-radius: var(--r-control);
 }
 
 .txRow:hover {
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 
 .txKind {
@@ -1210,10 +1227,11 @@
   padding: 11px 10px;
   font-size: 0.9375rem;
   transition: background-color var(--t-hover) var(--ease-out);
+  border-radius: var(--r-control);
 }
 
 .holdings a:hover {
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 
 .holdingName {

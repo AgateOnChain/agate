@@ -37,10 +37,9 @@ describe("stonePaths", () => {
     await fc.assert(
       fc.property(fc.string({ minLength: 1, maxLength: 44 }), (text) => {
         for (const p of stonePaths(stoneShape(seedOf(text)), 100, STONE_PAD)) {
-          for (const n of numbers(p.d)) {
-            expect(n).toBeGreaterThanOrEqual(0);
-            expect(n).toBeLessThanOrEqual(100);
-          }
+          const all = numbers(p.d);
+          expect(Math.min(...all)).toBeGreaterThanOrEqual(0);
+          expect(Math.max(...all)).toBeLessThanOrEqual(100);
         }
       }),
       { numRuns: 300 },

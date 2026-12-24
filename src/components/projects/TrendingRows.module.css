@@ -1,11 +1,20 @@
+/* The room a row has depends on the page it stands on, so the layout follows the card and not the window. */
+.wrap {
+  container: rows / inline-size;
+  padding: clamp(16px, 1.8vw, 24px) clamp(16px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
 /* One grid for the column heads and every row, so figures stand under their heads. */
 .cols,
 .row {
   display: grid;
   grid-template-columns:
-    1.75rem minmax(210px, 1.5fr) minmax(104px, 0.6fr) minmax(76px, 0.42fr) minmax(76px, 0.42fr) minmax(190px, 1fr) minmax(150px, 0.8fr)
+    1.25rem minmax(200px, 1.6fr) minmax(96px, 0.6fr) minmax(70px, 0.42fr) minmax(70px, 0.42fr) minmax(172px, 0.9fr) minmax(132px, 0.8fr)
     62px;
-  column-gap: clamp(16px, 2vw, 32px);
+  column-gap: clamp(14px, 1.6vw, 26px);
   align-items: center;
 }
 
@@ -13,26 +22,27 @@
   padding-bottom: 10px;
   font-size: var(--size-label);
   color: var(--fg-3);
-  border-bottom: 1px solid var(--fg);
+  border-bottom: 1px solid var(--hair-strong);
 }
 
 .right {
   text-align: right;
 }
 
-.list > li {
-  border-bottom: 1px solid var(--hair);
+.list > li + li {
+  border-top: 1px solid var(--hair);
 }
 
 /* Rows reach a little past the text column, so the hover surface has room and the columns still line up. */
 .row {
   margin: 0 calc(-1 * clamp(10px, 1.4vw, 20px));
   padding: 14px clamp(10px, 1.4vw, 20px);
+  border-radius: var(--r-control);
   transition: background-color var(--t-hover) var(--ease-out);
 }
 
 .row:hover {
-  background: var(--bg-2);
+  background: var(--bg-3);
 }
 
 .row:hover :global(.btn-line) {
@@ -130,11 +140,13 @@
   color: var(--fg);
 }
 
-/* The whole bar is everyone who traded. The dark part is the buyers. */
+/* The whole bar is everyone who traded. The light part is the buyers. */
 .bar {
   display: block;
-  height: 3px;
+  height: 6px;
   background: var(--hair-strong);
+  border-radius: 3px;
+  overflow: hidden;
 }
 
 .bar > span {
@@ -154,10 +166,7 @@
 }
 
 .where {
-  overflow: hidden;
   color: var(--fg-3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .open {
@@ -181,8 +190,6 @@
   justify-content: center;
   gap: 10px;
   min-height: calc(var(--rows, 4) * 67px + 28px);
-  border-top: 1px solid var(--fg);
-  border-bottom: 1px solid var(--hair);
   color: var(--fg-2);
 }
 
@@ -263,10 +270,11 @@
 
 /* --- below the full table there are no column heads, so every figure carries its own word --- */
 
-@media (max-width: 1180px) {
+@container rows (max-width: 959px) {
   .cols {
     height: 0;
     padding: 0;
+    border: 0;
     overflow: hidden;
   }
 
@@ -344,14 +352,14 @@
 /* --- a phone: the token and its price on top, who traded across the full width, then volume, age and the button --- */
 
 /* Between a phone and a full table the word stands over its number, so it keeps clear of the buyers beside it. */
-@media (min-width: 721px) and (max-width: 1180px) {
+@container rows (min-width: 641px) and (max-width: 959px) {
   .volume .label {
     display: block;
     font-size: var(--size-label);
   }
 }
 
-@media (max-width: 720px) {
+@container rows (max-width: 640px) {
   /* The first row is as tall as the price, so the change stays right under it when a name takes two lines. */
   .row {
     grid-template-columns: 1.5rem minmax(0, 1fr) auto;

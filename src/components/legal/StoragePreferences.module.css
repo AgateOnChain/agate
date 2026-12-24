@@ -16,7 +16,7 @@
 
 /* One surface, three rows: what it is, what is in it now, what you can do. */
 .rows {
-  border-top: 1px solid var(--fg);
+  border-top: 1px solid var(--hair-strong);
 }
 
 .rows > li {

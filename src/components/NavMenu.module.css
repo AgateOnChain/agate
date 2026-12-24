@@ -1,0 +1,35 @@
+.inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+}
+
+.list a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: var(--r-control);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.list a > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.list small {
+  font-size: var(--size-support);
+  font-weight: 400;
+  color: var(--fg-3);
+}
+
+.list a[aria-current="page"] {
+  background: var(--bg-3);
+}

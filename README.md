@@ -53,6 +53,7 @@ These are read on the server only. Never prefix them with `NEXT_PUBLIC_`.
 | `npm run typecheck` | Generates the route types, then runs TypeScript without emitting |
 | `npm run lint` | ESLint |
 | `npm run brand` | Rebuild the brand files and app icons |
+| `npm run build-log` | Read the git history into the file the home page shows it from |
 
 ## How it works
 
@@ -70,6 +71,7 @@ src/lib/market/     the trending list and price histories: readers, the count of
 src/lib/treasury/   claims, splits, buybacks and burns
 src/lib/registry/   Agate's own token, its wallets and its policy
 src/lib/home/       what the figures on the home page draw
+src/lib/build/      the project's own git history, as the home page shows it
 src/components/     interface, one folder per feature
 tests/              tests, with recorded real transactions as fixtures
 docs/               decisions, and the research behind the design
@@ -118,6 +120,6 @@ Agate is a Next.js application without a database: `npm run build`, then `npm ru
 
 ## Status
 
-Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. It is updated by hand and can be behind this repository. Agate's own token does not exist; the treasury page shows a pre-launch state with no figures. The legal pages are drafts that still need an operator and a lawyer's review.
+Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. It is updated by hand and can be behind this repository. Agate's own token, $AGATE, does not exist yet. The treasury page shows a pre-launch state with no figures, and the mint address will be published there. The legal pages are drafts that still need an operator and a lawyer's review.
 
 No licence has been chosen yet. Without one the usual copyright rules apply, and the code is not free to reuse.

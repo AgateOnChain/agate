@@ -1,0 +1,192 @@
+/*
+ * The frame of every page but the home page: the sections in a column that stays in view on the left,
+ * the search field above the content. Below 1080 pixels the column gives way to a menu in the bar.
+ */
+.app {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 22px 14px 20px;
+  border-right: 1px solid var(--hair);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  height: 40px;
+  margin-left: 12px;
+}
+
+.side nav {
+  margin-top: 26px;
+}
+
+.side li + li {
+  margin-top: 4px;
+}
+
+.side li a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  font-weight: 500;
+  color: var(--fg-2);
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out);
+}
+
+.side li a:hover {
+  color: var(--fg);
+  background: var(--bg-2);
+}
+
+.side li a[aria-current="page"] {
+  color: var(--fg);
+  background: var(--bg-2);
+  border-color: var(--hair);
+}
+
+.side li a[aria-current="page"] svg {
+  color: var(--amber);
+}
+
+.note {
+  margin: auto 12px 0;
+  font-size: var(--size-label);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+
+/* --- the row above the content -------------------------------------------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.barInner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--page);
+  height: 71px;
+  margin-inline: auto;
+}
+
+.barBrand,
+.round {
+  display: none;
+}
+
+.search {
+  width: min(680px, 100%);
+}
+
+.round {
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-control);
+  background: var(--bg-3);
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.round:hover {
+  background: var(--bg-4);
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -80px;
+  z-index: 60;
+  padding: 11px 16px;
+  border-radius: var(--r-control);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 14px;
+}
+
+/* The bar itself grows into the menu. */
+.menu {
+  display: none;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-panel) var(--ease-out);
+}
+
+@media (max-width: 1080px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .barBrand {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 14px;
+  }
+
+  .round {
+    display: grid;
+  }
+
+  .round[href] {
+    display: none;
+  }
+
+  .menu {
+    display: grid;
+  }
+
+  .open .menu {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .search {
+    display: none;
+  }
+
+  .round[href] {
+    display: grid;
+    margin-left: auto;
+  }
+}

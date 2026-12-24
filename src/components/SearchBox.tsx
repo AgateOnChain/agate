@@ -68,7 +68,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
   const trending = useTrendingTokens(asked);
   const recent = useSyncExternalStore(onStorage, recentSnapshot, () => EMPTY);
   const phone = useMedia("(max-width: 540px)");
-  const narrow = useMedia("(max-width: 385px)");
+  const narrow = useMedia("(max-width: 430px)");
 
   const options = useMemo<Option[]>(() => {
     const d = detectInput(value);

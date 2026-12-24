@@ -2,84 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Wordmark } from "./Emblem";
-import { IconClose, IconMenu, IconSearch } from "./icons";
-import { SearchBox } from "./SearchBox";
+import { IconClose, IconMenu } from "./icons";
+import { MenuList, useMenu } from "./NavMenu";
+import { NavLinks } from "./NavShell";
 import styles from "./Nav.module.css";
 
-const LINKS = [
-  { href: "/roots", label: "Roots", note: "Follow transfers from any address" },
-  { href: "/treasury", label: "Treasury", note: "Agate's own fees, their split and every burn" },
-  { href: "/projects", label: "Projects", note: "The ten tokens trading hottest this hour" },
-  { href: "/docs", label: "Docs", note: "Method, data sources and limits" },
-];
-
+/** The bar across the top of the home page. */
 export function Nav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [lastPath, setLastPath] = useState(pathname);
-  if (lastPath !== pathname) {
-    // Close the menu when the route changes.
-    setLastPath(pathname);
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const { open, toggle } = useMenu(pathname);
 
   return (
-    <header className={styles.header}>
+    <header className={[styles.header, open ? styles.open : ""].join(" ")}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
-      <div className={["paper", styles.capsule, open ? styles.open : ""].join(" ")}>
-        <div className={styles.bar}>
-          <Link href="/" className={styles.brand} aria-label="Agate home">
-            <Wordmark size={23} />
-          </Link>
-          <nav aria-label="Main" className={styles.links}>
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className={styles.search}>
-            <SearchBox variant="nav" shortcut />
-          </div>
-          <Link href="/roots" className={styles.searchLink} aria-label="Search an address">
-            <IconSearch size={17} />
-          </Link>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={open}
-            aria-controls="nav-menu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="visually-hidden">{open ? "Close menu" : "Open menu"}</span>
-            {open ? <IconClose size={17} /> : <IconMenu size={17} />}
-          </button>
-        </div>
-        <div id="nav-menu" className={styles.menu} inert={!open}>
-          <div className={styles.menuInner}>
-            <nav aria-label="Main, mobile">
-              {LINKS.map((l) => (
-                <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
-                  <span>{l.label}</span>
-                  <small>{l.note}</small>
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </div>
+      <div className={styles.bar}>
+        <Link href="/" className={styles.brand} aria-label="Agate home">
+          <Wordmark size={27} />
+        </Link>
+        <NavLinks />
+        <button type="button" className={styles.toggle} aria-expanded={open} aria-controls="nav-menu" onClick={toggle}>
+          <span className="visually-hidden">{open ? "Close menu" : "Open menu"}</span>
+          {open ? <IconClose size={18} /> : <IconMenu size={18} />}
+        </button>
+      </div>
+      <div id="nav-menu" className={styles.menu} inert={!open}>
+        <MenuList pathname={pathname} />
       </div>
     </header>
   );

@@ -46,6 +46,8 @@
   flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--hair-strong);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .zoom button {
