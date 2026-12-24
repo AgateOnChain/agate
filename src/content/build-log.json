@@ -1,14 +1,19 @@
 {
   "readOn": "2026-12-24",
-  "at": "51de843",
-  "total": 89,
+  "at": "19b53eb",
+  "total": 91,
   "tests": 758,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
-    "2026-12-24": 29
+    "2026-12-24": 31
   },
   "latest": [
+    {
+      "hash": "19b53eb",
+      "title": "Rebuild the README around pictures of the site, with guides and issue forms beside it",
+      "at": "2026-12-24T23:14:19+01:00"
+    },
     {
       "hash": "51de843",
       "title": "Write down the reasons behind the main choices",
@@ -33,11 +38,6 @@
       "hash": "a1d487c",
       "title": "Leave the reading method to the docs and show only what was found",
       "at": "2026-12-24T22:02:39+01:00"
-    },
-    {
-      "hash": "37caa3f",
-      "title": "Name no GitHub account until Agate has its own",
-      "at": "2026-12-24T21:54:44+01:00"
     }
   ]
 }
