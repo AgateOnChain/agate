@@ -9,7 +9,7 @@ export interface BuildLog {
   /** The newest commit it holds. */
   at: string;
   total: number;
-  /** Tests in the suite that runs before every commit. */
+  /** Tests that passed when the history was read. */
   tests: number;
   /** Commits by day. A day without one is left out. */
   days: Record<string, number>;

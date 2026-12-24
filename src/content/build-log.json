@@ -1,14 +1,19 @@
 {
   "readOn": "2026-12-24",
-  "at": "310bd65",
-  "total": 74,
-  "tests": 691,
+  "at": "7190fdd",
+  "total": 75,
+  "tests": 713,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 47,
-    "2026-12-24": 12
+    "2026-12-24": 13
   },
   "latest": [
+    {
+      "hash": "7190fdd",
+      "title": "Refresh the build log",
+      "at": "2026-12-24T17:00:55+01:00"
+    },
     {
       "hash": "310bd65",
       "title": "Rebuild the interface on a dark ground with tiles in the colours of the stone",
@@ -33,11 +38,6 @@
       "hash": "75a766a",
       "title": "Wait for every property test to finish",
       "at": "2026-12-24T16:16:28+01:00"
-    },
-    {
-      "hash": "15b4c8b",
-      "title": "Show new trades as soon as they are read",
-      "at": "2026-12-24T14:48:30+01:00"
     }
   ]
 }

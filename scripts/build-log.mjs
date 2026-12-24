@@ -6,7 +6,9 @@
  *   npm run build-log
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const LATEST = 6;
 const run = (command, args) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -22,7 +24,10 @@ const commits = run("git", ["log", "--format=%h%x09%ad%x09%s", "--date=iso-stric
 const days = {};
 for (const c of [...commits].reverse()) days[c.at.slice(0, 10)] = (days[c.at.slice(0, 10)] ?? 0) + 1;
 
-const tests = JSON.parse(run("npx", ["vitest", "list", "--json"])).length;
+// The suite is run and not only listed: a listing misses tests that are made in a loop. A failing test stops the script here.
+const report = join(mkdtempSync(join(tmpdir(), "agate-")), "tests.json");
+run("npx", ["vitest", "run", "--reporter=json", `--outputFile=${report}`]);
+const tests = JSON.parse(readFileSync(report, "utf8")).numPassedTests;
 const log = { readOn: commits[0].at.slice(0, 10), at: commits[0].hash, total: commits.length, tests, days, latest: commits.slice(0, LATEST) };
 
 mkdirSync("src/content", { recursive: true });
