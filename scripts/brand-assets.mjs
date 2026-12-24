@@ -4,18 +4,20 @@
 //
 //   npm run brand
 //
-// Vector files are written as text. Raster files are rendered from those vectors, from the lit
-// ground below and from the cut stone, which are arithmetic with a fixed seed.
+// Vector files are written as text. Raster files are rendered from those vectors and from the
+// grounds: grey layers for the banner and the profile picture, the lit ground with the cut stone
+// for the link preview. All of them are arithmetic with a fixed seed.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS } from "../src/lib/agate/lettering.ts";
+import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS, WORDMARK_CAPS } from "../src/lib/agate/lettering.ts";
 import { emblemPaths, mulberry32 } from "../src/lib/agate/shape.ts";
 import { BRAND_COLOURS } from "../src/lib/agate/palette.ts";
 import { WORDMARK } from "../src/lib/agate/wordmark.ts";
 import { cutStone } from "./cut-stone.mjs";
+import { layeredStone } from "./layered-stone.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -157,6 +159,15 @@ function picture(width, height, { lights, cut, marks }) {
   ]);
 }
 
+/** The grey layers with cream marks on them and a soft shadow that keeps the two apart. */
+function onLayers(width, height, stone, marks, blur) {
+  const drawing =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    `<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter></defs>` +
+    `<g transform="translate(0 2)" fill="#000" opacity="0.5" filter="url(#soft)">${marks}</g><g fill="${WHITE}">${marks}</g></svg>`;
+  return sharp(layeredStone(width, height, stone), { raw: { width, height, channels: 3 } }).composite([{ input: Buffer.from(drawing), top: 0, left: 0 }]);
+}
+
 const asPng = (p) => p.png({ compressionLevel: 9 }).toBuffer();
 // The grain makes a lossless file large. Where a link preview loads it, a JPEG a sixth of the size looks the same.
 const asJpeg = (p) => p.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
@@ -208,9 +219,15 @@ write("public/brand/agate-logo-light.svg", lockup(WHITE));
 write("public/brand/agate-logo-on-paper.png", await sharp(Buffer.from(plate(PAPER, INK))).png({ compressionLevel: 9 }).toBuffer());
 write("public/brand/agate-logo-on-stone.png", await sharp(Buffer.from(plate(NIGHT, WHITE))).png({ compressionLevel: 9 }).toBuffer());
 
-// Profile picture. Platforms crop it to a circle, so the emblem keeps to the middle.
-write("public/brand/agate-avatar.svg", tile(1024, 0.62));
-write("public/brand/agate-avatar-1024.png", await png(tile(1024, 0.62), 1024));
+// Profile picture: the emblem on a piece of the banner's stone. Platforms crop it to a circle, so
+// the emblem keeps to the middle.
+{
+  const S = 1024;
+  const E = S * 0.62;
+  const marks = `<g transform="translate(${n((S - E) / 2)} ${n((S - E) / 2)})" fill-rule="evenodd">${emblem(E)}</g>`;
+  const stone = { view: { x: 560, y: 20, width: 420 }, calm: { x: 0.5, y: 0.45, rx: 0.5, ry: 0.48, amount: 0.35 }, vignette: 0.2 };
+  write("public/brand/agate-avatar-1024.png", await asPng(onLayers(S, S, stone, marks, 22)));
+}
 
 // What the browser and the home screen show.
 write(
@@ -228,18 +245,18 @@ write(
 );
 
 // Banner, 1500 x 500, for a profile and for a project page. A profile picture covers the lower left
-// corner, so the type keeps to the upper part and the stone lies on the right.
+// corner, so the emblem and the name stand in the middle, on the grey above the brown vein.
 {
   const W = 1500;
   const H = 500;
-  const left = 84;
-  const claim = 74;
-  const marks = head(left, 62, 50) + letters(LINE_ROOTS, claim, left, 232) + `<g class="quiet">${letters(LINE_FLOWS, claim, left, 232 + claim)}</g>`;
-  const lights = [
-    { x: 1240, y: 250, rx: 720, ry: 520, colour: EMBER, amount: 0.42 },
-    { x: 120, y: -60, rx: 620, ry: 330, colour: EMBER, amount: 0.2 },
-  ];
-  write("public/brand/agate-banner-1500x500.png", await asPng(picture(W, H, { lights, cut: { x: 1238, y: 268, reach: 306 }, marks })));
+  const E = 132;
+  const size = 30;
+  const top = (H - 26 - (E + 30 + size * 1.21)) / 2;
+  const nameWidth = (WORDMARK_CAPS.width / 1000) * size;
+  const marks =
+    `<g transform="translate(${n(W / 2 - E / 2)} ${n(top)})" fill-rule="evenodd">${emblem(E)}</g>` + letters(WORDMARK_CAPS, size, W / 2 - nameWidth / 2, top + E + 30 + size * 0.97);
+  const stone = { view: { x: 0, y: -58, width: W }, calm: { x: 0.5, y: 0.47, rx: 0.22, ry: 0.36, amount: 0.4 }, vignette: 0.32 };
+  write("public/brand/agate-banner-1500x500.png", await asPng(onLayers(W, H, stone, marks, 9)));
 }
 
 // The picture a link to the site unfolds into, 1200 x 630.

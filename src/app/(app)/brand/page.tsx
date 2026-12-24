@@ -9,6 +9,10 @@ import { BRAND_COLOURS } from "@/lib/agate/palette";
 import { emblemPaths } from "@/lib/agate/shape";
 import { WORDMARK } from "@/lib/agate/wordmark";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
+// Imported and not named by address: the address then changes with the picture, so no cache can show an old one.
+import avatar from "../../../../public/brand/agate-avatar-1024.png";
+import banner from "../../../../public/brand/agate-banner-1500x500.png";
+import preview from "../../../../public/brand/agate-social-preview-1200x630.png";
 
 export const metadata: Metadata = {
   title: "Brand",
@@ -33,7 +37,7 @@ const RULES: { term: string; text: string }[] = [
   { term: "Room to stand", text: "Keep the clear space. On a picture, place the logo on a calm area that is clearly light or clearly dark." },
   { term: "The emblem alone", text: "Where space is tight, as in an icon or a profile picture, use the emblem without the name." },
   { term: "No borrowed standing", text: "Do not use the logo in a way that suggests Agate is a partner of a project, endorses it or has rated it." },
-  { term: "Writing the name", text: `Agate, with a capital A. All capitals are kept for the symbol ${symbol}.` },
+  { term: "Writing the name", text: `Agate, with a capital A. All capitals are kept for the symbol ${symbol} and for the banner.` },
 ];
 
 export default function Page() {
@@ -205,14 +209,12 @@ export default function Page() {
         </h2>
         <figure className={styles.picture}>
           <Image
-            src="/brand/agate-banner-1500x500.png"
-            width={1500}
-            height={500}
+            src={banner}
             sizes="(max-width: 1440px) 100vw, 1312px"
-            alt="Banner: the Agate logo and the lines Follow the roots and See where value flows, next to a cut agate with bright orange bands on a dark, warm ground."
+            alt="Banner: the Agate emblem with the name in capitals under it, on layers of grey stone with a brown vein running below."
           />
           <figcaption className={styles.caption}>
-            <span>Banner, 1500 by 500 pixels. The type stays in the upper part, clear of a profile picture at the lower left.</span>
+            <span>Banner, 1500 by 500 pixels. The emblem stands in the middle, clear of a profile picture at the lower left.</span>
             <a className="link" href="/brand/agate-banner-1500x500.png" download>
               PNG
             </a>
@@ -221,9 +223,7 @@ export default function Page() {
         <div className={styles.pair}>
           <figure className={styles.picture}>
             <Image
-              src="/brand/agate-social-preview-1200x630.png"
-              width={1200}
-              height={630}
+              src={preview}
               sizes="(max-width: 640px) 100vw, 66vw"
               alt="Link preview: the Agate logo, the lines Follow the roots and See where value flows, and On-chain intelligence for Solana, next to a cut agate with bright orange bands."
             />
@@ -236,18 +236,13 @@ export default function Page() {
           </figure>
           <figure className={styles.picture}>
             <div className={styles.round}>
-              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in cream on a fired orange ground." />
+              <Image src={avatar} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in cream on layers of grey stone with a brown vein." />
             </div>
             <figcaption className={styles.caption}>
               <span>Profile picture, with its round crop.</span>
-              <span className={styles.files}>
-                <a className="link" href="/brand/agate-avatar-1024.png" download>
-                  PNG
-                </a>
-                <a className="link" href="/brand/agate-avatar.svg" download>
-                  SVG
-                </a>
-              </span>
+              <a className="link" href="/brand/agate-avatar-1024.png" download>
+                PNG
+              </a>
             </figcaption>
           </figure>
         </div>

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS } from "@/lib/agate/lettering";
+import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS, WORDMARK_CAPS } from "@/lib/agate/lettering";
 import { BRAND_COLOURS, GROUND, STONE, STONE_COLOURS } from "@/lib/agate/palette";
 import { emblemPaths } from "@/lib/agate/shape";
 import { WORDMARK } from "@/lib/agate/wordmark";
@@ -41,10 +41,11 @@ describe("colours", () => {
 });
 
 describe("lettering", () => {
-  const lines = { WORDMARK, LINE_ROOTS, LINE_FLOWS, LINE_DESCRIPTOR };
+  const lines = { WORDMARK, WORDMARK_CAPS, LINE_ROOTS, LINE_FLOWS, LINE_DESCRIPTOR };
 
   it("holds the lines the brand files show", () => {
     expect(WORDMARK.text).toBe("Agate");
+    expect(WORDMARK_CAPS.text).toBe("AGATE");
     expect(`${LINE_ROOTS.text} ${LINE_FLOWS.text}`).toBe("Follow the roots. See where value flows.");
   });
 
@@ -86,11 +87,20 @@ describe("brand files", () => {
   });
 
   it("are plain drawings: no script, no link, nothing loaded from elsewhere, no path of a machine", () => {
-    const all = [...svgs, "public/brand/agate-avatar.svg"];
-    for (const file of all) {
+    for (const file of svgs) {
       const text = read(file).replace('xmlns="http://www.w3.org/2000/svg"', "");
       expect(text, file).not.toMatch(/<script|<foreignObject|<image|<use|href=|url\(|https?:|\bon\w+=|\/Users\/|\/home\//i);
     }
+  });
+
+  it("have the sizes their names state", () => {
+    const size = (file: string) => {
+      const png = readFileSync(`public/brand/${file}`);
+      return [png.readUInt32BE(16), png.readUInt32BE(20)];
+    };
+    expect(size("agate-banner-1500x500.png")).toEqual([1500, 500]);
+    expect(size("agate-avatar-1024.png")).toEqual([1024, 1024]);
+    expect(size("agate-social-preview-1200x630.png")).toEqual([1200, 630]);
   });
 
   it("include every file the brand page and the manifest link to", () => {
