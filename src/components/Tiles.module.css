@@ -22,15 +22,15 @@
 /* The bright layers, darkest where the text starts. */
 .brown {
   --fg: #fff6ec;
-  --fg-2: #f3e4d8;
-  --fg-3: #ead3c2;
+  --fg-2: #fbeee4;
+  --fg-3: #f6e4d6;
   --bg-3: rgba(24, 18, 15, 0.32);
   --hair: rgba(255, 244, 236, 0.2);
   --hair-strong: rgba(255, 244, 236, 0.4);
   --solid: #e8e3dd;
   --solid-hover: #d8d0c7;
   --on-solid: #3a3430;
-  background: radial-gradient(125% 135% at 100% 0%, #a96c49 0%, #8f5a3e 34%, #70452f 66%, #573625 100%);
+  background: radial-gradient(125% 135% at 100% 0%, #a06645 0%, #85533a 34%, #70452f 66%, #573625 100%);
 }
 
 .deep {
@@ -39,7 +39,7 @@
   --bg-3: #45403c;
   --fg: #f6f1ec;
   --fg-2: #d8cec5;
-  --fg-3: #b5a99f;
+  --fg-3: #bcb1a7;
   --hair: rgba(255, 240, 228, 0.16);
   --hair-strong: rgba(255, 240, 228, 0.32);
   background: linear-gradient(155deg, #45403c 0%, #262422 52%, #1b1918 100%);
@@ -49,8 +49,8 @@
   --bg: #cfae92;
   --bg-3: rgba(40, 32, 27, 0.12);
   --fg: #221a15;
-  --fg-2: #493427;
-  --fg-3: #4f443d;
+  --fg-2: #37271e;
+  --fg-3: #3f3129;
   --hair: rgba(40, 32, 27, 0.2);
   --hair-strong: rgba(40, 32, 27, 0.42);
   --solid: #221a15;
@@ -58,7 +58,7 @@
   --on-solid: #e8e3dd;
   --in: #0d4a2d;
   --burn: #8a1c0a;
-  background: linear-gradient(150deg, #d9c0aa 0%, #cfae92 48%, #b98f72 100%);
+  background: linear-gradient(150deg, #d9c0aa 0%, #cfae92 48%, #bd9478 100%);
   color-scheme: light;
 }
 
