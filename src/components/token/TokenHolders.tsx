@@ -61,9 +61,7 @@ export function TokenHolders({ token }: { token: TokenReading }) {
           <dd className={`num ${styles.heldText}`}>{pct(c.programHeld)}</dd>
         </div>
       </dl>
-      <p className={styles.basis}>
-        {reading.holding !== null && `${reading.holding.toLocaleString("en-US")} accounts hold some of this token. `}A pool or a vault usually holds tokens for many people.
-      </p>
+      {reading.holding !== null && <p className={styles.basis}>{reading.holding.toLocaleString("en-US")} accounts hold some of this token.</p>}
 
       <ol className={styles.owners}>
         {rows.map((g, i) => {

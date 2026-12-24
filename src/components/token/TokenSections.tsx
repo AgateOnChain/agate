@@ -15,9 +15,6 @@ export function TokenSections({ token, large }: { token: TokenReading; large?: b
         <h2 id="rules-title" className={title}>
           What the mint allows
         </h2>
-        <p className={styles.intro}>
-          What each rule allows, and who can use it.
-        </p>
         <div className={styles.ruled}>
           <TokenRules rules={token.mint.rules} labels={token.labels} />
         </div>

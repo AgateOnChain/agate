@@ -384,7 +384,6 @@ export function RootsExplorer({ id }: { id: string }) {
           <div className={styles.addressLine}>
             <Address value={id} full />
           </div>
-          {naming.source && <p className="t-label">Name source: {naming.source}</p>}
           {selfNamed && <p className={`t-label ${styles.selfNamed}`}>Anyone can give a token any name. The mint address is what identifies it.</p>}
           {focusAlike && (
             <p className={styles.alikeLine}>
@@ -819,7 +818,6 @@ function NodePanel({
   onClose: () => void;
 }) {
   const title = nodeTitle(node, meta);
-  const naming = node.address ? nameOf(node.address, meta) : null;
   const parent = node.parent ? graph.nodes.get(node.parent) : null;
   const parentTitle = parent ? nodeTitle(parent, meta) : "";
   const fromNode = parent ? graph.edges.get(`${node.id}>${parent.id}`) : undefined;
@@ -865,7 +863,6 @@ function NodePanel({
       {node.address && (
         <div className={styles.block}>
           <Address value={node.address} full />
-          {naming?.source && <p className="t-label">Name source: {naming.source}</p>}
         </div>
       )}
       {alike && node.address && <LookAlike address={node.address} alike={alike} graph={graph} meta={meta} onSelect={onSelect} />}
@@ -1143,11 +1140,6 @@ function Transactions({ slice, meta, focus, token }: { slice: Slice; meta: Meta;
       <h2 id="tx-heading" className={styles.sectionTitle}>
         Transactions
       </h2>
-      <p className="t-support">
-        {token
-          ? "Newest first, each with its largest transfer of this token."
-          : "Newest first, each with what it changed for this address."}
-      </p>
       <ul className={`rows ${styles.txList}`}>
         {slice.txs.slice(0, shown).map((tx) => {
           const net = Object.entries(tx.net);

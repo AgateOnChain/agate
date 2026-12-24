@@ -77,7 +77,7 @@ export function Building() {
         </div>
       </dl>
       <p className={styles.source}>
-        Read from the project&apos;s git history up to commit <span className="exact">{LOG.at}</span> on {longDate(LOG.readOn)}.
+        As of {longDate(LOG.readOn)}.
       </p>
     </>
   );

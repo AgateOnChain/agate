@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { TrendingRows } from "@/components/projects/TrendingRows";
 import styles from "@/components/Sheet.module.css";
-import own from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Trending projects",
@@ -17,10 +16,6 @@ export default function Page() {
       </header>
 
       <TrendingRows />
-
-      <p className={`${styles.note} ${own.note}`}>
-        The ranking changes through the hour and is not an endorsement. Agate is not a partner of any project shown. Any other token opens the same way: paste its mint address into the search.
-      </p>
     </div>
   );
 }

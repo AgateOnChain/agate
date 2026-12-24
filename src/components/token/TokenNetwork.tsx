@@ -424,7 +424,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
           </div>
 
           <p className={ex.caution}>
-            Percentages are shares of the total supply. A line is an observed transfer of {symbol}. It does not show who controls an address and is not evidence of common ownership.
+            A line is an observed transfer of {symbol}. It does not show who controls an address and is not evidence of common ownership.
           </p>
         </div>
       </section>

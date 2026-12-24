@@ -493,7 +493,7 @@ export function RootFigure({ data, recorded }: Props) {
       <div className={styles.bar}>
         <p className={styles.source}>
           {data.illustration
-            ? "An illustration of a reading. It contains no real addresses and no amounts."
+            ? "An illustration, not real data."
             : `A recording of Solana mainnet from ${recorded}: ${data.addresses} addresses, ${data.transfers.toLocaleString("en-US")} transfers${data.burns ? ` and ${data.burns} burns` : ""}.`}
         </p>
         <div className={styles.controls}>

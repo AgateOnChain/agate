@@ -18,7 +18,7 @@ interface Props {
   /** What the chart is, for a reader who cannot see it. */
   label: string;
   /** The text under the chart. It is told how many seconds a drawn candle covers. */
-  caption: (size: number) => ReactNode;
+  caption: ReactNode;
   /** Kept in the page but not shown, so that coming back to it does not play its arrival again. */
   hidden?: boolean;
 }
@@ -85,7 +85,7 @@ export function PriceChart({ candles, step, label, caption, hidden }: Props) {
       >
         {layout && box && <Drawing layout={layout} box={box} index={index} />}
       </div>
-      <figcaption className={styles.source}>{caption(layout ? layout.size : step)}</figcaption>
+      <figcaption className={styles.source}>{caption}</figcaption>
     </figure>
   );
 }

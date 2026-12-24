@@ -125,7 +125,7 @@ export default function Page() {
         <h3 id="price">A token&apos;s price history</h3>
         <p>
           The section &quot;Price&quot; on a token&apos;s page shows candles: the first, highest, lowest and last price of each interval and the volume traded in it, in US dollars, as the source reports them for one
-          pool. The pool is the first one the source lists for the token. For a token on the trending list it is the pool its row there is taken from, so that the row and the chart agree. The page names the pool, and
+          pool. The pool is the first one the source lists for the token. For a token on the trending list it is the pool its row there is taken from, so that the row and the chart agree. Another pool can trade at another price, and
           trades in the token&apos;s other pools are not part of the picture.
         </p>
         <p>How far back the candles reach depends on the age of the pool, so that a pool opened this morning is not drawn as a week of nothing:</p>

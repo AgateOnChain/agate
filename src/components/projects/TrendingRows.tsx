@@ -122,22 +122,20 @@ export function TrendingRows({ limit = 10 }: { limit?: number }) {
             <a className="link" href={data.source.url} target="_blank" rel="noopener noreferrer">
               {data.source.name}
             </a>
-            , read {readAgo(data.fetchedAt, now)}. It ranks pools by their trading, and each token&apos;s figures are from its best-ranked pool. A name is whatever a token calls itself, so check the mint. A place on this
-            list is not a recommendation.
+            , updated {readAgo(data.fetchedAt, now)}. Not an endorsement, and no project shown is a partner of Agate.
           </p>
         </>
       )}
 
       {reading && (
         <div className={styles.waiting} style={{ "--rows": limit } as React.CSSProperties} role="status">
-          <p>Reading the last hour from GeckoTerminal.</p>
+          <p>Loading the last hour.</p>
         </div>
       )}
 
       {error && (
         <div className={styles.failed} role="status">
           <p>{error}</p>
-          <p className="t-support">Agate shows no market figures it could not read.</p>
           <button type="button" className="btn btn-line btn-small" onClick={retry}>
             Try again
           </button>

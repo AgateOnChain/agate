@@ -274,9 +274,6 @@ export function HoldersPanel({
               <span className="num">{pct(rest)}</span>
             </li>
           </ul>
-          <p className="t-label">
-            The crystal in the middle shows these three parts. A pool or a vault usually holds tokens for many people.
-          </p>
           <div className={ex.block}>
             <h3>Largest owners</h3>
             <OwnerRows groups={conc.groups} view={view} onSelect={onSelect} />
@@ -331,9 +328,6 @@ export function HoldersPanel({
               Show all {others.length}
             </button>
           )}
-          <p className="t-label">
-            An address can hold more {symbol} in other accounts.
-          </p>
         </div>
       )}
 
@@ -375,10 +369,9 @@ export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenV
       </p>
       <div className={ex.block}>
         <Address value={node.id} full />
-        {naming.source && <p className="t-label">Name source: {naming.source}</p>}
       </div>
       {isHub(node) && (
-        <p className="t-support">Only a program can move what this account holds. A pool, a vault or a bonding curve usually holds tokens for many people, so it is not one holder.</p>
+        <p className="t-support">A pool, a vault or another program account. It usually holds tokens for many people.</p>
       )}
 
       <div className={ex.block}>

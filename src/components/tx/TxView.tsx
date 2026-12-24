@@ -384,7 +384,6 @@ export function TxView({ sig }: { sig: string }) {
               <h2 id="moved-title" className={styles.sectionTitle}>
                 What moved
               </h2>
-              <p className="t-support">Every movement of value in this transaction, in the order it happened. Movements between accounts of the same owner are left out.</p>
             </div>
             {tx.movements.length === 0 ? (
               <p className={styles.emptyRow}>This transaction moved no value between different owners.</p>
@@ -442,9 +441,6 @@ export function TxView({ sig }: { sig: string }) {
               <h2 id="changes-title" className={styles.sectionTitle}>
                 Balance changes
               </h2>
-              <p className="t-support">
-                What each address held after the transaction compared with before. Token balances, wrapped SOL included, are counted for the owner of the token account.
-              </p>
               {changes.length === 0 ? (
                 <p className={styles.emptyRow}>No balance changed.</p>
               ) : (
@@ -539,7 +535,7 @@ export function TxView({ sig }: { sig: string }) {
                 )}
               </dl>
               <p className="t-label">
-                The fee payer signs and pays for the transaction. It is not necessarily the owner of what moved. A transfer shows that value moved between two addresses, not who controls them.
+                A transfer shows that value moved between two addresses, not who controls them.
               </p>
             </section>
           </div>

@@ -292,14 +292,6 @@
   border-bottom: 0;
 }
 
-.intro {
-  margin-top: 8px;
-  max-width: 56em;
-  font-size: var(--size-support);
-  line-height: 1.55;
-  color: var(--fg-2);
-}
-
 .ruled {
   margin-top: 18px;
   padding: clamp(4px, 0.6vw, 10px) clamp(18px, 2.1vw, 28px) clamp(14px, 1.6vw, 22px);

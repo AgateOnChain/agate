@@ -18,24 +18,11 @@ export default function Page() {
 
       <WatchList />
 
-      <section aria-labelledby="kept-title" className={styles.section}>
-        <h2 id="kept-title" className={styles.title}>
-          Where this list is kept
-        </h2>
-        <div className={styles.prose}>
-          <p>
-            <strong>In this browser&apos;s local storage, under the key <code>agate.watchlist</code>.</strong> Agate has no accounts. The list is not sent to a server, so it does not follow you to another browser or device, and
-            clearing your browser data removes it.
-          </p>
-          <p>
-            Opening this page asks Agate&apos;s server to read each watched address once from Solana. Like any web request, that request carries your IP address. <Link href="/legal/privacy">The privacy page</Link> says what
-            is kept.
-          </p>
-          <p>
-            <Link href="/legal/storage">See and clear everything Agate stores in this browser</Link>.
-          </p>
-        </div>
-      </section>
+      <p className={styles.actions}>
+        <Link className="link" href="/legal/storage">
+          See and clear everything Agate stores in this browser
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PriceResponse } from "@/app/api/token/[mint]/price/route";
-import { axisPrice, priceDecimals, shortUtc, sizeLabel, summarize } from "@/lib/market/chart";
+import { axisPrice, priceDecimals, shortUtc, summarize } from "@/lib/market/chart";
 import { signedPercent, usdCompact } from "@/lib/market/format";
-import { poolWhere, readAgo } from "@/lib/market/view";
+import { readAgo } from "@/lib/market/view";
 import ex from "../roots/RootsExplorer.module.css";
 import { PriceChart } from "./PriceChart";
 import { usePrice } from "./usePrice";
@@ -43,19 +42,6 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
       <h2 id="price-title" className={tokenStyles.titleLarge}>
         Price
       </h2>
-      <p className={tokenStyles.intro}>
-        From GeckoTerminal, for one pool this token trades in
-        {found && (
-          <>
-            :{" "}
-            <Link className="link" href={`/roots/${found.pool.address}`}>
-              {poolWhere(found.pool)}
-            </Link>
-          </>
-        )}
-        . Past trades, not a forecast.
-      </p>
-
       <div className={`${tokenStyles.ruled} ${styles.frame}`} data-state={state}>
         {traded && (
           <>
@@ -68,7 +54,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
                 candles={traded.candles}
                 step={traded.plan.step}
                 label={`Price of ${symbol}, candle by candle`}
-                caption={(size) => <Caption data={traded} now={now} size={size} drawn />}
+                caption={<Caption data={traded} now={now} />}
               />
               {view === "table" && (
                 <div className={styles.figure}>
@@ -79,7 +65,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
                   </div>
                   <Table data={traded} />
                   <p className={styles.source}>
-                    <Caption data={traded} now={now} size={traded.plan.step} />
+                    <Caption data={traded} now={now} />
                   </p>
                 </div>
               )}
@@ -93,13 +79,13 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
             <p role="status">
               {state === "empty"
                 ? found
-                  ? `GeckoTerminal reports no trades in this pool for the last ${found.plan.spanLabel}, so there is no price history to draw.`
-                  : "GeckoTerminal lists no pool for this token, so there is no price history to draw. A token can trade somewhere the source does not cover."
+                  ? `No trades in the last ${found.plan.spanLabel}.`
+                  : "There is no price history for this token yet."
                 : state === "failed"
                   ? error
                   : waiting
                     ? waiting.message
-                    : near && "Reading the price history from GeckoTerminal."}
+                    : near && "Loading the price history."}
             </p>
             {state === "empty" && data && (
               <p className="t-label">
@@ -110,16 +96,15 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
               <p className="t-support">
                 {waiting.until > now ? (
                   <>
-                    Agate asks again in <span className="num">{Math.ceil((waiting.until - now) / 1000)}</span> s. Nothing is shown until the history is read.
+                    Trying again in <span className="num">{Math.ceil((waiting.until - now) / 1000)}</span> s.
                   </>
                 ) : (
-                  "Asking again."
+                  "Trying again."
                 )}
               </p>
             )}
             {state === "failed" && (
               <>
-                <p className="t-support">Agate shows no market figures it could not read.</p>
                 <button type="button" className="btn btn-line btn-small" onClick={retry}>
                   Try again
                 </button>
@@ -145,21 +130,21 @@ function Figures({ data }: { data: Traded }) {
         <dt>Last price</dt>
         <dd className="num">{axisPrice(sum.close, priceDecimals(data.candles))}</dd>
         <dd className={styles.note}>
-          close of the newest candle, <span className="num">{shortUtc(newest[0])}</span>
+          <span className="num">{shortUtc(newest[0])}</span>
         </dd>
       </div>
       <div>
         <dt>Change</dt>
         <dd className="num">{signedPercent(sum.changePct)}</dd>
         <dd className={styles.note}>
-          since the first open shown, <span className="num">{shortUtc(sum.from)}</span>. Worked out by Agate.
+          since <span className="num">{shortUtc(sum.from)}</span>
         </dd>
       </div>
       <div>
         <dt>Traded</dt>
         <dd className="num">{usdCompact(sum.volume)}</dd>
         <dd className={styles.note}>
-          in the {data.candles.length} candles read, each {data.plan.stepLabel}
+          since <span className="num">{shortUtc(sum.from)}</span>
         </dd>
       </div>
     </dl>
@@ -187,20 +172,17 @@ function Credit({ data, now }: { data: PriceResponse; now: number }) {
       <a className="link" href={data.source.url} target="_blank" rel="noopener noreferrer">
         {data.source.name}
       </a>
-      , read {readAgo(data.fetchedAt, now)}.
+      , updated {readAgo(data.fetchedAt, now)}.
     </>
   );
 }
 
-/** The text under the chart or the table: the source, what a candle is, and what was left out. */
-function Caption({ data, now, size, drawn }: { data: Traded; now: number; size: number; drawn?: boolean }) {
-  const joined = size > data.plan.step;
+/** The line under the chart or the table: the source, and whether something is missing. */
+function Caption({ data, now }: { data: Traded; now: number }) {
   return (
     <>
-      <Credit data={data} now={now} /> Up to {data.plan.spanLabel} in candles of {sizeLabel(size)}
-      {joined && `, which Agate joined from the source's candles of ${data.plan.stepLabel} to fit this screen. The table lists those one by one`}. Prices and volume in US dollars, times in UTC.
-      {drawn && " A hollow candle closed at or above its open, a filled one below it. The bars at the foot are volume, drawn against the busiest candle."}
-      {data.dropped > 0 && ` ${data.dropped} ${data.dropped === 1 ? "entry" : "entries"} of the source's answer could not be read as a candle and ${data.dropped === 1 ? "is" : "are"} left out.`}
+      <Credit data={data} now={now} />
+      {data.dropped > 0 && " Some candles are missing."}
     </>
   );
 }

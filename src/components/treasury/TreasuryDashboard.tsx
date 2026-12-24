@@ -389,7 +389,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
           {!ready && !failed && (
             <div className={styles.waiting} role="status">
               <p>Reading {histories.find((h) => h.status === "loading") ? roleOf(histories.find((h) => h.status === "loading")!.address, meta).toLowerCase() : "the wallets"}.</p>
-              <p className="t-label">Public Solana endpoints answer slowly. The first numbers take about fifteen seconds.</p>
+              <p className="t-label">The first numbers take about fifteen seconds.</p>
             </div>
           )}
           {failed && !ready && (

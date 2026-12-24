@@ -308,7 +308,7 @@ function Holders({ onSelect, onClose }: { onSelect: (id: string) => void; onClos
   return (
     <>
       <Head over={BAND.core} title="Who holds the token" onClose={onClose} />
-      <p className={styles.note}>The largest accounts, the largest first, with example shares of the supply. A bar is as long as what the account holds.</p>
+      <p className={styles.note}>Example shares of the supply.</p>
       <ol className={styles.holders}>
         {ILL.holders.map((h) => {
           const id = h.owner!;

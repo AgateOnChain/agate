@@ -122,7 +122,7 @@ export function FundingTrace({ address }: { address: string }) {
             Where the first SOL came from
           </h2>
           <p className={styles.lead}>
-            Every address needs SOL before it can do anything. This follows the first SOL this address received back to its sender, then that sender&apos;s first SOL, {MAX_TRACE_STEPS} steps at most.
+            The first SOL this address received, followed back to its sender, and on from there.
           </p>
         </div>
         <p className={styles.acts}>
@@ -229,7 +229,7 @@ export function FundingTrace({ address }: { address: string }) {
       )}
 
       <p className={styles.caution}>
-        A first funding shows where an address got its first SOL. It does not show who controls either address: exchanges, apps and other people fund wallets they do not own.
+        A first funding does not show who controls either address.
       </p>
     </section>
   );
