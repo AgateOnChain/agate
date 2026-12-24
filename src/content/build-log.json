@@ -1,14 +1,34 @@
 {
   "readOn": "2026-12-24",
-  "at": "7f3d69b",
-  "total": 76,
-  "tests": 713,
+  "at": "e4a4507",
+  "total": 80,
+  "tests": 714,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 47,
-    "2026-12-24": 14
+    "2026-12-24": 18
   },
   "latest": [
+    {
+      "hash": "e4a4507",
+      "title": "Keep small text readable on the brown and sand tiles",
+      "at": "2026-12-24T19:48:07+01:00"
+    },
+    {
+      "hash": "2bc29d1",
+      "title": "Colour the whole site like the banner: grey stone with brown veins",
+      "at": "2026-12-24T19:47:30+01:00"
+    },
+    {
+      "hash": "a2c2f42",
+      "title": "Set the banner and the profile picture on grey stone with a brown vein",
+      "at": "2026-12-24T19:25:29+01:00"
+    },
+    {
+      "hash": "eeb9871",
+      "title": "Say which figures lead to a transaction, and keep the log's own commits off the list",
+      "at": "2026-12-24T17:05:46+01:00"
+    },
     {
       "hash": "7f3d69b",
       "title": "Count the tests that ran, not the ones a listing finds",
@@ -18,26 +38,6 @@
       "hash": "310bd65",
       "title": "Rebuild the interface on a dark ground with tiles in the colours of the stone",
       "at": "2026-12-24T17:00:54+01:00"
-    },
-    {
-      "hash": "c07edbb",
-      "title": "Read the project's own git history into a file the site can show",
-      "at": "2026-12-24T17:00:54+01:00"
-    },
-    {
-      "hash": "84f9ce0",
-      "title": "Give every large holder in a token's picture a readable share",
-      "at": "2026-12-24T16:27:44+01:00"
-    },
-    {
-      "hash": "c7ef84a",
-      "title": "Show what every holder holds, on white pages with the colours of the stone",
-      "at": "2026-12-24T16:17:10+01:00"
-    },
-    {
-      "hash": "75a766a",
-      "title": "Wait for every property test to finish",
-      "at": "2026-12-24T16:16:28+01:00"
     }
   ]
 }
