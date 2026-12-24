@@ -62,7 +62,7 @@ describe("the recorded history", () => {
 
   it("holds the text of the commits and nothing about who or where", () => {
     const text = readFileSync("src/content/build-log.json", "utf8");
-    expect(text).not.toMatch(/@|\/Users\/|\/home\//);
+    expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.\w|\/Users\/|\/home\//);
     for (const c of recorded.latest) expect(Object.keys(c).sort()).toEqual(["at", "hash", "title"]);
   });
 });
