@@ -158,6 +158,48 @@ export function firstFit(places: { free: boolean; whole: boolean; near?: boolean
   return far >= 0 ? far : among(true);
 }
 
+export interface RayChoice {
+  /** Length of the line. Below zero it runs towards the token. */
+  by: number;
+  /** How far the line leans away from the ray, as an angle. */
+  lean: number;
+}
+
+/** Where a share may stand when every place next to its address is taken: straight lines first, short ones first. */
+export function rayChoices(): RayChoice[] {
+  return [0, 0.45, -0.45, 0.85, -0.85].flatMap((lean) => [12, 24, 36, 50, 64, 80].flatMap((d) => [-d, d]).map((by) => ({ by, lean })));
+}
+
+export interface Line {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+}
+
+/**
+ * A label at the end of a line, on the ray that runs from the token through the address, or leaning to its
+ * side. It is the way out where the largest owners stand close together.
+ */
+export function raySpot(ask: { x: number; y: number; ux: number; uy: number; from: number; width: number }, choice: RayChoice): { spot: LabelSpot; line: Line } {
+  const { by, lean } = choice;
+  const ux = ask.ux * Math.cos(lean) - ask.uy * Math.sin(lean);
+  const uy = ask.ux * Math.sin(lean) + ask.uy * Math.cos(lean);
+  const towards = by < 0 ? -1 : 1;
+  const at = (d: number) => ({ x: ask.x + ux * towards * d, y: ask.y + uy * towards * d });
+  const end = ask.from + Math.abs(by);
+  const halfW = ask.width / 2 + 3;
+  const halfH = HALF_HEIGHT[1];
+  // From the middle of the box to its edge, along the ray.
+  const reach = Math.min(Math.abs(ux) > 0 ? halfW / Math.abs(ux) : Infinity, Math.abs(uy) > 0 ? halfH / Math.abs(uy) : Infinity);
+  const { x, y } = at(end + 2 + reach);
+  return { spot: { box: { x0: x - halfW, y0: y - halfH, x1: x + halfW, y1: y + halfH }, x, y, align: "center" }, line: { from: at(ask.from), to: at(end) } };
+}
+
+/** Whether two lines cross each other. */
+export function meet(a: Line, b: Line): boolean {
+  const side = (l: Line, p: { x: number; y: number }) => (l.to.x - l.from.x) * (p.y - l.from.y) - (l.to.y - l.from.y) * (p.x - l.from.x);
+  return side(a, b.from) * side(a, b.to) < 0 && side(b, a.from) * side(b, a.to) < 0;
+}
+
 /** Whether the straight line between two points runs through a box. */
 export function crosses(a: { x: number; y: number }, b: { x: number; y: number }, box: Box): boolean {
   // The part of the line, from 0 at `a` to 1 at `b`, that lies between both pairs of sides.
@@ -177,4 +219,28 @@ export function crosses(a: { x: number; y: number }, b: { x: number; y: number }
     to = Math.min(to, Math.max(t0, t1));
   }
   return from <= to;
+}
+
+/**
+ * Labels take their places one after the other, so an early one can take the only place a later one had.
+ * Whoever was left out chooses first in the next round. The round that left out the least wins, the
+ * earliest of them where several did, and a round that left out nobody is the last. `weight` says how
+ * much it matters that someone is left out.
+ */
+export function settle<T, R>(order: T[], place: (order: T[]) => { value: R; missing: T[] }, weight: (item: T) => number = () => 1, rounds = 5): { value: R; missing: T[]; cost: number } {
+  const run = (turn: T[]) => {
+    const done = place(turn);
+    return { ...done, cost: done.missing.reduce((sum, x) => sum + weight(x), 0) };
+  };
+  let last = run(order);
+  let best = last;
+  let next = order;
+  for (let i = 1; i < rounds && last.missing.length > 0; i++) {
+    const out = new Set(last.missing);
+    // Those who matter most go first among them.
+    next = [...[...last.missing].sort((a, b) => weight(b) - weight(a)), ...next.filter((x) => !out.has(x))];
+    last = run(next);
+    if (last.cost < best.cost) best = last;
+  }
+  return best;
 }

@@ -1,5 +1,6 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { crosses, CROWDED_FROM, farSide, firstFit, isCrowded, labelChoices, labelSpot } from "@/lib/token/labels";
+import { crosses, CROWDED_FROM, farSide, firstFit, isCrowded, labelChoices, labelSpot, meet, rayChoices, raySpot, settle } from "@/lib/token/labels";
 
 const VIEW = 900;
 
@@ -217,5 +218,102 @@ describe("the short line from an address to its name", () => {
     expect(crosses({ x: 0, y: 15 }, { x: 8, y: 15 }, box)).toBe(false);
     expect(crosses({ x: 0, y: 18 }, { x: 16, y: 40 }, box)).toBe(false);
     expect(crosses({ x: 5, y: 5 }, { x: 5, y: 5 }, box)).toBe(false);
+  });
+});
+
+describe("naming everyone who has to be named", () => {
+  /** Seats that each guest accepts, best first. A guest whose seats are all taken stays without one. */
+  const seat = (accepts: Record<string, string[]>) => (order: string[]) => {
+    const taken = new Map<string, string>();
+    const missing: string[] = [];
+    for (const g of order) {
+      const free = accepts[g].find((x) => ![...taken.values()].includes(x));
+      if (free) taken.set(g, free);
+      else missing.push(g);
+    }
+    return { value: taken, missing };
+  };
+
+  it("keeps the first arrangement when nobody is left out", () => {
+    let runs = 0;
+    const place = seat({ a: ["1"], b: ["2"] });
+    const found = settle(["a", "b"], (o) => (runs++, place(o)));
+    expect([...found.value]).toEqual([["a", "1"], ["b", "2"]]);
+    expect(found.missing).toEqual([]);
+    expect(runs).toBe(1);
+  });
+
+  it("lets the one without a place choose first", () => {
+    // First come, first served leaves b out: a takes the only place b accepts.
+    const place = seat({ a: ["1", "2"], b: ["1"] });
+    expect(place(["a", "b"]).missing).toEqual(["b"]);
+    expect(settle(["a", "b"], place).value).toEqual(new Map([["b", "1"], ["a", "2"]]));
+  });
+
+  it("falls back on the arrangement that left out the fewest, and stops", () => {
+    let runs = 0;
+    const place = seat({ a: ["1"], b: ["1"], c: ["2"] });
+    const found = settle(["a", "b", "c"], (o) => (runs++, place(o)));
+    expect(found.value.size).toBe(2);
+    expect(found.value.get("a")).toBe("1");
+    expect(found.missing).toEqual(["b"]);
+    expect(runs).toBeLessThanOrEqual(5);
+  });
+
+  it("leaves out two of little weight sooner than one that matters", () => {
+    // Whoever comes first decides: with "big" in front the two small ones find nothing.
+    const place = (order: string[]) => (order[0] === "big" ? { value: "big", missing: ["s1", "s2"] } : { value: "small", missing: ["big"] });
+    expect(settle(["s1", "s2", "big"], place).value).toBe("small");
+    expect(settle(["s1", "s2", "big"], place, (x) => (x === "big" ? 4 : 1)).value).toBe("big");
+  });
+});
+
+describe("a share at the end of a line", () => {
+  const ask = { x: 400, y: 300, from: 9, width: 38 };
+
+  it("starts next to the address and grows in both directions", () => {
+    const steps = rayChoices().filter((c) => c.lean === 0).map((c) => c.by);
+    expect(steps.length).toBeGreaterThan(6);
+    expect(steps.some((d) => d < 0)).toBe(true);
+    expect(steps.some((d) => d > 0)).toBe(true);
+    const lengths = steps.map(Math.abs);
+    expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+  });
+
+  it("leans to the side only after every straight line was tried", () => {
+    const leans = rayChoices().map((c) => Math.abs(c.lean));
+    expect(leans[0]).toBe(0);
+    expect(leans).toEqual([...leans].sort((a, b) => a - b));
+    // It never runs along the band, where the neighbours stand.
+    expect(Math.max(...leans)).toBeLessThan(Math.PI / 3);
+  });
+
+  it("knows when two lines cross", () => {
+    const l = (a: number, b: number, c: number, d: number) => ({ from: { x: a, y: b }, to: { x: c, y: d } });
+    expect(meet(l(0, 0, 10, 10), l(0, 10, 10, 0))).toBe(true);
+    expect(meet(l(0, 0, 4, 4), l(0, 10, 10, 0))).toBe(false);
+    expect(meet(l(0, 0, 10, 0), l(0, 5, 10, 5))).toBe(false);
+  });
+
+  it("stands beyond the end of its line, on the ray from the token through the address", async () => {
+    await fc.assert(
+      fc.property(fc.double({ min: 0, max: 2 * Math.PI, noNaN: true }), fc.constantFrom(...rayChoices()), (turn, choice) => {
+        const { by, lean } = choice;
+        const ux = Math.cos(turn + lean);
+        const uy = Math.sin(turn + lean);
+        const { spot, line } = raySpot({ ...ask, ux: Math.cos(turn), uy: Math.sin(turn) }, choice);
+        const along = (p: { x: number; y: number }) => ((p.x - ask.x) * ux + (p.y - ask.y) * uy) * Math.sign(by);
+        // The line leaves the address and is as long as asked for.
+        expect(along(line.from)).toBeCloseTo(ask.from, 6);
+        expect(along(line.to)).toBeCloseTo(ask.from + Math.abs(by), 6);
+        // The text is centred on the same ray, and its box does not reach back over the line.
+        expect((spot.x - ask.x) * uy - (spot.y - ask.y) * ux).toBeCloseTo(0, 6);
+        expect(spot.align).toBe("center");
+        const mid = { x: (line.from.x + line.to.x) / 2, y: (line.from.y + line.to.y) / 2 };
+        const inside = mid.x > spot.box.x0 && mid.x < spot.box.x1 && mid.y > spot.box.y0 && mid.y < spot.box.y1;
+        expect(inside).toBe(false);
+        expect(crosses(line.from, mid, spot.box)).toBe(false);
+      }),
+    );
   });
 });

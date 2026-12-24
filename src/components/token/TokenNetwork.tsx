@@ -10,7 +10,7 @@ import { formatCompact, utcStamp } from "@/lib/solana/format";
 import type { ActivityTx } from "@/lib/solana/fetch";
 import type { AccountKind, MintInfo } from "@/lib/solana/types";
 import { accountsToRead, BALANCE_ACCOUNTS_MAX } from "@/lib/token/balances";
-import { concentration } from "@/lib/token/holders";
+import { concentration, ownersDrawn } from "@/lib/token/holders";
 import { layoutToken, TOKEN_COMPACT, TOKEN_DESKTOP } from "@/lib/token/layout";
 import { buildTokenNetwork, tradeOf, transferSteps, type ListedOwner, type TokenNode } from "@/lib/token/network";
 import { IconGraph, IconList, IconPause, IconPlay, IconSearch, IconStepBack, IconStepForward } from "../icons";
@@ -32,9 +32,6 @@ import styles from "./TokenNetwork.module.css";
 
 /** Addresses drawn besides program accounts and the largest owners. More than this stops reading as a picture. */
 const CAP = { desktop: 64, compact: 28 };
-
-/** Largest owners drawn. The list beside the picture has all that were read. */
-const OWNERS = { desktop: 40, compact: 8 };
 
 const LEGEND = [
   ["buy", "lBuy", "Bought"],
@@ -102,7 +99,14 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
   const symbol = assetSymbol(mint, names);
 
   const conc = useMemo(() => (token?.holders ? concentration(token.holders.holders, BigInt(token.mint.supply), token.holders.owners) : null), [token]);
-  const owners = compact ? OWNERS.compact : OWNERS.desktop;
+  const txs = slice?.txs ?? NO_TXS;
+  const cap = compact ? CAP.compact : CAP.desktop;
+  const others = useMemo(() => {
+    const traded = buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: null, balances: NO_BALANCES, cap });
+    // A program account takes twice the room: it has a part of the stone to itself.
+    return [...traded.nodes.values()].reduce((sum, n) => sum + (n.tier === "hub" ? 2 : 1), 0);
+  }, [mint, txs, names.kinds, cap]);
+  const owners = ownersDrawn(others, compact);
   const listed = useMemo<ListedOwner[] | null>(
     () => (conc ? conc.groups.slice(0, owners).map((g) => ({ owner: g.owner, accounts: g.accounts, amount: g.amount, programHeld: g.programHeld })) : null),
     [conc, owners],
@@ -114,8 +118,6 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
     return { programHeld: part(held), wallets: part(conc.listed - held) };
   }, [conc, supply]);
 
-  const txs = slice?.txs ?? NO_TXS;
-  const cap = compact ? CAP.compact : CAP.desktop;
   // Built once to learn which token accounts are in the picture, then again with what they hold.
   const base = useMemo(() => buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: listed, balances: NO_BALANCES, cap }), [mint, txs, names.kinds, listed, cap]);
   const wanted = useMemo(() => accountsToRead(base, txs, BALANCE_ACCOUNTS_MAX), [base, txs]);

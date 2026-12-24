@@ -122,7 +122,8 @@ export function layoutToken(net: TokenNetwork, shape: StoneShape, o: TokenLayout
   // Every part is as wide as its share of the addresses, and never narrower than what it has to hold.
   const least = groups.map((g) => {
     const listed = roomOfAll(g.list.filter((n) => n.tier === "holder"));
-    return Math.max(o.spacing / o.rings.hub, listed / (o.rings.holder * holderRows));
+    // Program accounts in narrow parts stand in two rows, so each needs less than its full room.
+    return Math.max((0.75 * o.spacing) / o.rings.hub, listed / (o.rings.holder * holderRows));
   });
   // A program account nobody traded with directly, such as a step of a route, gets no more than that.
   const width = fitWidths(

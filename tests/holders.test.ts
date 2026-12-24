@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { concentration, type LargestAccount } from "@/lib/token/holders";
+import { concentration, type LargestAccount, ownersDrawn } from "@/lib/token/holders";
 
 const row = (account: string, owner: string | null, amount: number | string): LargestAccount => ({ account, owner, amount: String(amount) });
 
@@ -46,5 +46,24 @@ describe("largest accounts of a token", () => {
         expect(num(c.programHeld) <= num(c.all)).toBe(true);
       }),
     );
+  });
+});
+
+describe("ownersDrawn", () => {
+  it("draws the most owners while few other addresses are in the picture", () => {
+    expect(ownersDrawn(0, false)).toBe(40);
+    expect(ownersDrawn(16, false)).toBe(40);
+    expect(ownersDrawn(0, true)).toBe(8);
+  });
+
+  it("makes room as more addresses trade, in steps, and never leaves the owners out", () => {
+    for (const compact of [false, true]) {
+      const drawn = Array.from({ length: 200 }, (_, n) => ownersDrawn(n, compact));
+      for (let i = 1; i < drawn.length; i++) expect(drawn[i]).toBeLessThanOrEqual(drawn[i - 1]);
+      expect(drawn.at(-1)).toBe(compact ? 5 : 20);
+      // One new trade rarely changes who is drawn.
+      expect(new Set(drawn).size).toBeLessThanOrEqual(6);
+    }
+    expect(ownersDrawn(34, false)).toBe(28);
   });
 });

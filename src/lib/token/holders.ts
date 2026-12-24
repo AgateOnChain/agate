@@ -71,3 +71,13 @@ export function concentration(rows: LargestAccount[], supply: bigint, owners: Re
     programHeld: percentOf(sum(groups.filter((g) => g.programHeld)), supply, digits),
   };
 }
+
+/**
+ * How many of the largest owners a picture draws. Each of them carries its share, so there are fewer where
+ * many other addresses are in the picture too. The number changes in steps: a single new trade rarely moves
+ * an owner in or out. The list beside the picture has all that were read.
+ */
+export function ownersDrawn(others: number, compact: boolean): number {
+  const { most, least, free, step } = compact ? { most: 8, least: 5, free: 8, step: 1 } : { most: 40, least: 20, free: 16, step: 4 };
+  return Math.max(least, most - Math.ceil(Math.max(0, others - free) / 8) * step);
+}

@@ -7,7 +7,7 @@ import { bandPoints, bandRadius, seedOf, type StoneShape } from "@/lib/agate/sha
 import type { GEdge } from "@/lib/graph/model";
 import { detailFrom, fitMap, MIN_SCALE, reachOfMap } from "@/lib/token/camera";
 import { flowAt, flowDistance, flowPath, flowTangent, type Point } from "@/lib/token/flow";
-import { crosses, farSide, firstFit, isCrowded, labelChoices, labelSpot, type Box } from "@/lib/token/labels";
+import { crosses, farSide, firstFit, isCrowded, labelChoices, labelSpot, meet, rayChoices, raySpot, settle, type Box, type Line } from "@/lib/token/labels";
 import { arrivedLines } from "@/lib/graph/live";
 import { markRadius, type Placed, type TokenLayoutOptions } from "@/lib/token/layout";
 import { edgeTrade, tradeOf, type Step, type TokenNetwork, type TokenNode } from "@/lib/token/network";
@@ -763,11 +763,8 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     const TITLE = `500 12.5px ${s.font}`;
     const SUB = `11.5px ${s.font}`;
     const placed: Box[] = [];
-    /** The lines that lead to names outside the stone. No other name is set across one. */
-    const leads: { from: { x: number; y: number }; to: { x: number; y: number } }[] = [];
     // A label never covers another address.
     const marks = labels.map((l) => ({ id: l.n.id, box: { x0: l.sx - l.r - 2, y0: l.sy - l.r - 2, x1: l.sx + l.r + 2, y1: l.sy + l.r + 2 } }));
-    const blocked = (b: Box, self: string) => placed.some((p) => touches(b, p)) || marks.some((m) => m.id !== self && touches(b, m.box));
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     ctx.lineWidth = 4;
@@ -802,11 +799,11 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
     // A full row of holders shows what each one holds. Their addresses follow when there is room for them.
     const holderNames = cam.z >= NAMES_SCALE || order.filter((l) => l.n.tier === "holder").length <= FEW_HOLDERS;
     const farShares = farSide(order.filter((l) => l.n.tier === "holder").map((l) => ({ id: l.n.id, ux: l.ux, uy: l.uy, distance: Math.hypot(l.sx - cam.x, l.sy - cam.y) })));
-    for (const item of order) {
-      const { n, sx, sy, r, ux, uy, lit, strong, rim } = item;
-      const a = clamp((item.a - 0.6) / 0.4, 0, 1) * (lit ? 1 : dimNode);
-      if (a <= 0) continue;
-      if (!showAll && !strong) continue;
+    const visible = (l: (typeof order)[number]) => clamp((l.a - 0.6) / 0.4, 0, 1) * (l.lit ? 1 : dimNode);
+    const fits = (b: Box) => b.x0 >= 2 && b.x1 <= w - 2 && b.y0 >= 2 && b.y1 <= h - 2;
+    /** The place of one label, or nothing when none of its places is free. */
+    const placeOf = (item: (typeof order)[number], blocked: (b: Box, self: string) => boolean, cut: (line: Line, self: string) => boolean, leads: Line[], rays: boolean) => {
+      const { n, sx, sy, r, ux, uy, strong, rim } = item;
       const { title, sub, named, short } = L.describe(n);
       const most = w < 560 ? 104 : 176;
       // The lines along a band run just outside it, so a program account carries its label beyond them.
@@ -833,46 +830,85 @@ export function TokenCanvas({ net, positions, options, shape, supply, split, des
         const width = Math.max(measure(TITLE, shownTitle), shownSub ? measure(SUB, shownSub) : 0);
         const spot = labelSpot({ x: ax, y: ay, ux, uy, gap, width, viewWidth: w }, choice);
         const b = spot.box;
-        const clear = (!outside || !placed.some((p) => crosses({ x: rim.x, y: rim.y }, { x: ax + ux * 5, y: ay + uy * 5 }, p))) && !leads.some((l) => crosses(l.from, l.to, b));
-        const free = room >= 40 && (strong || !(!clear || blocked(b, n.id) || b.x0 < 2 || b.x1 > w - 2 || b.y0 < 2 || b.y1 > h - 2));
-        return { spot, title: shownTitle, sub: shownSub, free, whole: (shownTitle === title || shownTitle === short) && (choice.lines === 1 || shownSub === sub), near: choice.near && !holder, outside, by: choice.by, away: choice.near ? -1 : 1 };
+        // Outside the stone a line leads over the bright bands to the name. A holder's second place is above or below it.
+        const down = (uy >= 0 ? 1 : -1) * (choice.near ? -1 : 1);
+        const line: Line | null = outside
+          ? { from: { x: sx + ux * (r + 3), y: sy + uy * (r + 3) }, to: { x: ax + ux * 5, y: ay + uy * 5 } }
+          : holder && choice.by > 0
+            ? { from: { x: sx, y: sy + down * (r + 3) }, to: { x: sx, y: sy + down * (r + choice.by + 3) } }
+            : null;
+        const clear = (!line || !cut(line, n.id)) && !leads.some((l) => crosses(l.from, l.to, b));
+        const free = room >= 40 && (strong || (clear && !blocked(b, n.id) && fits(b)));
+        return { spot, title: shownTitle, sub: shownSub, free, whole: (shownTitle === title || shownTitle === short) && (choice.lines === 1 || shownSub === sub), near: choice.near && !holder, outside, line };
       });
-      const found = places[firstFit(places)];
-      if (!found) continue;
+      // Where every place next to an address is taken, its share may stand at the end of a line.
+      if (rays && !rim && !strong && n.tier !== "active") {
+        const shownTitle = short && measure(TITLE, title) > most ? short : title;
+        const width = measure(TITLE, shownTitle);
+        for (const choice of rayChoices()) {
+          const { spot, line } = raySpot({ x: sx, y: sy, ux, uy, from: r + 3, width }, choice);
+          const b = spot.box;
+          const free = fits(b) && !blocked(b, n.id) && !leads.some((l) => crosses(l.from, l.to, b) || meet(l, line)) && !cut(line, n.id);
+          places.push({ spot, title: shownTitle, sub: "", free, whole: true, near: !holder, outside: false, line });
+        }
+      }
+      return places[firstFit(places)];
+    };
+    /** All labels, in this order. Someone who holds the token and finds no place is reported as missing. */
+    const arrange = (turn: typeof order, rays: boolean) => {
+      const taken = [...placed];
+      // The lines that lead from an address to its name. No other name is set across one.
+      const leads: Line[] = [];
+      const blocked = (b: Box, self: string) => taken.some((p) => touches(b, p)) || marks.some((m) => m.id !== self && touches(b, m.box));
+      // A line runs over no name, and inside the stone over no other address.
+      const cut = (line: Line, self: string) => taken.some((p) => crosses(line.from, line.to, p)) || marks.some((m) => m.id !== self && crosses(line.from, line.to, m.box));
+      const value: { item: (typeof order)[number]; found: NonNullable<ReturnType<typeof placeOf>> }[] = [];
+      const missing: typeof order = [];
+      for (const item of turn) {
+        const found = placeOf(item, blocked, cut, leads, rays);
+        if (!found) {
+          if (item.n.tier !== "active" && holds(item.n)) missing.push(item);
+          continue;
+        }
+        value.push({ item, found });
+        taken.push(found.spot.box);
+        if (found.line) leads.push(found.line);
+      }
+      return { value, missing };
+    };
+    const shown = order.filter((l) => visible(l) > 0 && (showAll || l.strong));
+    const pointed = shown.filter((l) => l.strong);
+    const others = shown.filter((l) => !l.strong);
+    // What the reader points at has its place before anyone else, in every round.
+    // One of the largest owners without its share is worse than several small program accounts without theirs.
+    const weight = (l: (typeof order)[number]) => (l.n.tier === "holder" ? 5 : 1);
+    let plan = settle(others, (turn) => arrange([...pointed, ...turn], false), weight);
+    if (plan.cost > 0) {
+      const wide = settle(others, (turn) => arrange([...pointed, ...turn], true), weight);
+      if (wide.cost < plan.cost) plan = wide;
+    }
+    for (const { item, found } of plan.value) {
+      const { n, sx, sy, strong } = item;
+      const a = visible(item);
       const { box, x: tx, y: ty, align } = found.spot;
       const shownTitle = found.title;
       const shownSub = found.sub;
       const twoLines = shownSub !== "";
-      placed.push(box);
       // On the stone a name is light, beside it dark.
       const on = found.outside ? GROUND : STONE;
       const trade = tradeOf(n);
       const second = trade ? on[trade] : on.soft;
-      if (found.outside && rim) {
-        // A short line leads from the address over the bright bands to its name.
-        leads.push({ from: { x: sx, y: sy }, to: { x: rim.x + ux * (5 + found.by), y: rim.y + uy * (5 + found.by) } });
-        const from = r + 3;
-        for (const [colour, width] of [
-          [STONE.plate, 3],
-          [STONE.label, 1.2],
-        ] as const) {
+      if (found.line) {
+        const { from, to } = found.line;
+        // Over the bright bands the line has a dark edge. On the dark inside it is a hair.
+        for (const [colour, width] of found.outside ? [[STONE.plate, 3] as const, [STONE.label, 1.2] as const] : [[STONE.soft, 1] as const]) {
           ctx.beginPath();
-          ctx.moveTo(sx + ux * from, sy + uy * from);
-          ctx.lineTo(rim.x + ux * (5 + found.by), rim.y + uy * (5 + found.by));
-          ctx.strokeStyle = alpha(colour, 0.85 * a);
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+          ctx.strokeStyle = alpha(colour, (found.outside ? 0.85 : 0.6) * a);
           ctx.lineWidth = width;
           ctx.stroke();
         }
-        ctx.lineWidth = 4;
-      }
-      if (holder && found.by > 0) {
-        const down = (uy >= 0 ? 1 : -1) * found.away;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy + down * (r + 3));
-        ctx.lineTo(sx, sy + down * (r + found.by + 3));
-        ctx.strokeStyle = alpha(STONE.soft, 0.6 * a);
-        ctx.lineWidth = 1;
-        ctx.stroke();
         ctx.lineWidth = 4;
       }
       // A program account stands where its lines meet, so its label gets a plate and the lines pass behind it.
