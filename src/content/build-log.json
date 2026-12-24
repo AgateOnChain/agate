@@ -1,14 +1,20 @@
 {
-  "readOn": "2026-12-24",
-  "at": "c7944ce",
-  "total": 93,
+  "readOn": "2026-12-25",
+  "at": "a6d0761",
+  "total": 95,
   "tests": 759,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
-    "2026-12-24": 33
+    "2026-12-24": 33,
+    "2026-12-25": 2
   },
   "latest": [
+    {
+      "hash": "a6d0761",
+      "title": "Link the site to the public repository",
+      "at": "2026-12-25T00:19:33+01:00"
+    },
     {
       "hash": "c7944ce",
       "title": "Name no place of launch while none is decided",
@@ -33,11 +39,6 @@
       "hash": "fb57e54",
       "title": "Take the explanations out of the price, the lists and the panels",
       "at": "2026-12-24T22:06:02+01:00"
-    },
-    {
-      "hash": "b3d640c",
-      "title": "Let the build log name an X handle, and still refuse e-mail addresses",
-      "at": "2026-12-24T22:03:18+01:00"
     }
   ]
 }
