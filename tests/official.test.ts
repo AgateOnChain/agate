@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AGATE_ACCOUNTS, officialPlaces } from "@/lib/registry/official";
 import { LAUNCHED } from "./fixtures/launched";
@@ -45,5 +46,12 @@ describe("the places that speak for Agate", () => {
   it("keeps the published accounts well formed", () => {
     if (AGATE_ACCOUNTS.github.owner !== null) expect(AGATE_ACCOUNTS.github.owner).toMatch(/^[A-Za-z0-9-]{1,39}$/);
     if (AGATE_ACCOUNTS.x.handle !== null) expect(AGATE_ACCOUNTS.x.handle).toMatch(/^[A-Za-z0-9_]{1,15}$/);
+  });
+});
+
+describe("before the token exists", () => {
+  it("names no place of launch, because none is decided", () => {
+    const pages = ["src/components/treasury/OwnTreasury.tsx", "src/lib/registry/agate.ts", "README.md", "docs/decisions.md"];
+    for (const page of pages) expect(readFileSync(page, "utf8"), page).not.toMatch(/planned launch|plannedLaunch|launch is planned/i);
   });
 });
