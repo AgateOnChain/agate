@@ -288,7 +288,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, key
                 }}
               >
                 <IconSearch size={14} />
-                <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find an address" aria-label="Find an address or name in this picture" spellCheck={false} />
+                <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find address" aria-label="Find an address or name in this picture" spellCheck={false} />
               </form>
               <div className={ex.segmented} role="group" aria-label="View">
                 <button type="button" aria-pressed={view === "graph"} onClick={() => setView("graph")}>

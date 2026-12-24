@@ -53,6 +53,9 @@ export function TokenOverview({
   const { net, symbol, decimals } = view;
   const cov = slice?.coverage;
   const drawn = net.nodes.size - 1;
+  // Before the first page is in, nothing is known. That is not the same as nothing.
+  const waiting = !slice || (slice.status === "loading" && slice.txs.length === 0);
+  const count = (n: number) => (waiting ? <span aria-label="Not read yet">…</span> : n);
   const read = [...net.nodes.values()].filter((n) => n.tier !== "core" && n.balance !== null).length;
   return (
     <div className={ex.panelBody}>
@@ -60,23 +63,23 @@ export function TokenOverview({
       <dl className={ex.stats}>
         <div>
           <dt>Addresses drawn</dt>
-          <dd className="num">{drawn}</dd>
+          <dd className="num">{count(drawn)}</dd>
         </div>
         <div>
           <dt>Transfers</dt>
-          <dd className="num">{net.stats.movements}</dd>
+          <dd className="num">{count(net.stats.movements)}</dd>
         </div>
         <div>
           <dt>Buyers</dt>
-          <dd className={`num ${styles.bought}`}>{net.swaps.buyers.length}</dd>
+          <dd className={`num ${styles.bought}`}>{count(net.swaps.buyers.length)}</dd>
         </div>
         <div>
           <dt>Sellers</dt>
-          <dd className={`num ${styles.sold}`}>{net.swaps.sellers.length}</dd>
+          <dd className={`num ${styles.sold}`}>{count(net.swaps.sellers.length)}</dd>
         </div>
       </dl>
 
-      <Trades view={view} arrived={arrived} onSelect={onSelect} />
+      <Trades view={view} arrived={arrived} waiting={waiting} onSelect={onSelect} />
 
       <div className={ex.block}>
         <button type="button" className="btn btn-primary btn-small" onClick={() => onSelect({ type: "node", id: view.mint })}>
@@ -125,10 +128,12 @@ export function TokenOverview({
               {net.hidden} more {net.hidden === 1 ? "address" : "addresses"} moved smaller amounts and {net.hidden === 1 ? "is" : "are"} not drawn.
             </li>
           )}
-          <li>
-            Balances were read for {read} of {drawn} addresses, from the token accounts that appear in the loaded transfers.
-            {balancesFailed ? " The last read failed, so some keep the grey mark." : ""}
-          </li>
+          {!waiting && (
+            <li>
+              Balances were read for {read} of {drawn} addresses, from the token accounts that appear in the loaded transfers.
+              {balancesFailed ? " The last read failed, so some stay marked as not read." : ""}
+            </li>
+          )}
           <li>
             A buyer is an address whose own swap left it with more {symbol}, a seller one it left with less. A purchase a relayer signed for someone else is not counted for either.
           </li>
@@ -141,7 +146,7 @@ export function TokenOverview({
 const FEW_TRADES = 7;
 
 /** Every purchase and sale of the loaded period, the newest first. A row selects the address when it is drawn, and opens it otherwise. */
-function Trades({ view, arrived, onSelect }: { view: TokenView; arrived: Arrived; onSelect: (s: TokenSelection | null) => void }) {
+function Trades({ view, arrived, waiting, onSelect }: { view: TokenView; arrived: Arrived; waiting: boolean; onSelect: (s: TokenSelection | null) => void }) {
   const [all, setAll] = useState(false);
   const { trades } = view.net.swaps;
   const shown = all ? trades : trades.slice(0, FEW_TRADES);
@@ -149,7 +154,7 @@ function Trades({ view, arrived, onSelect }: { view: TokenView; arrived: Arrived
     <div className={ex.block}>
       <h3>Latest trades</h3>
       {trades.length === 0 ? (
-        <p className="t-label">No address bought or sold through a swap of its own in the loaded period.</p>
+        <p className="t-label">{waiting ? "Reading the newest transactions." : "No address bought or sold through a swap of its own in the loaded period."}</p>
       ) : (
         <ul className={styles.trades}>
           {shown.map((t) => {
@@ -158,7 +163,7 @@ function Trades({ view, arrived, onSelect }: { view: TokenView; arrived: Arrived
                 <span className={styles.side}>{t.side === "buy" ? "Bought" : "Sold"}</span>
                 <span className="num">{formatCompact(t.amount, view.decimals)}</span>
                 <span className={styles.name}>{titleOf(t.id, view)}</span>
-                <span className={`num ${styles.when}`}>{timeAgo(t.at)}</span>
+                <span className={`num ${styles.when}`}>{timeAgo(t.at).replace(" ago", "")}</span>
               </>
             );
             return (

@@ -581,8 +581,9 @@
 
 .reading {
   position: absolute;
-  left: 0;
-  right: 0;
+  /* Clear of the zoom buttons on a phone. */
+  left: 60px;
+  right: 60px;
   bottom: 22%;
   text-align: center;
   font-size: var(--size-support);
@@ -619,6 +620,10 @@
   color: #fff3e0;
   font-size: var(--size-label);
   pointer-events: none;
+}
+
+.legend:empty {
+  display: none;
 }
 
 .legend li {

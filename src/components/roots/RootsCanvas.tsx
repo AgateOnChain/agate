@@ -6,6 +6,7 @@ import { alpha, GROUND, STONE, STONE_COLOURS } from "@/lib/agate/palette";
 import { bandPoints, bandRadius, seedOf, stoneShape, type StoneShape } from "@/lib/agate/shape";
 import { focusRows, type LayoutOptions, type Point } from "@/lib/graph/layout";
 import { arrivedLines } from "@/lib/graph/live";
+import { spreadRows } from "@/lib/graph/rows";
 import type { GEdge, GNode, Graph } from "@/lib/graph/model";
 import { Arrivals, drawArrival } from "../agate/arrival";
 import { StoneGround } from "../agate/stoneGround";
@@ -421,7 +422,7 @@ export function RootsCanvas({
       let offscreen = first;
       if (!offscreen) {
         // A node counts as in view only with its label, which stands beside it at a fixed size on screen.
-        const label = labelMax(s.size.w, layout) + LABEL_GAP;
+        const label = labelMax(s.size.w, layout) + LABEL_GAP + 8;
         const rim = wantedStone().rim;
         for (const n of fresh) {
           const at = positions.get(n.id);
@@ -874,6 +875,24 @@ export function RootsCanvas({
       ctx.fillStyle = alpha(onStone ? STONE.label : GROUND.ink, a);
       ctx.fillText(shown, sx, ly);
     }
+    // Names at the edge stand at the height where their line leaves the stone. Where two would lie on each other they move apart.
+    const heights = new Map<string, number>();
+    for (const side of [-1, 1]) {
+      const rows = beside.filter(({ n, strong }) => rim > 0 && n.depth === 1 && n.side === side && (showAll || strong));
+      const room = showSub ? 31 : 17;
+      const spread = spreadRows(rows.map(({ n }) => ({ at: anchorOf(n, pos.get(n.id)!, rim).y * cam.z + cam.y, room })));
+      rows.forEach(({ n }, i) => heights.set(n.id, spread[i]));
+    }
+    /** How far the outline of the stone reaches to one side at a height, both in units of the map. */
+    const edgeAt = (y: number, dir: number): number => {
+      const outline = shapeOf(L.graph.focus);
+      let theta = 0;
+      for (let i = 0; i < 6; i++) {
+        const up = Math.asin(clamp(y / (rim * bandRadius(outline, 1, theta)), -1, 1));
+        theta = dir === 1 ? up : Math.PI - up;
+      }
+      return Math.cos(theta) * rim * bandRadius(outline, 1, theta);
+    };
     for (const { n, sx, sy, r, lit, strong } of beside) {
       const a = clamp((grown(n.id) - 0.8) / 0.2, 0, 1) * (lit ? 1 : dimNode);
       if (a <= 0) continue;
@@ -885,8 +904,9 @@ export function RootsCanvas({
       const at = pos.get(n.id)!;
       const edge = n.depth === 1 && rim > 0;
       const anchor = edge ? anchorOf(n, at, rim) : at;
-      const ax = anchor.x * cam.z + cam.x;
-      const ay = anchor.y * cam.z + cam.y;
+      const home = anchor.y * cam.z + cam.y;
+      const ay = edge ? (heights.get(n.id) ?? home) : home;
+      const ax = (Math.abs(ay - home) > 0.5 ? edgeAt((ay - cam.y) / cam.z, dir) : anchor.x) * cam.z + cam.x;
       const tx = edge ? ax + dir * 11 : sx + dir * (r + LABEL_GAP - 5);
       const twoLines = (showSub || strong) && !!sub;
       ctx.font = `500 12.5px ${s.font}`;
@@ -900,9 +920,9 @@ export function RootsCanvas({
       // The selected and the hovered node keep their label: it is drawn over the plate.
       if (!strong && plates.some((p) => x0 < p.x1 && x0 + width > p.x0 && ay - half < p.y1 && ay + half > p.y0)) continue;
       if (edge) {
-        const far = Math.hypot(at.x, at.y) || 1;
-        const ux = at.x / far;
-        const uy = at.y / far;
+        const far = Math.hypot(ax - sx, ay - sy) || 1;
+        const ux = (ax - sx) / far;
+        const uy = (ay - sy) / far;
         for (const [colour, width] of [
           [STONE.plate, 3],
           [STONE.label, 1.2],
@@ -917,6 +937,10 @@ export function RootsCanvas({
       }
       ctx.textAlign = dir === 1 ? "left" : "right";
       ctx.font = `500 12.5px ${s.font}`;
+      // A rim in the colour of the ground keeps the name readable where the lines of an opened address pass behind it.
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = alpha(GROUND.plate, 0.9 * a);
+      ctx.strokeText(shownTitle, tx, twoLines ? ay - 7 : ay);
       ctx.fillStyle = alpha(n.kind === "burned" ? GROUND.burn : GROUND.ink, a);
       ctx.fillText(shownTitle, tx, twoLines ? ay - 7 : ay);
       if (twoLines) {
