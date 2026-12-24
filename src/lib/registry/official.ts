@@ -8,7 +8,8 @@ import { AGATE_TOKEN } from "./agate";
  */
 export interface Accounts {
   github: {
-    owner: string;
+    /** The account or organization that holds the repository, once it exists. */
+    owner: string | null;
     /** The repository's name once it is public. */
     repository: string | null;
   };
@@ -19,7 +20,7 @@ export interface Accounts {
 }
 
 export const AGATE_ACCOUNTS: Accounts = {
-  github: { owner: "AgateOnChain", repository: null },
+  github: { owner: null, repository: null },
   x: { handle: "AgateOnChain" },
 };
 
@@ -36,9 +37,9 @@ export function officialPlaces(
 ): Record<"github" | "x" | "contract", OfficialPlace> {
   const { owner, repository } = accounts.github;
   const { handle } = accounts.x;
-  const path = repository ? `${owner}/${repository}` : owner;
+  const path = owner && repository ? `${owner}/${repository}` : owner;
   return {
-    github: { name: "GitHub", value: path, href: `https://github.com/${path}` },
+    github: { name: "GitHub", value: path, href: path ? `https://github.com/${path}` : null },
     x: { name: "X", value: handle ? `@${handle}` : null, href: handle ? `https://x.com/${handle}` : null },
     contract: { name: "Contract address", value: mint, href: mint ? `/roots/${mint}` : null },
   };

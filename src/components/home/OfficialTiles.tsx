@@ -20,15 +20,17 @@ export function OfficialTiles() {
           <IconGitHub size={26} />
           GitHub
         </h3>
-        <strong>{github.value}</strong>
+        <strong>{github.value ?? "Coming soon"}</strong>
         <p>
           {AGATE_ACCOUNTS.github.repository
             ? "The whole source, with every commit and every test."
-            : "The developer behind Agate. The source code follows here as soon as the repository is public."}
+            : "The source code opens here. Its account is named on this page first."}
         </p>
-        <a className="btn btn-line" href={github.href ?? undefined} target="_blank" rel="noopener noreferrer">
-          Open GitHub
-        </a>
+        {github.href && (
+          <a className="btn btn-line" href={github.href} target="_blank" rel="noopener noreferrer">
+            Open GitHub
+          </a>
+        )}
       </article>
 
       <article className={`${tiles.tile} ${tiles.sand} ${styles.place}`}>
