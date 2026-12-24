@@ -1,43 +1,43 @@
 {
   "readOn": "2026-12-24",
-  "at": "19b53eb",
-  "total": 91,
-  "tests": 758,
+  "at": "c7944ce",
+  "total": 93,
+  "tests": 759,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
-    "2026-12-24": 31
+    "2026-12-24": 33
   },
   "latest": [
     {
-      "hash": "19b53eb",
+      "hash": "c7944ce",
+      "title": "Name no place of launch while none is decided",
+      "at": "2026-12-24T23:18:15+01:00"
+    },
+    {
+      "hash": "6dad02b",
       "title": "Rebuild the README around pictures of the site, with guides and issue forms beside it",
       "at": "2026-12-24T23:14:19+01:00"
     },
     {
-      "hash": "51de843",
+      "hash": "1fc8679",
       "title": "Write down the reasons behind the main choices",
       "at": "2026-12-24T22:20:15+01:00"
     },
     {
-      "hash": "ce52901",
+      "hash": "fc7eb87",
       "title": "Link the GitHub account AgateOnChain",
       "at": "2026-12-24T22:19:42+01:00"
     },
     {
-      "hash": "ff0a49a",
+      "hash": "fb57e54",
       "title": "Take the explanations out of the price, the lists and the panels",
       "at": "2026-12-24T22:06:02+01:00"
     },
     {
-      "hash": "cda4cf5",
+      "hash": "b3d640c",
       "title": "Let the build log name an X handle, and still refuse e-mail addresses",
       "at": "2026-12-24T22:03:18+01:00"
-    },
-    {
-      "hash": "a1d487c",
-      "title": "Leave the reading method to the docs and show only what was found",
-      "at": "2026-12-24T22:02:39+01:00"
     }
   ]
 }
