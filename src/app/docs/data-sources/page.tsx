@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
+import { LIVE } from "@/lib/graph/live";
 import { MARKET_CALLS_PER_MINUTE } from "@/lib/market/budget";
 import { CANDLE_PLANS } from "@/lib/market/candles";
 import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
@@ -235,7 +236,13 @@ export default function Page() {
         </div>
         <p>
           Answers can also come from the hosting network&apos;s shared cache. There an answer counts as fresh for between 15 seconds and one hour, depending on how quickly that kind of data changes. For up to three times as
-          long after that, the cache may hand out the old answer once more while it fetches a new one. Explorer pages show the time of their last read, and reloading the page reads again.
+          long after that, the cache may hand out the old answer once more while it fetches a new one. Explorer pages show the time of their last read.
+        </p>
+
+        <p>
+          While a network is on screen, its page looks for newer transactions every {span(LIVE.every)} and adds them to the picture. It stops when the network is out of view, when another tab is in front and while a replay
+          runs. When a provider refuses, the pause grows to as much as {span(LIVE.longest)}. On a very busy token more can happen between two looks than the page reads. It then says that some of the newest transactions are
+          missing.
         </p>
 
         <h2 id="history">How far back it reads</h2>

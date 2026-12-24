@@ -115,7 +115,7 @@ export default function Page() {
         <h2 id="line">What a line means</h2>
         <p>
           <strong>A line means that at least one finalized transfer was observed between two owners in the history loaded so far.</strong> Sources are drawn on the left, destinations on the right. A thicker line carried more
-          transfers, or a larger amount when one asset is selected. The beads on a line travel in the direction the value went.
+          transfers, or a larger amount when one asset is selected. A green line brought value to the address that was opened, a red one took value away from it. The beads on a line travel in the direction the value went.
         </p>
         <p>A line does not show who controls an address. Two connected addresses are not evidence of common ownership: exchanges, apps, bots and strangers send to wallets they have nothing to do with.</p>
         <p>
@@ -199,7 +199,7 @@ export default function Page() {
           <li>Accounts only a program can move, such as pools, stand on the band nearest to the token. Owners of the largest accounts stand on the next, everyone else on the outer one.</li>
           <li>
             A buyer is an address whose own swap left it with more of the token, a seller one it left with less. A purchase that a relayer signed for someone else is counted for neither, because the record does not
-            say whose decision it was.
+            say whose decision it was. The lines of a purchase are green, those of a sale red, and transfers that were no trade are pale.
           </li>
           <li>What an address holds now is read from the token accounts that appear in the loaded transfers. It can hold more in an account that did not appear there. A closed account counts as empty.</li>
           <li>The picture has room for a limited number of addresses. The ones that moved the least are left out, and the panel says how many.</li>
