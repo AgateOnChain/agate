@@ -38,7 +38,7 @@ export function nameOf(address: string, meta: Meta): Naming {
   const doc = documentedWallet(address);
   if (doc) return { title: `${doc.project.name} ${doc.wallet.role.toLowerCase()}`, source: `Role stated by the project (${doc.wallet.provenance.source})`, named: true };
   const project = projectByMint(address);
-  if (project) return { title: `${project.name} mint`, source: "Agate project registry", named: true };
+  if (project) return { title: `${project.name} mint`, source: "Published by Agate", named: true };
   const owner = meta.ownerPrograms[address];
   const kind = meta.kinds[address];
   if (kind === "program-account" && owner && meta.labels[owner]) {

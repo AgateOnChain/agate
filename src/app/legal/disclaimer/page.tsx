@@ -57,7 +57,7 @@ export default function Page() {
 
         <h2 id="projects">Projects</h2>
         <p>
-          Agate is not affiliated with, endorsed by or a partner of any project it shows. A listing is not a rating and says nothing about a project&apos;s quality or safety. Agate gives no scores and no verdicts.
+          Agate is not affiliated with, endorsed by or a partner of any token or project it shows. A place on the trending list is market data, not a rating, and says nothing about quality or safety. Agate gives no scores and no verdicts.
         </p>
 
         <h2 id="treasury">Treasury pages</h2>
@@ -77,11 +77,6 @@ export default function Page() {
             <Link href="/treasury">the Treasury page</Link>.
           </p>
         )}
-
-        <h2 id="examples">Examples and the calculator</h2>
-        <p>
-          <Link href="/supply">The supply calculator</Link> works with numbers you enter. Its starting values are a made-up example and are marked as one. Its results are arithmetic and say nothing about a price.
-        </p>
 
         <OpenPoints points={[OPEN_LEGAL_POINTS.operator, OPEN_LEGAL_POINTS.review]} />
       </div>

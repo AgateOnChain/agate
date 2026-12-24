@@ -67,6 +67,13 @@ export function LaunchFacts() {
           <small>The fee wallet and every wallet that receives a share are listed here at launch.</small>
         </dd>
       </div>
+      <div>
+        <dt>Burned and locked</dt>
+        <dd>
+          Nothing yet.
+          <small>Burns are read from the chain once the token exists. If tokens are ever locked, the address that holds them is published here.</small>
+        </dd>
+      </div>
     </dl>
   );
 }

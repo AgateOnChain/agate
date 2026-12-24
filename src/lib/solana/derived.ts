@@ -71,12 +71,12 @@ export function derivedLabel(d: DerivedAccount): KnownLabel {
   };
 }
 
-/** Wallets the listed projects have published. Their derived accounts are recognised everywhere. */
+/** Wallets Agate has published for its own token. Their derived accounts are recognised everywhere. */
 const published = PROJECTS.flatMap((p) => (p.wallets ?? []).map((w) => w.address));
 
 /**
  * Labels for those of the `wanted` addresses that are derived from one of the `wallets`
- * or from a wallet a listed project has published.
+ * or from a wallet Agate has published for its own token.
  */
 export async function derivedLabels(wallets: Iterable<string>, wanted: Iterable<string>, limit = 60): Promise<Record<string, KnownLabel>> {
   const want = new Set(wanted);

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrendingRows } from "@/components/projects/TrendingRows";
 import { RecentList } from "@/components/roots/RecentList";
 import { SearchBox } from "@/components/SearchBox";
 import styles from "@/components/Sheet.module.css";
-import { EXAMPLES } from "@/lib/registry/projects";
-import { shortAddress } from "@/lib/solana/format";
 
 export const metadata: Metadata = {
   title: "Roots explorer",
@@ -32,24 +31,16 @@ export default function Page() {
 
       <RecentList />
 
-      <section aria-labelledby="examples-title" className={styles.section}>
-        <h2 id="examples-title" className={styles.title}>
-          Start with a real example
+      <section aria-labelledby="trending-title" className={styles.section}>
+        <h2 id="trending-title" className={`${styles.title} ${styles.bare}`}>
+          Or open what is trading this hour
         </h2>
-        <ul className={styles.links}>
-          {EXAMPLES.map((e) => {
-            const signature = e.id.length > 60;
-            return (
-              <li key={e.id}>
-                <Link href={signature ? `/tx/${e.id}` : `/roots/${e.id}`}>
-                  <strong>{e.label}</strong>
-                  <span>{e.hint}</span>
-                  <small className="mono">{shortAddress(e.id, 6, 6)}</small>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <TrendingRows limit={5} />
+        <p className={styles.actions}>
+          <Link className="btn btn-line" href="/projects">
+            See all ten
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="gets-title" className={styles.section}>

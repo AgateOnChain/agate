@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { TxResponse } from "@/app/api/tx/[sig]/route";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { kindLabel } from "@/lib/graph/model";
-import { treasuryHref, treasuryProjects, type Project } from "@/lib/registry/projects";
+import { treasuryProjects, type Project } from "@/lib/registry/projects";
 import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/format";
 import { SOL_ASSET, SOL_DECIMALS, WSOL_MINT, type ApiError, type Movement, type TxCategory } from "@/lib/solana/types";
 import { Address } from "../Address";
@@ -17,7 +17,7 @@ import styles from "./TxView.module.css";
 
 const ZERO = BigInt(0);
 
-/** What this transaction is in the treasury of a listed project, when it is a claim or a burn by one of its published wallets. */
+/** What this transaction is in Agate's own treasury, when it is a claim or a burn by one of the published wallets. */
 type TreasuryContext = { project: Project; claim: ClaimRow; burn?: undefined } | { project: Project; burn: BurnRow; claim?: undefined };
 
 const CATEGORY: Record<TxCategory, string> = {
@@ -46,7 +46,7 @@ type State = { status: "loading" } | { status: "ready"; data: TxResponse } | { s
 const LOADING: State = { status: "loading" };
 
 /**
- * A claim or a burn by a wallet that a listed project has published is read the same way as on its treasury page.
+ * A claim or a burn by a wallet Agate has published for its token is read the same way as on the Treasury page.
  * Null for any other transaction.
  */
 function treasuryContextOf(tx: TxResponse["tx"] | null, kinds: Meta["kinds"]): TreasuryContext | null {
@@ -101,7 +101,7 @@ function InTreasury({ context, symbol, sourceName }: { context: TreasuryContext;
   const sol = (lamports: bigint) => formatUnits(lamports, SOL_DECIMALS, { maxFraction: 6, minFraction: 6 });
   const units = (amount: bigint) => formatUnits(amount, project.decimals, { minFraction: project.decimals });
   const link = (
-    <Link href={treasuryHref(project)} className="btn btn-line btn-small">
+    <Link href="/treasury" className="btn btn-line btn-small">
       Open the {project.name} treasury reading
     </Link>
   );

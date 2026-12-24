@@ -4,10 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useMedia } from "@/lib/client/media";
 import { addRecent, getRecent, onStorage, type SavedItem } from "@/lib/client/storage";
-import { EXAMPLES, projectByMint, searchProjects } from "@/lib/registry/projects";
+import type { TrendingToken } from "@/lib/market/trending";
+import { matchTrending } from "@/lib/market/view";
+import { projectByMint } from "@/lib/registry/projects";
 import { shortAddress } from "@/lib/solana/format";
 import { detectInput } from "@/lib/solana/validate";
 import { IconSearch } from "./icons";
+import { useTrendingTokens } from "./projects/useTrending";
 import styles from "./SearchBox.module.css";
 
 interface Option {
@@ -30,6 +33,15 @@ function recentSnapshot(): SavedItem[] {
 /** What the field asks for, in as many words as the field has room for, so the hint is never cut off. */
 const HINT = { wide: "Wallet, token mint or transaction signature", phone: "Wallet, mint or signature", narrow: "Address or signature" };
 
+/** A token trading this hour. Its name is whatever it calls itself, so the hint carries the mint. */
+const trendingOption = (t: TrendingToken): Option => ({
+  key: "t" + t.mint,
+  title: t.name,
+  hint: `${t.symbol}, ${shortAddress(t.mint)}`,
+  href: hrefFor(t.mint, "address"),
+  save: { id: t.mint, kind: "address", label: t.name },
+});
+
 export function hrefFor(id: string, kind: "address" | "signature"): string {
   return kind === "signature" ? `/tx/${id}` : `/roots/${id}`;
 }
@@ -51,6 +63,9 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [error, setError] = useState<string | null>(null);
+  // Read once the field is first opened, so a page nobody searches on asks for nothing.
+  const [asked, setAsked] = useState(false);
+  const trending = useTrendingTokens(asked);
   const recent = useSyncExternalStore(onStorage, recentSnapshot, () => EMPTY);
   const phone = useMedia("(max-width: 540px)");
   const narrow = useMedia("(max-width: 385px)");
@@ -63,7 +78,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
         {
           key: d.value,
           title: project ? `${project.name} token` : `Open ${shortAddress(d.value, 6, 6)}`,
-          hint: project ? "Verified mint" : "Address",
+          hint: project ? "Published by Agate" : "Address",
           href: hrefFor(d.value, "address"),
           save: { id: d.value, kind: "address", ...(project ? { label: project.name } : {}) },
         },
@@ -81,12 +96,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
       ];
     }
     if (d.kind === "name") {
-      return searchProjects(d.value).map((p) => ({
-        key: p.slug,
-        title: p.name,
-        hint: `$${p.symbol}, verified project`,
-        href: `/projects/${p.slug}`,
-      }));
+      return matchTrending(trending, d.value).map(trendingOption);
     }
     if (d.kind === "empty") {
       const recents: Option[] = recent.slice(0, 4).map((r) => ({
@@ -96,14 +106,11 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
         href: hrefFor(r.id, r.kind),
         save: { id: r.id, kind: r.kind, ...(r.label ? { label: r.label } : {}) },
       }));
-      const examples: Option[] = EXAMPLES.map((e) => {
-        const kind = e.id.length > 60 ? "signature" : "address";
-        return { key: "e" + e.id, title: e.label, hint: e.hint, href: hrefFor(e.id, kind), save: { id: e.id, kind, label: e.label } };
-      });
-      return [...recents, ...examples.filter((e) => !recents.some((r) => r.href === e.href))];
+      const hot = trending.slice(0, 5).map(trendingOption);
+      return [...recents, ...hot.filter((o) => !recents.some((r) => r.href === o.href))];
     }
     return [];
-  }, [value, recent]);
+  }, [value, recent, trending]);
 
   useEffect(() => {
     if (!shortcut) return;
@@ -149,7 +156,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
       return;
     }
     if (options[0]) return go(options[0]);
-    setError("No verified project has that name. Paste its mint address to look at it anyway.");
+    setError("No token trending this hour has that name. Many tokens can share one, so paste the mint address.");
   }
 
   const expanded = open && options.length > 0;
@@ -172,7 +179,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
       }}
     >
       <label className={styles.field}>
-        <span className="visually-hidden">Search an address, token mint, transaction signature or project</span>
+        <span className="visually-hidden">Search an address, token mint or transaction signature</span>
         <IconSearch className={styles.icon} size={variant === "hero" ? 18 : 16} />
         <input
           ref={inputRef}
@@ -184,7 +191,10 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
             setError(null);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setAsked(true);
+            setOpen(true);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -199,7 +209,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
               setActive(-1);
             }
           }}
-          placeholder={placeholder ?? (variant === "nav" ? "Search address or project" : narrow ? HINT.narrow : phone ? HINT.phone : HINT.wide)}
+          placeholder={placeholder ?? (variant === "nav" ? "Search wallet or token" : narrow ? HINT.narrow : phone ? HINT.phone : HINT.wide)}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -226,7 +236,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
 
       <div className={styles.panel} aria-hidden={!expanded}>
         <div className={styles.panelInner}>
-          {emptyHeading && <p className={styles.heading}>{recent.length ? "Recent in this browser, and examples" : "Start with a real example"}</p>}
+          {emptyHeading && <p className={styles.heading}>{!recent.length ? "Trending this hour" : trending.length ? "Recent in this browser, and trending this hour" : "Recent in this browser"}</p>}
           <ul id={listId} role="listbox" aria-label="Suggestions" className={styles.list}>
             {options.map((o, i) => (
               <li

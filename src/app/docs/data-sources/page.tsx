@@ -7,7 +7,6 @@ import { CANDLE_PLANS } from "@/lib/market/candles";
 import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
-import { PROJECTS } from "@/lib/registry/projects";
 import { REQUEST_LIMITS } from "@/lib/server/respond";
 import { PROVIDER_LABEL } from "@/lib/site";
 import { limits } from "@/lib/solana/fetch";
@@ -30,7 +29,6 @@ const CONTENTS: [string, string][] = [
   ["limits", "Limits"],
   ["failures", "When something cannot be read"],
   ["tokens", "Token names"],
-  ["projects", "Listed projects"],
   ["labels", "Names kept in the code"],
 ];
 
@@ -269,47 +267,13 @@ export default function Page() {
 
         <h2 id="tokens">Token names</h2>
         <p>
-          A token&apos;s name and symbol are read from its mint, for a Token-2022 token that stores them there, or from its Metaplex metadata account. They are whatever the token&apos;s creator wrote. Agate marks them as
-          self-given and checks by hand only the tokens in its project list.
+          A token&apos;s name and symbol are read from its mint, for a Token-2022 token that stores them there, or from its Metaplex metadata account. They are whatever the token&apos;s creator wrote, and Agate marks them as
+          self-given.
         </p>
         <p>Agate does not load token images or the metadata files a token links to. Opening a page therefore never contacts a server chosen by a token&apos;s creator.</p>
 
-        <h2 id="projects">Listed projects</h2>
-        <p>
-          <Link href="/projects">The project list</Link> is kept by hand in Agate&apos;s code. For each entry the mint was read from Solana and its on-chain name and symbol were compared with what the project shows. Wallets and
-          their roles are taken from the project&apos;s own pages and quoted with the source. A listing is not an endorsement, a rating or a partnership.
-        </p>
-        <div className={sheet.table} role="region" aria-label="Listed projects" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Project</th>
-                <th scope="col">Mint</th>
-                <th scope="col">Checked on</th>
-                <th scope="col">Source of the mint</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PROJECTS.map((p) => (
-                <tr key={p.slug}>
-                  <td>
-                    <Link href={`/projects/${p.slug}`}>{p.name}</Link>
-                  </td>
-                  <td>
-                    <Link href={`/roots/${p.mint}`} className="mono">
-                      {shortAddress(p.mint, 6, 6)}
-                    </Link>
-                  </td>
-                  <td className="num">{p.checkedOn}</td>
-                  <td>{p.provenance.mint.source}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
         <h2 id="labels">Names kept in the code</h2>
-        <p>These are all the programs and mints Agate names on its own. Each name comes from the documentation given next to it. Addresses not in this list or in the project list are shown as addresses.</p>
+        <p>These are all the programs and mints Agate names on its own. Each name comes from the documentation given next to it. Any other address is shown as an address.</p>
         <div className={sheet.table} role="region" aria-label="Names kept in the code" tabIndex={0}>
           <table>
             <thead>

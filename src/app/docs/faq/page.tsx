@@ -28,7 +28,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
       },
       {
         q: "What can I look up?",
-        a: <p>Any Solana address, any transaction signature, and listed projects by name or ticker. Agate reads Solana mainnet. It does not read Devnet or other chains.</p>,
+        a: <p>Any Solana address, any token by its mint address and any transaction signature. Agate reads Solana mainnet. It does not read Devnet or other chains.</p>,
       },
       {
         q: "Why is a page slow, or says that requests are limited?",
@@ -95,7 +95,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
   },
   {
     id: "tokens",
-    title: "Tokens and projects",
+    title: "Tokens",
     items: [
       {
         q: "Does Agate rate tokens or warn about scams?",
@@ -110,8 +110,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "What is the difference between burned, locked and held by a treasury?",
         a: (
           <p>
-            Burned tokens are destroyed and lower the total supply. Locked tokens still exist but cannot move until the lock ends. Tokens held by a treasury exist and can move whenever the holder decides.{" "}
-            <Link href="/supply">The supply calculator</Link> shows what each does to a supply figure.
+            Burned tokens are destroyed and lower the total supply. Locked tokens still exist but cannot move until the lock ends. Tokens held by a treasury exist and can move whenever the holder decides.
           </p>
         ),
       },
@@ -126,17 +125,16 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         ),
       },
       {
-        q: "How does a project get listed?",
+        q: "How does a token get on the Projects page?",
         a: (
           <p>
-            Listings are added by hand. The mint is read from Solana and compared with what the project shows, and wallets are listed only when the project has published them itself. There is no application form yet. Any
-            address can be explored whether it is listed or not.
+            By being traded. The page shows the ten tokens GeckoTerminal ranks highest for the last hour, and nobody can apply or pay for a place through Agate. Any other token can be opened by its mint address.
           </p>
         ),
       },
       {
-        q: "Is a listing an endorsement?",
-        a: <p>No. A listing is not an endorsement, a rating or a partnership, and Agate is not affiliated with the projects it lists.</p>,
+        q: "Is a place on that list an endorsement?",
+        a: <p>No. It is a record of trading, repeated with its source. Agate is not affiliated with any token it shows and says nothing about its quality.</p>,
       },
     ],
   },
@@ -198,7 +196,7 @@ export default function Page() {
     <article>
       <header className={reading.top}>
         <h1 className="t-section">Questions and answers</h1>
-        <p className="t-lead">Short answers about using Agate, reading the network, listed projects and Agate itself.</p>
+        <p className="t-lead">Short answers about using Agate, reading the network, tokens and Agate itself.</p>
       </header>
 
       <nav aria-label="On this page">

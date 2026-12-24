@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buyerShare, poolAge, poolWhere, readAgo } from "@/lib/market/view";
+import type { TrendingToken } from "@/lib/market/trending";
+import { buyerShare, matchTrending, poolAge, poolWhere, readAgo } from "@/lib/market/view";
 
 describe("buyerShare", () => {
   it("is the buyers' part of everyone who traded", () => {
@@ -49,5 +50,25 @@ describe("readAgo", () => {
 
   it("does not put a time in the future when the clocks of server and reader differ", () => {
     expect(readAgo(now + 90_000, now)).toBe("just now");
+  });
+});
+
+describe("matchTrending", () => {
+  const token = (rank: number, name: string, symbol: string) => ({ rank, name, symbol, mint: `mint${rank}` }) as TrendingToken;
+  const list = [token(1, "Red Banded", "BAND"), token(2, "Bandwagon", "WAG"), token(3, "A Band Apart", "APART"), token(4, "Quartz", "QTZ")];
+  const found = (q: string) => matchTrending(list, q).map((t) => t.rank);
+
+  it("puts a whole ticker first, then a name that begins with the words, then one that holds them", () => {
+    expect(found("band")).toEqual([1, 2, 3]);
+  });
+
+  it("ignores case, spaces around the words and a dollar sign", () => {
+    expect(found("  $QTZ ")).toEqual([4]);
+  });
+
+  it("finds nothing for nothing", () => {
+    expect(found("")).toEqual([]);
+    expect(found("$")).toEqual([]);
+    expect(found("opal")).toEqual([]);
   });
 });

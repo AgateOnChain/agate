@@ -58,26 +58,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.meanwhile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px 48px;
-  margin-top: clamp(40px, 5vw, 72px);
-  padding-top: clamp(40px, 5vw, 72px);
-  border-top: 1px solid var(--fg);
-}
-
-.meanwhile > div {
-  max-width: 46em;
-}
-
-.meanwhile :global(.t-lead) {
-  margin-top: 14px;
-  color: var(--fg-2);
-}
-
 .shows {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

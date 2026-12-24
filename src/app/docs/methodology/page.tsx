@@ -130,8 +130,8 @@ export default function Page() {
           <dd>
             A short list kept in Agate&apos;s code, each entry with the documentation it was taken from. <Link href="/docs/data-sources#labels">The whole list is on the data sources page.</Link>
           </dd>
-          <dt>Wallets of listed projects</dt>
-          <dd>A wallet a project has published itself. Its role is quoted as the project states it, with the page it was stated on. Agate reads what the wallet did and does not confirm the role.</dd>
+          <dt>Agate&apos;s own wallets</dt>
+          <dd>Once its token exists, the wallets Agate publishes for it appear with the role it states. Agate names no wallet of anyone else.</dd>
           <dt>Accounts a program derives for a wallet</dt>
           <dd>
             Some programs derive an account from a wallet&apos;s address, for example a creator vault. Anyone can repeat the calculation, so a match is a fact about the address. It says which program controls the account
@@ -258,10 +258,6 @@ export default function Page() {
             overstate the burn.
           </dd>
         </dl>
-        <p>
-          Supply figures follow the same discipline. <Link href="/supply">The supply calculator</Link> shows what burned, locked and held mean and which total each share refers to.
-        </p>
-
         <h2 id="never">What Agate does not conclude</h2>
         <ul>
           <li>

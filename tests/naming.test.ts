@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { assetName, assetSymbol, nameOf, nodeTitle } from "@/components/roots/naming";
 import type { Meta } from "@/components/roots/useRoots";
 import type { GNode } from "@/lib/graph/model";
 import { PROJECTS } from "@/lib/registry/projects";
 import { SOL_ASSET } from "@/lib/solana/types";
+
+vi.mock("@/lib/registry/agate", async () => (await import("./support/launched")).launchedRegistry());
 
 /**
  * What Agate prints for a token or an address it knows nothing about.
@@ -34,7 +36,7 @@ describe("a token without metadata", () => {
     expect(assetName(MINT, meta)).toBe("Example");
   });
 
-  it("names SOL and listed projects without asking the chain", () => {
+  it("names SOL and its own token without asking the chain", () => {
     expect(assetSymbol(SOL_ASSET, NOTHING)).toBe("SOL");
     expect(assetName(SOL_ASSET, NOTHING)).toBe("Solana");
     const listed = PROJECTS[0];
@@ -73,7 +75,7 @@ describe("an address without a label", () => {
     expect(nameOf(WALLET, meta).named).toBe(false);
   });
 
-  it("names a wallet a project has published by its stated role, with the source", () => {
+  it("names a wallet published for its own token by its stated role, with the source", () => {
     const project = PROJECTS.find((p) => p.wallets?.length)!;
     const wallet = project.wallets![0];
     const naming = nameOf(wallet.address, NOTHING);

@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bondingCurveOf, derivedAccounts, derivedLabels, WALLET_DERIVATIONS } from "@/lib/solana/derived";
 import { PROJECTS } from "@/lib/registry/projects";
 import { parseTransaction, type RawTransaction } from "@/lib/solana/parse";
+
+vi.mock("@/lib/registry/agate", async () => (await import("./support/launched")).launchedRegistry());
 
 const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
 const fixture = (name: string) => {
@@ -15,7 +17,7 @@ const FEE = "HqUTDp1k1kp4cXJzi4xfobfE2dcbV8kH1PHefTGwWmfT";
 const BOT = "GcjEaR2uUEubZEGqW2WoqMg1AmbVuL5DnXmMeLsFLQo4";
 const PUMP = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
 const PUMPSWAP = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA";
-/** A wallet no project has published: the signer of the recorded failed swap. */
+/** A wallet nobody has published: the signer of the recorded failed swap. */
 const STRANGER = fixture("failed-swap").feePayer;
 
 describe("accounts a program derives for a wallet", () => {
@@ -62,11 +64,11 @@ describe("accounts a program derives for a wallet", () => {
 });
 
 describe("labels for derived accounts", () => {
-  it("uses a wallet that no listed project has published as the unknown one", () => {
+  it("uses a wallet that is not a published one as the unknown one", () => {
+    expect(PROJECTS).toHaveLength(1);
     expect(STRANGER).not.toBe(FEE);
     expect(PROJECTS.some((p) => p.wallets?.some((w) => w.address === STRANGER))).toBe(false);
   });
-
 
   it("labels only the addresses that were asked for", async () => {
     const [pump, swap] = await derivedAccounts(STRANGER);

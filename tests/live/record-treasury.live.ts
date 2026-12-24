@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { AGATE_TOKEN } from "@/lib/registry/agate";
 import { treasuryProjects } from "@/lib/registry/projects";
 import { getAccount, getActivity, type ActivityTx } from "@/lib/solana/fetch";
 import { labelFor } from "@/lib/solana/labels";
@@ -9,11 +8,10 @@ import type { AccountKind, KnownLabel } from "@/lib/solana/types";
 import { deriveTreasury, type WalletHistory } from "@/lib/treasury/derive";
 
 /**
- * Records one reading of a project's published wallets from Solana mainnet.
+ * Records one reading of Agate's published wallets from Solana mainnet, once its token exists.
  *
- * Agate's own token is written to `src/content/recorded/`: the home page shows that
- * reading with its date, so it never waits for a provider and never shows an invented number.
- * Any other project is written to `tests/fixtures/recorded/`, where it keeps the reader under test.
+ * It is written to `src/content/recorded/`: the home page shows that reading with its date,
+ * so it never waits for a provider and never shows an invented number.
  *
  * It only writes when asked to:
  *
@@ -158,7 +156,7 @@ describe.skipIf(!slug)("record a treasury reading", () => {
       tokens,
     };
 
-    const dir = fileURLToPath(new URL(project!.slug === AGATE_TOKEN.slug ? "../../src/content/recorded/" : "../fixtures/recorded/", import.meta.url));
+    const dir = fileURLToPath(new URL("../../src/content/recorded/", import.meta.url));
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}${project!.slug}-treasury.json`, JSON.stringify(recording, null, 2) + "\n");
     console.log("claims", recording.claims.count, "claimed", recording.claims.claimed, "burns", recording.burns?.count, "edges", recording.edges.length);

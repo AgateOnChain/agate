@@ -12,9 +12,8 @@ The picture is the illustration from the home page. Its token is made up, so it 
 - **A token's network** opens when the address is a mint. The token stands in the middle, the accounts a program controls (pools, vaults, bonding curves) on the inner band, the owners of the largest accounts on the middle band, and every other address that moved the token in the loaded transactions outside. Select the token to see who holds how much, replay the transfers in the order they happened, or read the same content as a list.
 - **The creation block** of a token launched on pump.fun: how much of the supply was bought in the block the token was created in, by which addresses, and what those addresses hold now.
 - **A token's price** in one pool, as GeckoTerminal reports it: candles drawn in ink with the last price, the change and the volume above them, a cursor that works with pointer, finger and keys, and the same candles as a table.
-- **Projects** opens with the ten tokens trending over the last hour, as GeckoTerminal ranks them, followed by a short list of projects whose mint was checked by hand, with the source of every field.
-- **Treasury** reads the wallets a project has published and adds up what they claimed, where each claim was sent, and what was bought back and burned, each with its transaction.
-- **Supply** keeps burned, locked and held tokens apart and names what every percentage is a share of.
+- **Projects** lists the ten tokens trending over the last hour, as GeckoTerminal ranks them. Each opens its network.
+- **Treasury** is for Agate's own token. Once it exists, the page reads the wallets published for it and adds up what they claimed, where each claim was sent, and what was bought back and burned, each with its transaction.
 
 Agate is read-only. It never asks for a wallet connection or a signature, and it shows what was observed: a transfer between two addresses does not prove that they belong to the same person. It gives no scores, no ratings and no price predictions.
 
@@ -69,8 +68,7 @@ src/lib/token/      a token's network: model, layout, lines, labels, holders, cr
 src/lib/roots/      the first-funding trace
 src/lib/market/     the trending list and price histories: readers, the count of calls, chart arithmetic
 src/lib/treasury/   claims, splits, buybacks and burns
-src/lib/supply/     supply accounting in whole base units
-src/lib/registry/   listed projects and Agate's own token
+src/lib/registry/   Agate's own token, its wallets and its policy
 src/lib/home/       what the figures on the home page draw
 src/components/     interface, one folder per feature
 tests/              tests, with recorded real transactions as fixtures
@@ -83,7 +81,7 @@ A few rules hold everywhere:
 - Token accounts are resolved to the wallet or program account that owns them, and a movement between two accounts of one owner is not counted.
 - The fee payer is recorded apart. Paying a fee does not make an account the owner of anything in the transaction.
 - Failed transactions move nothing but the fee.
-- Names for addresses come from a short list of publicly documented programs and mints, checked against mainnet, or from what a project has published about itself, shown with its source.
+- Names for addresses come from a short list of publicly documented programs and mints, checked against mainnet, or, for Agate's own token, from what Agate has published, shown with its source.
 - A line in a network means that transfers were observed between two addresses. Addresses that bought in the same block or traded with the same pool are not said to belong together.
 
 The method is described in full on the site under Docs, and the reasons behind the main choices are in [docs/decisions.md](docs/decisions.md).
@@ -91,7 +89,7 @@ The method is described in full on the site under Docs, and the reasons behind t
 ## Checks
 
 - `npm test` needs no network. Parsing, treasury and network tests read recorded mainnet transactions from `tests/fixtures/`. The market tests read made-up answers in the source's shape, because the source's terms do not allow keeping its data. Arithmetic and layout rules are held by property tests. The provider layer runs against stand-ins that limit, fail, hang, answer nothing or keep only part of the history.
-- `npm run test:live` reads Solana mainnet. It checks the built-in names and every listed project against the chain and is not part of the default run.
+- `npm run test:live` reads Solana mainnet. It checks the built-in names against the chain and is not part of the default run.
 - On GitHub, [.github/workflows/checks.yml](.github/workflows/checks.yml) runs the type check, the lint, the tests and a production build on every push to `main` and on every pull request. None of them needs a key, and the build reads nothing from the chain.
 - Interface work is looked at in a browser before it is committed: on a narrow and a wide screen, with the keyboard alone and with reduced motion. The scripts for those checks are not part of this repository.
 

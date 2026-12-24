@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readingFrom, type Recording } from "@/lib/home/recorded";
@@ -6,11 +6,15 @@ import { OWN_RECORDING } from "@/content/recorded";
 import { projectBySlug } from "@/lib/registry/projects";
 import { formatUnits } from "@/lib/solana/format";
 
+vi.mock("@/lib/registry/agate", async () => (await import("./support/launched")).launchedRegistry());
+
 /**
  * The home page draws Agate's own treasury from a recording once its token exists.
  * Until then the same code is kept honest with one recorded reading of another project.
  */
-const recording = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/recorded/snowball-treasury.json", import.meta.url)), "utf8")) as Recording;
+const recorded = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/recorded/snowball-treasury.json", import.meta.url)), "utf8")) as Recording;
+// The recorded wallets stand in for Agate's own, as they do in `fixtures/launched.ts`.
+const recording: Recording = { ...recorded, project: "agate" };
 const reading = readingFrom(recording);
 const big = (text: string) => BigInt(text);
 const sum = (values: bigint[]) => values.reduce((a, b) => a + b, BigInt(0));
@@ -25,7 +29,7 @@ describe("the recorded treasury reading", () => {
     expect(sum([...Object.values(sent).map(big), big(sentElsewhere), big(stayed)])).toBe(big(claimed));
   });
 
-  it("names the project from the registry and counts what was read", () => {
+  it("names the token from the registry and counts what was read", () => {
     const project = projectBySlug(recording.project)!;
     expect(reading.project).toEqual({ slug: project.slug, name: project.name, symbol: project.symbol, site: project.site });
     expect(reading.walletsRead).toBe(Object.keys(recording.wallets).length);

@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 const PAGES: { href: string; name: string; text: string }[] = [
   { href: "/docs/methodology", name: "Methodology", text: "How a transaction becomes a line in the network, and what Agate will not conclude from it." },
   { href: "/docs/data-sources", name: "Data sources", text: "Which servers the data comes from, how fresh it is and which limits apply." },
-  { href: "/docs/faq", name: "FAQ", text: "Short answers on wallets, missing transfers, listings and the token." },
-  { href: "/supply", name: "Supply calculator", text: "What burned, locked and held mean for a supply figure, with numbers you can change." },
+  { href: "/docs/faq", name: "FAQ", text: "Short answers on wallets, missing transfers, prices and the token." },
 ];
 
 const STATEMENTS: { term: string; text: string; example: string }[] = [

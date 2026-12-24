@@ -88,7 +88,7 @@ export const NEUTRAL_PROGRAMS = new Set<string>([
 
 const extra = new Map<string, KnownLabel>();
 
-/** Registers labels from the project registry (documented treasury wallets, mints). */
+/** Registers further labels, such as those of published treasury wallets. */
 export function registerLabels(entries: Record<string, KnownLabel>) {
   for (const [address, label] of Object.entries(entries)) extra.set(address, label);
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Emblem } from "@/components/Emblem";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
-import { SupplyFigure } from "@/components/home/SupplyFigure";
 import { TokenFigure } from "@/components/home/TokenFigure";
 import { TrendingRows } from "@/components/projects/TrendingRows";
 import { SearchBox } from "@/components/SearchBox";
@@ -11,7 +10,6 @@ import { LaunchFacts, PlannedFlow } from "@/components/treasury/OwnTreasury";
 import { OWN_RECORDING } from "@/content/recorded";
 import { ROOTS_ILLUSTRATION } from "@/lib/home/illustration";
 import { readingFrom } from "@/lib/home/recorded";
-import { supplyExample } from "@/lib/home/supply";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
 import styles from "./page.module.css";
 
@@ -38,7 +36,6 @@ const METHOD: { term: string; text: string }[] = [
 export default function Home() {
   // Agate's own wallets, once its token exists. Until then the page explains with an illustration and shows no figures.
   const own = OWN_RECORDING ? readingFrom(OWN_RECORDING) : null;
-  const supply = supplyExample();
   const symbol = AGATE_TOKEN.symbol;
 
   return (
@@ -103,7 +100,7 @@ export default function Home() {
             <p className="t-lead">The tokens trading hottest on Solana in the last hour. Open one and Agate draws who holds it, who bought and who sold.</p>
             <p className={styles.headActions}>
               <Link className="btn btn-line" href="/projects">
-                All projects
+                See all ten
               </Link>
             </p>
           </div>
@@ -157,23 +154,6 @@ export default function Home() {
           </div>
           <LaunchFacts />
         </div>
-      </section>
-
-      <section className={`page ${styles.section}`} aria-labelledby="supply-title">
-        <header className={styles.head}>
-          <h2 id="supply-title" className="t-section">
-            Understand what happened to the supply.
-          </h2>
-          <div className={styles.headSide}>
-            <p className="t-lead">A burn removes tokens for good. A lock only holds them still. Agate keeps the two apart and says what every percentage is a share of.</p>
-            <p className={styles.headActions}>
-              <Link className="btn btn-line" href="/supply">
-                Open the supply calculator
-              </Link>
-            </p>
-          </div>
-        </header>
-        <SupplyFigure {...supply} />
       </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="method-title">

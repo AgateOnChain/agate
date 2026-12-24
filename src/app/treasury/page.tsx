@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LaunchFacts, PlannedFlow } from "@/components/treasury/OwnTreasury";
 import { TreasuryDashboard } from "@/components/treasury/TreasuryDashboard";
 import { AGATE_TOKEN, ownProject } from "@/lib/registry/agate";
@@ -94,18 +93,6 @@ export default function Page() {
             </div>
           ))}
         </dl>
-      </section>
-
-      <section aria-labelledby="meanwhile-title" className={`${styles.section} ${styles.meanwhile}`}>
-        <div>
-          <h2 id="meanwhile-title" className="t-product">
-            The same reading works today.
-          </h2>
-          <p className="t-lead">For any listed project that publishes its wallets, Agate already sets the stated policy next to what the wallets did.</p>
-        </div>
-        <Link className="btn btn-line" href="/projects">
-          Browse projects
-        </Link>
       </section>
     </div>
   );

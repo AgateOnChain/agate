@@ -11,7 +11,7 @@ import styles from "./Nav.module.css";
 const LINKS = [
   { href: "/roots", label: "Roots", note: "Follow transfers from any address" },
   { href: "/treasury", label: "Treasury", note: "Agate's own fees, their split and every burn" },
-  { href: "/projects", label: "Projects", note: "Listed tokens and the wallets they publish" },
+  { href: "/projects", label: "Projects", note: "The ten tokens trading hottest this hour" },
   { href: "/docs", label: "Docs", note: "Method, data sources and limits" },
 ];
 

@@ -4,11 +4,30 @@ import { useEffect, useState } from "react";
 import type { TrendingResponse } from "@/app/api/trending/route";
 import { getJson } from "@/lib/client/api";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
+import type { TrendingToken } from "@/lib/market/trending";
 
 /** The server reads the source every five minutes at most, so asking more often shows nothing new. */
 const REFRESH_MS = TRENDING_FRESH_MS;
 /** Past this age a list no longer describes "the last hour" and is taken down. */
 const KEEP_MS = TRENDING_KEEP_MS;
+
+const NONE: TrendingToken[] = [];
+
+/** The same list for the search suggestions, read once when `wanted` turns true. Empty while it is read and when it cannot be. */
+export function useTrendingTokens(wanted: boolean): TrendingToken[] {
+  const [tokens, setTokens] = useState(NONE);
+  useEffect(() => {
+    if (!wanted) return;
+    const stop = new AbortController();
+    // A failure needs no message here: the field still opens any address, and the Projects page says what went wrong.
+    getJson<TrendingResponse>("/api/trending", stop.signal).then(
+      (res) => setTokens(res.tokens),
+      () => {},
+    );
+    return () => stop.abort();
+  }, [wanted]);
+  return tokens;
+}
 
 export interface TrendingState {
   data: TrendingResponse | null;

@@ -7,9 +7,9 @@ import { PROJECTS } from "@/lib/registry/projects";
  * Every name Agate prints for an address, checked against Solana mainnet.
  *
  * A label that names a program must sit on an executable account and a label that names a mint
- * on a mint, so a mistyped address cannot ship as a name. A listed project's mint must be a mint
- * with the decimals, token program and symbol the registry states, and each wallet a project has
- * published must be an account that holds funds, not a program or a mint.
+ * on a mint, so a mistyped address cannot ship as a name. Once Agate's own token exists, its mint
+ * must be a mint with the decimals, token program and symbol the registry states, and each wallet
+ * published for it must be an account that holds funds, not a program or a mint.
  *
  * Run with `npm run test:live -- registry` after changing `src/lib/solana/labels.ts` or
  * `src/lib/registry/`, and move the registry's `checkedOn` date when it passes.
@@ -30,8 +30,8 @@ describe("built-in labels", () => {
   });
 });
 
-describe("listed projects", () => {
-  it("have the mint, decimals, token program and symbol the registry states", async () => {
+describe.skipIf(PROJECTS.length === 0)("Agate's own token", () => {
+  it("has the mint, decimals, token program and symbol the registry states", async () => {
     const mints = PROJECTS.map((p) => p.mint);
     const [accounts, info] = await Promise.all([getAccounts(mints), getTokenInfo(mints)]);
     const wrong: string[] = [];
@@ -47,7 +47,7 @@ describe("listed projects", () => {
     console.log(`${PROJECTS.length} projects checked`);
   });
 
-  it("publish wallets that are accounts holding funds, each listed once", async () => {
+  it("has wallets that are accounts holding funds, each listed once", async () => {
     const wallets = PROJECTS.flatMap((p) => (p.wallets ?? []).map((w) => ({ project: p.name, ...w })));
     const addresses = wallets.map((w) => w.address);
     expect(new Set(addresses).size).toBe(addresses.length);

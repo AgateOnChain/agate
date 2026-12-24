@@ -6,8 +6,7 @@ import type { DocumentedWallet, Project } from "./projects";
  * It does not exist yet. While `launch` is null, the treasury page and the home page
  * show a plain "not launched" state and no figures at all: nothing here is invented.
  *
- * After launch, fill in `launch`. Nothing else has to change. The token then leads the
- * project list, the treasury page reads its wallets, and
+ * After launch, fill in `launch`. Nothing else has to change. The treasury page then reads its wallets, and
  * `AGATE_RECORD=agate npm run test:live -- record-treasury` makes the reading the home page shows.
  * The reader does not depend on where the token launched: it needs the mint and the published wallets.
  */
@@ -53,7 +52,7 @@ export const AGATE_TOKEN: {
   launch: null,
 };
 
-/** Agate's own token as a listed project, once it exists. */
+/** Agate's own token with its wallets and policy, once it exists. */
 export function ownProject(): Project | null {
   const launch = AGATE_TOKEN.launch;
   if (!launch) return null;
