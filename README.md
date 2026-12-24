@@ -74,7 +74,7 @@ src/lib/home/       what the figures on the home page draw
 src/lib/build/      the project's own git history, as the home page shows it
 src/components/     interface, one folder per feature
 tests/              tests, with recorded real transactions as fixtures
-docs/               decisions, and the research behind the design
+docs/               the reasons behind the main choices
 ```
 
 A few rules hold everywhere:
@@ -110,7 +110,7 @@ Keys stay on the server, every API route validates its input and limits requests
 - Public endpoints refuse some requests and are slow. Finding the largest accounts of a widely held token takes up to a minute without a keyed provider. When something cannot be read, the page says so instead of showing a guess.
 - The creation block is read for tokens launched on pump.fun only.
 - The trending list and the price history, with their prices, volumes and counts, are GeckoTerminal's, not a reading of the chain. A place on the list or the shape of a chart is neither a recommendation nor a statement about a token.
-- A price history shows one pool, named on the page. The chart has no indicators and no drawing tools.
+- A price history shows one pool. The chart has no indicators and no drawing tools.
 - Market data is read without a key. Its source allows about five calls a minute for each sending address and does not recommend the keyless interface for production. Agate's count of calls is kept per server process, so a host that runs several can still reach the source's limit, and a busy minute shows as a wait on the price section. A public launch needs a CoinGecko key sent from the server, which is not built yet.
 - Agate does not identify people, rate projects or predict prices.
 
@@ -120,6 +120,6 @@ Agate is a Next.js application without a database: `npm run build`, then `npm ru
 
 ## Status
 
-Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. It is updated by hand and can be behind this repository. Agate's own token, $AGATE, does not exist yet. The treasury page shows a pre-launch state with no figures, and the mint address will be published there. The legal pages are drafts that still need an operator and a lawyer's review.
+Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. It is updated by hand and can be behind this repository. Agate's own token, $AGATE, does not exist yet. The treasury page shows a pre-launch state with no figures, and the mint address will be published there and on the home page. News is on X: [@AgateOnChain](https://x.com/AgateOnChain). The legal pages are drafts that still need an operator and a lawyer's review.
 
 No licence has been chosen yet. Without one the usual copyright rules apply, and the code is not free to reuse.
