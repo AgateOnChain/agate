@@ -16,23 +16,23 @@ export function EmblemPlates() {
       <div className={styles.plates}>
         <figure className={`paper ${styles.plate}`}>
           <div className={styles.stage}>
-            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in black" />
+            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in dark brown" />
           </div>
           <figcaption className={styles.caption}>
             <span>On light grounds</span>
-            <a className="link" href="/brand/agate-emblem-black.svg" download>
-              SVG, black
+            <a className="link" href="/brand/agate-emblem-dark.svg" download>
+              SVG, dark
             </a>
           </figcaption>
         </figure>
         <figure className={`night ${styles.plate}`}>
           <div className={styles.stage}>
-            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in white" />
+            <Emblem key={run} size={148} animated={run > 0} title="The Agate emblem in cream" />
           </div>
           <figcaption className={styles.caption}>
             <span>On dark grounds</span>
-            <a className="link" href="/brand/agate-emblem-white.svg" download>
-              SVG, white
+            <a className="link" href="/brand/agate-emblem-light.svg" download>
+              SVG, light
             </a>
           </figcaption>
         </figure>

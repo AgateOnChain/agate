@@ -13,11 +13,20 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { LINE_DESCRIPTOR, LINE_FLOWS, LINE_ROOTS, WORDMARK_CAPS } from "../src/lib/agate/lettering.ts";
 import { emblemPaths, mulberry32 } from "../src/lib/agate/shape.ts";
+import { BRAND_COLOURS } from "../src/lib/agate/palette.ts";
 import { WORDMARK } from "../src/lib/agate/wordmark.ts";
+import { cutStone } from "./cut-stone.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const INK = "#0b0b0c";
-const PAPER = "#ffffff";
+
+/** The dark inside of the stone and its palest layer, on light pages and in dark sections. */
+const colour = (token) => BRAND_COLOURS.find((c) => c.token === token);
+const INK = colour("--fg").paper;
+const CREAM = colour("--fg").night;
+const PAPER = colour("--bg").paper;
+const NIGHT = colour("--bg").night;
+/** --fg-3 of the dark sections: the second line of the headline. */
+const QUIET = "#cd9c82";
 
 const written = [];
 function write(path, data) {
@@ -78,11 +87,11 @@ function lockup(fill) {
 
 const emblemFile = (fill) => svg(100, 100, `<g fill="${fill}" fill-rule="evenodd">${emblem(100)}</g>`, { title: "Agate" });
 
-/** A white emblem on an ink square. `share` is how much of the square the emblem's own square takes. */
+/** A cream emblem on a square of dark stone. `share` is how much of the square the emblem's own square takes. */
 function tile(size, share) {
   const s = size * share;
   const o = (size - s) / 2;
-  return svg(size, size, `<rect width="${size}" height="${size}" fill="${INK}"/><g transform="translate(${n(o)} ${n(o)})" fill="${PAPER}" fill-rule="evenodd">${emblem(s)}</g>`, {
+  return svg(size, size, `<rect width="${size}" height="${size}" fill="${NIGHT}"/><g transform="translate(${n(o)} ${n(o)})" fill="${CREAM}" fill-rule="evenodd">${emblem(s)}</g>`, {
     title: "Agate",
   });
 }
@@ -149,10 +158,10 @@ function bandHash(i) {
 }
 
 /**
- * A cut slab of banded stone in black and white, as one grey value per pixel.
+ * A cut slab of banded stone, as one brightness per pixel.
  *
  * Bands are rings around a centre far outside the picture, so they cross it as broad strata.
- * A slow warp lets them wander like growth lines. Each band has its own grey, a pale seam
+ * A slow warp lets them wander like growth lines. Each band has its own tone, a pale seam
  * and fine lamination. Light falls from the upper left, the edges darken, and a calm field
  * is kept dark where the type goes.
  */
@@ -171,7 +180,7 @@ function stone(width, height, o) {
       t += 0.55 * Math.sin(t * 0.63) + 0.3 * Math.sin(t * 1.9 + 1.3); // bands of unequal width
       const i = Math.floor(t);
       const f = t - i;
-      let lum = o.base + bandHash(i + o.seed) * o.range; // each band its own grey
+      let lum = o.base + bandHash(i + o.seed) * o.range; // each band its own tone
       if (bandHash(i * 7 + 13 + o.seed) > 0.86) lum += o.bright; // the occasional pale band
       lum += o.seam * Math.max(0, 1 - Math.min(f, 1 - f) / 0.045); // a fine pale seam between bands
       lum += o.micro * Math.sin(t * 34 + fbm(x * 0.006, y * 0.006, 2) * 9); // lamination inside a band
@@ -194,25 +203,44 @@ const STRATA = { cx: 520, cy: 2300, sx: 0.46, sy: 1, band: 30, warp: 190, base: 
 
 const png = (svgText, size) => sharp(Buffer.from(svgText), { density: 72 * 8 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 
-/** The stone with marks over it, as a `sharp` picture that can be saved in any format. */
-function onStone(width, height, texture, overlay) {
-  const grey = stone(width, height, texture);
-  return sharp(grey, { raw: { width, height, channels: 1 } })
-    .composite([{ input: Buffer.from(overlay), top: 0, left: 0 }])
-    .toColourspace("b-w");
+/** From the darkest layer of the stone over its reds, by brightness. */
+const TONES = [
+  [0.03, [31, 6, 4]],
+  [0.13, [64, 17, 10]],
+  [0.24, [116, 31, 17]],
+  [0.42, [190, 72, 34]],
+];
+function toned(lum) {
+  let i = 0;
+  while (i < TONES.length - 2 && lum > TONES[i + 1][0]) i++;
+  const [a, low] = TONES[i];
+  const [b, high] = TONES[i + 1];
+  const t = Math.min(1, Math.max(0, (lum - a) / (b - a)));
+  return low.map((v, c) => Math.round(v + (high[c] - v) * t));
+}
+
+/** Layers of dark stone with marks over them, as a `sharp` picture that can be saved in any format. `cut` adds the stone of the home page. */
+function onStone(width, height, texture, overlay, cut) {
+  const lum = stone(width, height, texture);
+  const rgb = Buffer.alloc(width * height * 3);
+  const table = Array.from({ length: 256 }, (_, v) => toned(v / 255));
+  for (let i = 0; i < lum.length; i++) rgb.set(table[lum[i]], i * 3);
+  const layers = [{ input: Buffer.from(overlay), top: 0, left: 0 }];
+  if (cut) layers.unshift({ input: cutStone(width, height, cut), raw: { width, height, channels: 4 }, top: 0, left: 0 });
+  return sharp(rgb, { raw: { width, height, channels: 3 } }).composite(layers);
 }
 
 const asPng = (picture) => picture.png({ compressionLevel: 9 }).toBuffer();
 // The grain makes a lossless file large. Where a link preview loads it, a JPEG a sixth of the size looks the same.
 const asJpeg = (picture) => picture.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 
-/** White type and emblem over the stone, with a soft shadow that keeps them apart from pale bands. */
+/** Cream type and emblem over the stone, with a soft shadow that keeps them apart from pale bands. */
 function overlay(width, height, marks) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
-    `<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>` +
+    `<style>.type .quiet{fill:${QUIET}}</style><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>` +
     `<g transform="translate(0 2)" fill="#000" opacity="0.5" filter="url(#soft)">${marks}</g>` +
-    `<g fill="${PAPER}">${marks}</g>` +
+    `<g class="type" fill="${CREAM}">${marks}</g>` +
     `</svg>`
   );
 }
@@ -240,14 +268,14 @@ function ico(entries) {
 // ---------- the files ----------
 
 // Vector marks.
-write("public/brand/agate-emblem-black.svg", emblemFile(INK));
-write("public/brand/agate-emblem-white.svg", emblemFile(PAPER));
-write("public/brand/agate-logo-black.svg", lockup(INK));
-write("public/brand/agate-logo-white.svg", lockup(PAPER));
+write("public/brand/agate-emblem-dark.svg", emblemFile(INK));
+write("public/brand/agate-emblem-light.svg", emblemFile(CREAM));
+write("public/brand/agate-logo-dark.svg", lockup(INK));
+write("public/brand/agate-logo-light.svg", lockup(CREAM));
 
 // The logo as pictures.
 write("public/brand/agate-logo-on-paper.png", await sharp(Buffer.from(plate(PAPER, INK))).png({ compressionLevel: 9 }).toBuffer());
-write("public/brand/agate-logo-on-ink.png", await sharp(Buffer.from(plate(INK, PAPER))).png({ compressionLevel: 9 }).toBuffer());
+write("public/brand/agate-logo-on-stone.png", await sharp(Buffer.from(plate(NIGHT, CREAM))).png({ compressionLevel: 9 }).toBuffer());
 
 // Profile picture. Platforms crop it to a circle, so the emblem keeps to the middle.
 write("public/brand/agate-avatar.svg", tile(1024, 0.62));
@@ -256,7 +284,7 @@ write("public/brand/agate-avatar-1024.png", await png(tile(1024, 0.62), 1024));
 // What the browser and the home screen show.
 write(
   "src/app/icon.svg",
-  svg(100, 100, `<g fill-rule="evenodd">${emblem(100)}</g>`, { style: `g{fill:${INK}}@media (prefers-color-scheme:dark){g{fill:${PAPER}}}` }),
+  svg(100, 100, `<g fill-rule="evenodd">${emblem(100)}</g>`, { style: `g{fill:${INK}}@media (prefers-color-scheme:dark){g{fill:${CREAM}}}` }),
 );
 write("src/app/apple-icon.png", await png(tile(180, 0.7), 180));
 write("public/icons/icon-192.png", await png(tile(192, 0.7), 192));
@@ -289,13 +317,13 @@ write(
   const left = 76;
   const E = 60;
   const nameSize = E * 0.8;
-  const claim = 86;
+  const claim = 80;
   const marks =
     `<g transform="translate(${left - E * 0.05} 62)"><g fill-rule="evenodd">${emblem(E)}</g>${letters(WORDMARK, nameSize, E + nameSize * 0.36, E / 2 + (WORDMARK.capHeight / 1000) * nameSize * 0.5)}</g>` +
     letters(LINE_ROOTS, claim, left, 372) +
     // The second line is quieter, as on the home page.
-    `<g opacity="0.6">${letters(LINE_FLOWS, claim, left, 372 + claim * 0.99)}</g>` +
-    `<g opacity="0.72">${letters(LINE_DESCRIPTOR, 28, left, 556)}</g>`;
+    `<g class="quiet">${letters(LINE_FLOWS, claim, left, 372 + claim * 0.99)}</g>` +
+    `<g class="quiet">${letters(LINE_DESCRIPTOR, 28, left, 556)}</g>`;
   const texture = {
     ...STRATA,
     design: [1500, 787.5],
@@ -305,8 +333,10 @@ write(
     ],
   };
   const lay = overlay(W, H, marks);
-  write("src/app/opengraph-image.jpg", await asJpeg(onStone(W, H, texture, lay)));
-  write("public/brand/agate-social-preview-1200x630.png", await asPng(onStone(W, H, texture, lay)));
+  // The stone of the home page runs out of the picture on the right.
+  const cut = { x: 1128, y: 300, reach: 285 };
+  write("src/app/opengraph-image.jpg", await asJpeg(onStone(W, H, texture, lay, cut)));
+  write("public/brand/agate-social-preview-1200x630.png", await asPng(onStone(W, H, texture, lay, cut)));
   // No line break at the end: the text goes into the page as it is.
   write("src/app/opengraph-image.alt.txt", "Agate. Follow the roots. See where value flows. On-chain intelligence for Solana.");
 }

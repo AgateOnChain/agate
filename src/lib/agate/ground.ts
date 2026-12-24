@@ -1,5 +1,5 @@
-import { STONE_COLOURS as C } from "./palette";
-import { bandRadius, mulberry32, type StoneShape } from "./shape";
+import { STONE_COLOURS as C } from "./palette.ts";
+import { bandRadius, mulberry32, type StoneShape } from "./shape.ts";
 
 /**
  * The cut stone a network is drawn on.

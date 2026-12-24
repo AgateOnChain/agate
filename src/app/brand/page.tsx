@@ -28,7 +28,7 @@ const CLEAR = UNIT / 2;
 const EMBLEM = emblemPaths(UNIT);
 
 const RULES: { term: string; text: string }[] = [
-  { term: "One colour", text: "Black on light grounds, white on dark ones. No gradients, shadows or outlines." },
+  { term: "One colour", text: "Dark brown on light grounds, cream on dark ones. Plain black and white where colour is not available. No gradients, shadows or outlines." },
   { term: "Its own shape", text: "Do not redraw, stretch, rotate or crop the emblem, and do not rebuild the name in another typeface." },
   { term: "Room to stand", text: "Keep the clear space. On a picture, place the logo on a calm area that is clearly light or clearly dark." },
   { term: "The emblem alone", text: "Where space is tight, as in an icon or a profile picture, use the emblem without the name." },
@@ -63,11 +63,11 @@ export default function Page() {
             <figcaption className={styles.caption}>
               <span>On light grounds</span>
               <span className={styles.files}>
-                <a className="link" href="/brand/agate-logo-black.svg" download>
-                  SVG, black
+                <a className="link" href="/brand/agate-logo-dark.svg" download>
+                  SVG, dark
                 </a>
                 <a className="link" href="/brand/agate-logo-on-paper.png" download>
-                  PNG on white
+                  PNG on pale stone
                 </a>
               </span>
             </figcaption>
@@ -79,11 +79,11 @@ export default function Page() {
             <figcaption className={styles.caption}>
               <span>On dark grounds</span>
               <span className={styles.files}>
-                <a className="link" href="/brand/agate-logo-white.svg" download>
-                  SVG, white
+                <a className="link" href="/brand/agate-logo-light.svg" download>
+                  SVG, light
                 </a>
-                <a className="link" href="/brand/agate-logo-on-ink.png" download>
-                  PNG on black
+                <a className="link" href="/brand/agate-logo-on-stone.png" download>
+                  PNG on dark stone
                 </a>
               </span>
             </figcaption>
@@ -121,7 +121,7 @@ export default function Page() {
           <dl className={styles.sizes}>
             <div>
               <dt>Clear space</dt>
-              <dd>Keep the grey band free of text, pictures and edges. It is half as wide as the emblem is tall. The dashed square shows that measure.</dd>
+              <dd>Keep the shaded band free of text, pictures and edges. It is half as wide as the emblem is tall. The dashed square shows that measure.</dd>
             </div>
             <div>
               <dt>Smallest logo</dt>
@@ -145,15 +145,15 @@ export default function Page() {
         <h2 id="colour-title" className={sheet.title}>
           Colour
         </h2>
-        <p className={sheet.note}>Agate is black and white. Three colours appear only where they tell the reader something, and each has a value for light pages and one for dark sections.</p>
+        <p className={sheet.note}>The colours are the layers of a cut agate, from its dark inside to its palest band. Green, red and teal appear only where they tell the reader something. Each colour has a value for light pages and one for dark sections.</p>
         <ul className={styles.colours}>
           {BRAND_COLOURS.map((c) => {
             const ground = c.token === "--bg";
             return (
               <li key={c.token}>
                 <span className={styles.swatches} aria-hidden="true">
-                  <span style={{ background: ground ? c.paper : "#ffffff" }}>{!ground && <i style={{ background: c.paper }} />}</span>
-                  <span style={{ background: ground ? c.night : "#0b0b0c" }}>{!ground && <i style={{ background: c.night }} />}</span>
+                  <span style={{ background: ground ? c.paper : BRAND_COLOURS[0].paper }}>{!ground && <i style={{ background: c.paper }} />}</span>
+                  <span style={{ background: ground ? c.night : BRAND_COLOURS[0].night }}>{!ground && <i style={{ background: c.night }} />}</span>
                 </span>
                 <strong>{c.name}</strong>
                 <p>{c.use}</p>
@@ -209,7 +209,7 @@ export default function Page() {
             width={1500}
             height={500}
             sizes="(max-width: 1440px) 100vw, 1312px"
-            alt="Banner: the white Agate emblem above the name in capitals, on bands of dark stone."
+            alt="Banner: the Agate emblem in cream above the name in capitals, on bands of dark red stone."
           />
           <figcaption className={styles.caption}>
             <span>Profile banner, 1500 by 500 pixels. The emblem and the name stay in the middle, clear of a profile picture at the lower left.</span>
@@ -225,7 +225,7 @@ export default function Page() {
               width={1200}
               height={630}
               sizes="(max-width: 640px) 100vw, 66vw"
-              alt="Link preview: the Agate logo, the lines Follow the roots and See where value flows, and On-chain intelligence for Solana, on bands of dark stone."
+              alt="Link preview: the Agate logo, the lines Follow the roots and See where value flows, and On-chain intelligence for Solana, next to a cut agate with bright orange bands."
             />
             <figcaption className={styles.caption}>
               <span>Link preview, 1200 by 630 pixels. A shared link to this site unfolds into it.</span>
@@ -236,7 +236,7 @@ export default function Page() {
           </figure>
           <figure className={styles.picture}>
             <div className={styles.round}>
-              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the white Agate emblem on black." />
+              <Image src="/brand/agate-avatar-1024.png" width={1024} height={1024} sizes="(max-width: 640px) 100vw, 34vw" alt="Profile picture: the Agate emblem in cream on dark brown." />
             </div>
             <figcaption className={styles.caption}>
               <span>Profile picture, with its round crop.</span>

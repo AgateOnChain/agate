@@ -74,7 +74,7 @@ describe("lettering", () => {
 
 describe("brand files", () => {
   const emblem = emblemPaths(100);
-  const svgs = ["public/brand/agate-emblem-black.svg", "public/brand/agate-emblem-white.svg", "public/brand/agate-logo-black.svg", "public/brand/agate-logo-white.svg", "src/app/icon.svg"];
+  const svgs = ["public/brand/agate-emblem-dark.svg", "public/brand/agate-emblem-light.svg", "public/brand/agate-logo-dark.svg", "public/brand/agate-logo-light.svg", "src/app/icon.svg"];
 
   it("are built from the emblem the site draws. If this fails, run `npm run brand`", () => {
     for (const file of svgs) {
@@ -84,7 +84,7 @@ describe("brand files", () => {
   });
 
   it("carry the name as the site draws it. If this fails, run `npm run brand`", () => {
-    for (const file of ["public/brand/agate-logo-black.svg", "public/brand/agate-logo-white.svg"]) expect(read(file).includes(`d="${WORDMARK.d}"`), file).toBe(true);
+    for (const file of ["public/brand/agate-logo-dark.svg", "public/brand/agate-logo-light.svg"]) expect(read(file).includes(`d="${WORDMARK.d}"`), file).toBe(true);
   });
 
   it("are plain drawings: no script, no link, nothing loaded from elsewhere, no path of a machine", () => {
