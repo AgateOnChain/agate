@@ -1,14 +1,19 @@
 {
   "readOn": "2026-12-24",
-  "at": "7525b3f",
-  "total": 86,
-  "tests": 752,
+  "at": "f23a70a",
+  "total": 88,
+  "tests": 757,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 47,
-    "2026-12-24": 24
+    "2026-12-24": 26
   },
   "latest": [
+    {
+      "hash": "f23a70a",
+      "title": "Take the explanations out of the price, the lists and the panels",
+      "at": "2026-12-24T22:06:02+01:00"
+    },
     {
       "hash": "7525b3f",
       "title": "Let the build log name an X handle, and still refuse e-mail addresses",
@@ -33,11 +38,6 @@
       "hash": "2bea4f5",
       "title": "Show GitHub, X and the contract address in the header, the menu, the footer and on the home page",
       "at": "2026-12-24T21:43:45+01:00"
-    },
-    {
-      "hash": "e4a4507",
-      "title": "Keep small text readable on the brown and sand tiles",
-      "at": "2026-12-24T19:48:07+01:00"
     }
   ]
 }
