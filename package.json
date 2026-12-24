@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "test:live": "vitest run --config vitest.live.config.mts",
-    "brand": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/brand-assets.mjs"
+    "brand": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/brand-assets.mjs",
+    "build-log": "node scripts/build-log.mjs"
   },
   "dependencies": {
     "@solana/kit": "^8.7.0",

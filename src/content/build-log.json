@@ -1,0 +1,43 @@
+{
+  "readOn": "2026-12-24",
+  "at": "84f9ce0",
+  "total": 72,
+  "tests": 691,
+  "days": {
+    "2026-12-22": 15,
+    "2026-12-23": 47,
+    "2026-12-24": 10
+  },
+  "latest": [
+    {
+      "hash": "84f9ce0",
+      "title": "Give every large holder in a token's picture a readable share",
+      "at": "2026-12-24T16:27:44+01:00"
+    },
+    {
+      "hash": "c7ef84a",
+      "title": "Show what every holder holds, on white pages with the colours of the stone",
+      "at": "2026-12-24T16:17:10+01:00"
+    },
+    {
+      "hash": "75a766a",
+      "title": "Wait for every property test to finish",
+      "at": "2026-12-24T16:16:28+01:00"
+    },
+    {
+      "hash": "15b4c8b",
+      "title": "Show new trades as soon as they are read",
+      "at": "2026-12-24T14:48:30+01:00"
+    },
+    {
+      "hash": "733582e",
+      "title": "Describe the stone, its colours and the live view in the documentation",
+      "at": "2026-12-24T14:34:25+01:00"
+    },
+    {
+      "hash": "8953489",
+      "title": "Rebuild the brand files in the colours of the stone",
+      "at": "2026-12-24T14:34:25+01:00"
+    }
+  ]
+}
