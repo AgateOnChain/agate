@@ -1,0 +1,22 @@
+name: Idea
+description: Suggest something Agate should show or do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you want to find out?
+      description: Describe the question you had about a token or a wallet, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: dropdown
+    id: source
+    attributes:
+      label: Can it be read from the chain?
+      options: ["Yes", "No, it needs another source", "Not sure"]
+    validations:
+      required: true

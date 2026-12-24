@@ -1,0 +1,51 @@
+name: Bug report
+description: Something on the site does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a seed phrase, a private key or an API key.** Agate never needs one.
+        If a figure does not match its transaction, please report it privately (SECURITY.md).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Home page
+        - Roots, with a token open
+        - Roots, with a wallet open
+        - A transaction page
+        - Projects
+        - Treasury
+        - Watchlist
+        - Docs or legal pages
+        - Running the code
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: Token, wallet or transaction signature you looked up
+      description: Everything here is public. Leave it out if you do not want it linked to your GitHub account.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      placeholder: |
+        1. Opened the explorer and pasted a token
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you expected, and what happened instead
+      description: Copy the exact message if the page showed one.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on macOS, or Safari on an iPhone

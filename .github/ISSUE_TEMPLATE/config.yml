@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability or a wrong figure privately
+    url: https://github.com/AgateOnChain/agate/security/policy
+    about: An amount, an owner or a share that its transaction does not support belongs here too.
+  - name: News and questions
+    url: https://x.com/AgateOnChain
+    about: "@AgateOnChain on X."

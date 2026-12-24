@@ -1,0 +1,46 @@
+# Changelog
+
+What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
+
+## 24 December 2026
+
+### Added
+
+- Every network is drawn on a cut agate, and new trades appear by themselves while a page is open.
+- Every holder in a token's picture shows what it holds, as a share of the supply or as an amount.
+- The home page shows the project's own commits, day by day.
+- GitHub, X and the contract address have a place in the header, the menu, the footer and on the home page. The address reads "Coming soon" until $AGATE is launched.
+- This repository has an architecture page, a development guide, contribution rules and issue forms.
+
+### Changed
+
+- The whole site moved to grey stone with brown veins, and so did the logo, the banner and the profile picture.
+- Product pages show what was found. How it was read is explained in the docs.
+
+### Removed
+
+- The supply calculator and the hand-picked list of other projects. Every token is now opened by its address or from the trending list.
+
+## 23 December 2026
+
+### Added
+
+- A token opens as its own network, with its pools, its largest holders and everyone who just traded it.
+- The creation block of a pump.fun token: who bought in it and what they hold now.
+- The ten tokens trending over the last hour, from GeckoTerminal.
+- A token's price history as a chart and as a table.
+- A security policy, and checks on every push.
+
+### Fixed
+
+- Labels in a token's picture move to a free place instead of disappearing.
+- A closed token account counts as empty instead of unread.
+
+## 22 December 2026
+
+### Added
+
+- The Roots explorer for wallets, the transaction page and the token view.
+- The treasury reading for Agate's own token: claims, splits, buybacks and burns.
+- The watchlist, the documentation and the drafts of the legal pages.
+- The read-only API, which reads Solana through several providers.

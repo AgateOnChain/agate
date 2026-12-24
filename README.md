@@ -1,125 +1,152 @@
-# Agate
+<h1 align="center">Agate</h1>
 
-On-chain intelligence for Solana. Paste a wallet, a token mint or a transaction signature and follow where value went.
+<p align="center"><b>Follow the roots. See where value flows.</b><br>
+See who holds a Solana token, who just bought and who just sold. Every trade leads to its transaction.</p>
 
-![A token drawn as a network: the token in the middle, two liquidity pools on the inner band, large holders and the wallets that bought or sold around them](docs/token-network.png)
+<p align="center">
+  <a href="https://agate-preview.vercel.app"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
+  <img alt="Network: Solana mainnet" src="https://img.shields.io/badge/network-Solana%20mainnet-8a573b?style=flat-square&labelColor=2a2421">
+  <img alt="Access: read-only" src="https://img.shields.io/badge/access-read--only-8a573b?style=flat-square&labelColor=2a2421">
+  <img alt="$AGATE: not launched" src="https://img.shields.io/badge/%24AGATE-not%20launched-6b655f?style=flat-square&labelColor=2a2421">
+  <a href="https://x.com/AgateOnChain"><img alt="@AgateOnChain on X" src="https://img.shields.io/badge/X-%40AgateOnChain-8a573b?style=flat-square&labelColor=2a2421"></a>
+</p>
 
-The picture is the illustration from the home page. Its token is made up, so it shows no addresses and no amounts.
+<p align="center">
+  <a href="https://agate-preview.vercel.app/roots"><b>Open the explorer</b></a> ·
+  <a href="#how-to-read-the-stone">How to read the stone</a> ·
+  <a href="#what-agate-knows">What Agate knows</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-## What it does
+<p align="center">
+  <img src="docs/images/cover.jpg" width="100%" alt="Agate: See who holds it. See who bought. See who sold. Next to the words, a made-up token drawn as a cut stone with its pools, holders, buyers and sellers.">
+</p>
 
-- **Roots** draws the addresses a wallet exchanged value with as a network. Every line is a pair of addresses with the transfers, amounts, times and signatures behind it. Open a node to follow its outgoing or incoming transfers one step further, or trace where an address got its first SOL.
-- **A token's network** opens when the address is a mint. The token stands in the middle, the accounts a program controls (pools, vaults, bonding curves) on the inner band, the owners of the largest accounts on the middle band, and every other address that moved the token in the loaded transactions outside. Every address shows what it holds as a share of the supply. Select the token to see who holds how much, replay the transfers in the order they happened, or read the same content as a list.
-- **The creation block** of a token launched on pump.fun: how much of the supply was bought in the block the token was created in, by which addresses, and what those addresses hold now.
-- **A token's price** in one pool, as GeckoTerminal reports it: candles drawn in ink with the last price, the change and the volume above them, a cursor that works with pointer, finger and keys, and the same candles as a table.
-- **Projects** lists the ten tokens trending over the last hour, as GeckoTerminal ranks them. Each opens its network.
-- **Treasury** is for Agate's own token. Once it exists, the page reads the wallets published for it and adds up what they claimed, where each claim was sent, and what was bought back and burned, each with its transaction.
+> **Status: early preview.** $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agate-preview.vercel.app/treasury) first.
 
-Agate is read-only. It never asks for a wallet connection or a signature, and it shows what was observed: a transfer between two addresses does not prove that they belong to the same person. It gives no scores, no ratings and no price predictions.
+Agate draws a token as a cut stone. The pools lie around the core, the largest holders around the pools, and everyone who just traded sits at the rim, each with what it holds. Paste a wallet instead, and Agate draws where its funds came from and where they went.
+
+| You want to | Go to |
+| --- | --- |
+| See who holds a token and who just traded it | [Roots explorer](https://agate-preview.vercel.app/roots) |
+| Open one of the ten tokens trending this hour | [Projects](https://agate-preview.vercel.app/projects) |
+| See what is published about $AGATE so far | [Treasury](https://agate-preview.vercel.app/treasury) |
+| Know how a transaction becomes a line | [Methodology](https://agate-preview.vercel.app/docs/methodology) |
+| Know where the data comes from | [Data sources](https://agate-preview.vercel.app/docs/data-sources) |
+| Understand how the pieces fit | [`docs/architecture.md`](docs/architecture.md) |
+| Read why it was built this way | [`docs/decisions.md`](docs/decisions.md) |
+| Report a vulnerability or a wrong figure | [`SECURITY.md`](SECURITY.md) |
+| Change the code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+
+## Try it
+
+There is nothing to connect and nothing to sign.
+
+1. Open the [explorer](https://agate-preview.vercel.app/roots) and paste a token's address, a wallet or a transaction signature.
+2. Select the token in the middle to see who holds how much. Select an address or a line to see the transfers behind it, each with its signature.
+3. Press *Replay the transfers* to watch them in the order they happened.
+4. Leave the page open. Agate looks at the chain every 20 seconds, and new trades appear by themselves.
+
+<p align="center">
+  <img src="docs/images/token.jpg" width="100%" alt="The explorer with a real token open: the network drawn on the stone, and beside it the number of buyers and sellers, the largest owners with their shares and the latest trades.">
+</p>
+<p align="center"><sub>A real token in the explorer, read from Solana mainnet on 24 December 2026. It is an example and has no connection to Agate. <a href="https://agate-preview.vercel.app/roots/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS">Open it</a>.</sub></p>
+
+## How to read the stone
+
+| Where | Who |
+| --- | --- |
+| Core | The token itself |
+| Inner band | Accounts a program controls: liquidity pools, vaults, bonding curves |
+| Middle band | The owners of the largest accounts, each with its share of the supply |
+| Rim | Everyone else who bought, sold or received the token in the transactions read so far |
+
+A green line is a buy, a red line is a sale and a yellow line is a burn. A filled dot still holds the token, an open one holds none.
+
+A wallet opens as its roots. Value arrives from the left and leaves to the right, and every address can be followed one step further, back to where a wallet got its first SOL.
+
+<p align="center">
+  <img src="docs/images/holders.jpg" width="49%" alt="The illustration of a token's network with the list of who holds the token, from a liquidity pool with 18 percent down to a holder with 1.6 percent.">
+  <img src="docs/images/wallet.jpg" width="49%" alt="The illustration of a wallet's roots: two addresses pay the wallet, the wallet pays two others, and one of them is followed one step further.">
+</p>
+<p align="center"><sub>Who holds a token, and where a wallet's funds go. Both are illustrations from the home page with made-up figures.</sub></p>
+
+For a token launched on pump.fun, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
+
+## What Agate knows
+
+| Kind of statement | What it rests on |
+| --- | --- |
+| Read from the chain | Transfers, burns, balances, owners and supply, from finalized transactions. Each transfer leads to its signature |
+| Derived by Agate | Sums, shares and matches, computed from those transactions in whole base units |
+| Stated by someone else | Trending tokens and price histories come from GeckoTerminal, and the source is named beside them |
+| Not claimed | Who controls an address. A transfer between two wallets does not show that they belong to the same person |
+
+Agate gives no scores, no ratings and no price predictions.
+
+## The rest of the site
+
+The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
+
+<p align="center">
+  <img src="docs/images/home.jpg" width="49%" alt="The home page: Follow the roots. See where value flows. Below it, tiles with a cut stone and a search field, the 40 largest accounts and the 20 seconds between two looks at the chain.">
+  <img src="docs/images/treasury.jpg" width="49%" alt="The treasury page before launch: the route creator fees will take, drawn as dotted lines because nothing has moved yet.">
+</p>
+<p align="center"><sub>The home page, and the treasury page before the launch.</sub></p>
+
+## Known limits
+
+- Solana mainnet only.
+- A page shows what has been read so far. History is read newest first, and every view says how far back it reaches.
+- Without a provider key, Agate reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
+- The creation block is read for tokens launched on pump.fun only.
+- Prices and the trending list are read without a key, which allows about five calls a minute. A public launch needs a key for them, and that is not built yet.
+- The preview is updated by hand and can be behind this repository.
+- The legal pages are drafts that still need an operator and a lawyer's review.
+
+## What's in here
+
+```
+src/app/          pages and the read-only API
+src/components/   the interface, one folder per feature
+src/lib/          reading the chain, networks, holders, prices, treasury
+tests/            unit and property tests on recorded real transactions
+docs/             architecture, development, decisions, pictures
+public/brand/     logo, banner and profile picture
+scripts/          brand files and the build log on the home page
+CHANGELOG.md      what changed, day by day
+```
 
 ## Run it
 
-Requires Node.js 22, version 22.18 or later (the brand script runs TypeScript files directly).
+With Node.js 22.18 or a later 22 release:
 
 ```bash
+git clone https://github.com/AgateOnChain/agate.git
+cd agate
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and paste an address.
+The last command prints the address the site runs at. It works without any configuration. With a Helius key in `.env.local` it no longer depends on the public endpoints. See [`.env.example`](.env.example) and [`docs/development.md`](docs/development.md).
 
-Without any configuration Agate reads from public Solana endpoints. They are slow and rate-limited, they do not keep full history, and they refuse some requests. For anything beyond trying it out, set an RPC provider in `.env.local`:
+The checks that run on every push:
 
-| Variable | Purpose |
-| --- | --- |
-| `HELIUS_API_KEY` | Helius API key. Used first when set. |
-| `SOLANA_RPC_URL` | Any other Solana mainnet JSON-RPC URL. |
-| `AGATE_DISABLE_PUBLIC_RPC` | Set to `1` to stop falling back to public endpoints. |
-| `AGATE_SITE_URL` | Public address of the site once it has its own domain. |
-| `AGATE_ALLOW_INDEXING` | Set to `1` to let search engines list the site. Without it every answer asks them not to. |
-
-These are read on the server only. Never prefix them with `NEXT_PUBLIC_`.
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm test` | Unit and property tests, no network needed |
-| `npm run test:live` | Checks against Solana mainnet |
-| `npm run typecheck` | Generates the route types, then runs TypeScript without emitting |
-| `npm run lint` | ESLint |
-| `npm run brand` | Rebuild the brand files and app icons |
-| `npm run build-log` | Read the git history into the file the home page shows it from |
-
-## How it works
-
-The browser talks to this site's own API and to nothing else. The API reads finalized transactions over JSON-RPC, turns each one into movements between owners, and returns them with cache headers and a per-connection request limit.
-
-Two things are not read from the chain: the trending tokens and a token's price history come from GeckoTerminal's public API. The server fetches them, checks every field and keeps each answer for five minutes, so all visitors share one reading. The API is used without a key, which allows about five calls a minute. The server counts every call it sends there and stops at five, three of them at most for price histories. A price history is asked for when its section comes near the reader's screen, and a reader who meets a used-up minute is told how long to wait. Enough for a preview, see Limits.
-
-```
-src/app/            pages and the read-only API
-src/lib/solana/     RPC providers, transaction parsing, labels, formatting
-src/lib/graph/      a wallet's network: model, layout, look-alike addresses
-src/lib/token/      a token's network: model, layout, lines, labels, holders, creation block
-src/lib/roots/      the first-funding trace
-src/lib/market/     the trending list and price histories: readers, the count of calls, chart arithmetic
-src/lib/treasury/   claims, splits, buybacks and burns
-src/lib/registry/   Agate's own token, its wallets and its policy
-src/lib/home/       what the figures on the home page draw
-src/lib/build/      the project's own git history, as the home page shows it
-src/components/     interface, one folder per feature
-tests/              tests, with recorded real transactions as fixtures
-docs/               the reasons behind the main choices
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
 ```
 
-A few rules hold everywhere:
+## Contributing and support
 
-- Amounts are whole base units. There is no floating point in any calculation.
-- Token accounts are resolved to the wallet or program account that owns them, and a movement between two accounts of one owner is not counted.
-- The fee payer is recorded apart. Paying a fee does not make an account the owner of anything in the transaction.
-- Failed transactions move nothing but the fee.
-- Names for addresses come from a short list of publicly documented programs and mints, checked against mainnet, or, for Agate's own token, from what Agate has published, shown with its source.
-- A line in a network means that transfers were observed between two addresses. Addresses that bought in the same block or traded with the same pool are not said to belong together.
+Bug reports and ideas are welcome as [issues](https://github.com/AgateOnChain/agate/issues). Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before a pull request, and report anything described in [`SECURITY.md`](SECURITY.md) privately. News is on X: [@AgateOnChain](https://x.com/AgateOnChain).
 
-The method is described in full on the site under Docs, and the reasons behind the main choices are in [docs/decisions.md](docs/decisions.md).
+## Rights
 
-## Checks
+No open-source licence has been chosen yet, so the code is published for reading and review only. Agate is not affiliated with Solana, GeckoTerminal or any token it shows.
 
-- `npm test` needs no network. Parsing, treasury and network tests read recorded mainnet transactions from `tests/fixtures/`. The market tests read made-up answers in the source's shape, because the source's terms do not allow keeping its data. Arithmetic and layout rules are held by property tests. The provider layer runs against stand-ins that limit, fail, hang, answer nothing or keep only part of the history.
-- `npm run test:live` reads Solana mainnet. It checks the built-in names against the chain and is not part of the default run.
-- On GitHub, [.github/workflows/checks.yml](.github/workflows/checks.yml) runs the type check, the lint, the tests and a production build on every push to `main` and on every pull request. None of them needs a key, and the build reads nothing from the chain.
-- Interface work is looked at in a browser before it is committed: on a narrow and a wide screen, with the keyboard alone and with reduced motion. The scripts for those checks are not part of this repository.
-
-## Privacy
-
-No cookies, no analytics, no third-party scripts, fonts or images. A Content-Security-Policy restricts every page to this origin. Recent searches and the watchlist are kept in the browser's local storage and never leave the device. Market data is fetched by the server, so its source never sees a visitor. For a price history it is told the token's address.
-
-## Security
-
-Keys stay on the server, every API route validates its input and limits requests per connection, and the server contacts fixed hosts only: the configured RPC providers and GeckoTerminal. [SECURITY.md](SECURITY.md) says what counts as a security problem here and how to report one.
-
-## Limits
-
-- Solana mainnet only.
-- What a page shows is what has been loaded so far. History is read newest first, a page at a time, and every view says how far back it reaches.
-- Public endpoints refuse some requests and are slow. Finding the largest accounts of a widely held token takes up to a minute without a keyed provider. When something cannot be read, the page says so instead of showing a guess.
-- The creation block is read for tokens launched on pump.fun only.
-- The trending list and the price history, with their prices, volumes and counts, are GeckoTerminal's, not a reading of the chain. A place on the list or the shape of a chart is neither a recommendation nor a statement about a token.
-- A price history shows one pool. The chart has no indicators and no drawing tools.
-- Market data is read without a key. Its source allows about five calls a minute for each sending address and does not recommend the keyless interface for production. Agate's count of calls is kept per server process, so a host that runs several can still reach the source's limit, and a busy minute shows as a wait on the price section. A public launch needs a CoinGecko key sent from the server, which is not built yet.
-- Agate does not identify people, rate projects or predict prices.
-
-## Hosting
-
-Agate is a Next.js application without a database: `npm run build`, then `npm run start`. The preview is a Vercel project that is deployed by hand and is not connected to this repository. Set the variables from the table above in the host's settings, never in a committed file.
-
-## Status
-
-Early. A preview runs at https://agate-preview.vercel.app and asks search engines not to list it. It is updated by hand and can be behind this repository. Agate's own token, $AGATE, does not exist yet. The treasury page shows a pre-launch state with no figures, and the mint address will be published there and on the home page. News is on X: [@AgateOnChain](https://x.com/AgateOnChain). The legal pages are drafts that still need an operator and a lawyer's review.
-
-No licence has been chosen yet. Without one the usual copyright rules apply, and the code is not free to reuse.
+Nothing Agate shows is financial advice.
