@@ -1,15 +1,33 @@
 {
   "readOn": "2026-12-25",
-  "at": "a6d0761",
-  "total": 95,
-  "tests": 759,
+  "at": "150f663",
+  "total": 34,
+  "tests": 787,
   "days": {
-    "2026-12-22": 15,
-    "2026-12-23": 45,
-    "2026-12-24": 33,
-    "2026-12-25": 2
+    "2026-12-24": 27,
+    "2026-12-25": 7
   },
   "latest": [
+    {
+      "hash": "150f663",
+      "title": "Keep the development server from adding files",
+      "at": "2026-12-25T11:18:28+01:00"
+    },
+    {
+      "hash": "4d69bc7",
+      "title": "Explain private lookups on the site and in the README",
+      "at": "2026-12-25T11:17:25+01:00"
+    },
+    {
+      "hash": "f805004",
+      "title": "Open the home page with a stone that breaks in two",
+      "at": "2026-12-25T11:17:25+01:00"
+    },
+    {
+      "hash": "a6f8074",
+      "title": "Answer lookups without learning what was asked",
+      "at": "2026-12-25T11:17:25+01:00"
+    },
     {
       "hash": "a6d0761",
       "title": "Link the site to the public repository",
@@ -19,26 +37,6 @@
       "hash": "c7944ce",
       "title": "Name no place of launch while none is decided",
       "at": "2026-12-24T23:18:15+01:00"
-    },
-    {
-      "hash": "6dad02b",
-      "title": "Rebuild the README around pictures of the site, with guides and issue forms beside it",
-      "at": "2026-12-24T23:14:19+01:00"
-    },
-    {
-      "hash": "1fc8679",
-      "title": "Write down the reasons behind the main choices",
-      "at": "2026-12-24T22:20:15+01:00"
-    },
-    {
-      "hash": "fc7eb87",
-      "title": "Link the GitHub account AgateOnChain",
-      "at": "2026-12-24T22:19:42+01:00"
-    },
-    {
-      "hash": "fb57e54",
-      "title": "Take the explanations out of the price, the lists and the panels",
-      "at": "2026-12-24T22:06:02+01:00"
     }
   ]
 }
