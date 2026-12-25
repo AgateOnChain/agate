@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { seedOf } from "@/lib/agate/shape";
 import { flyChips, paintSplit } from "./splitPainter";
 import styles from "./SplitStone.module.css";
@@ -40,10 +40,10 @@ const never = () => () => {};
 
 /**
  * The picture of a private lookup: a stone that breaks in two. One half carries who asks, the other
- * what is asked, and no one gets both. It breaks once by itself. After that it answers to the hand:
- * pull the halves apart, push them together, or press one of the two buttons. The search field stands under it.
+ * what is asked, and no server gets both. It breaks once by itself, when it is first looked at. After that it
+ * answers to the hand: pull the halves apart, push them together, or press one of the two buttons.
  */
-export function SplitStone({ children }: { children: ReactNode }) {
+export function SplitStone() {
   const scene = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLCanvasElement>(null);
   const right = useRef<HTMLCanvasElement>(null);
@@ -105,6 +105,7 @@ export function SplitStone({ children }: { children: ReactNode }) {
   useEffect(() => {
     let gone = false;
     let timer = 0;
+    let seen: IntersectionObserver | undefined;
     const m = motion.current;
     void (async () => {
       const bytes = await import("@/lib/client/private").then((p) => p.sealToShow(EXAMPLE)).catch(() => null);
@@ -113,10 +114,19 @@ export function SplitStone({ children }: { children: ReactNode }) {
       crack.current = paintSplit({ left: left.current, right: right.current, shut: shut.current, edge: edge.current }, SEED, bytes, px);
       blade.current?.setAttribute("d", "M" + crack.current.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L"));
       scene.current?.setAttribute("data-ready", "true");
-      if (!m.touched) timer = window.setTimeout(() => !m.touched && ((m.touched = true), strike()), 1500);
+      seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          seen?.disconnect();
+          timer = window.setTimeout(() => !m.touched && ((m.touched = true), strike()), 900);
+        },
+        { threshold: 0.6 },
+      );
+      seen.observe(left.current);
     })();
     return () => {
       gone = true;
+      seen?.disconnect();
       window.clearTimeout(timer);
       cancelAnimationFrame(m.raf);
       m.stopChips();
@@ -154,9 +164,6 @@ export function SplitStone({ children }: { children: ReactNode }) {
 
   return (
     <div ref={scene} className={[styles.scene, cut ? styles.cut : ""].join(" ")}>
-      <h1 className={styles.title}>
-        <span>Look up any wallet.</span> <span>Nobody knows it was you.</span>
-      </h1>
       <div className={styles.set}>
         <div className={`${styles.side} ${styles.you}`}>
           <strong>You</strong>
@@ -199,7 +206,6 @@ export function SplitStone({ children }: { children: ReactNode }) {
       <p className={styles.caption} aria-live="polite">
         {cut ? "You get your answer. But neither side can see what the other one holds." : "A normal explorer gets the whole stone. It knows that you looked up this wallet."}
       </p>
-      <div className={styles.search}>{children}</div>
     </div>
   );
 }

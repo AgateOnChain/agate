@@ -1,7 +1,7 @@
 <h1 align="center">Agate</h1>
 
-<p align="center"><b>Look up any wallet. Nobody knows it was you.</b><br>
-A Solana explorer that shows who holds a token, who just traded it and where value went, and that never learns what you looked up.</p>
+<p align="center"><b>Look up any wallet. No server knows it was you.</b><br>
+A Solana explorer that shows who holds a token, who just traded it and where value went, with the two halves of every search kept on two servers.</p>
 
 <p align="center">
   <a href="https://agateonchain.vercel.app"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
@@ -13,7 +13,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
 
 <p align="center">
   <a href="https://agateonchain.vercel.app/roots"><b>Open the explorer</b></a> ·
-  <a href="#nobody-knows-it-was-you">Private lookups</a> ·
+  <a href="#no-server-knows-it-was-you">Private lookups</a> ·
   <a href="#how-to-read-the-stone">How to read the stone</a> ·
   <a href="#what-agate-knows">What Agate knows</a> ·
   <a href="#run-it">Run it</a> ·
@@ -22,12 +22,12 @@ A Solana explorer that shows who holds a token, who just traded it and where val
 </p>
 
 <p align="center">
-  <img src="docs/images/private.jpg" width="100%" alt="The home page: Look up any wallet. Nobody knows it was you. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
+  <img src="docs/images/private.jpg" width="100%" alt="A section of the home page: Your searches say more than your wallet does. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
 </p>
 
 > **Status: early preview.** Private lookups are in this repository since 25 December 2026. They need a partner on a second host, and the live preview does not have one yet: it answers lookups itself, sees who asks for what while it does, and [says so](https://agateonchain.vercel.app/docs/private-lookups). $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agateonchain.vercel.app/treasury) first.
 
-## Nobody knows it was you
+## No server knows it was you
 
 An explorer learns two things at once: who asks, by the IP address, and what is asked, by the wallet. Whoever looks up the same small wallet every morning probably owns it.
 

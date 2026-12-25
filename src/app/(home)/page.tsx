@@ -76,25 +76,29 @@ export default function Home() {
   return (
     <>
       <div className={styles.top}>
-        {OPEN_LOOKUPS ? (
-          <header className={`page ${styles.plainHero}`}>
+        <header className={`page ${styles.hero}`}>
+          {OPEN_LOOKUPS ? (
             <h1 className="t-hero">
               Follow the roots.
               <br />
               See where value flows.
             </h1>
-            <div>
-              <p>Paste a wallet to see where its value went, or a token to see who holds it and how clean those wallets look.</p>
-              <SearchBox variant="hero" />
-            </div>
-          </header>
-        ) : (
-          <div className={`page ${styles.hero}`}>
-            <SplitStone>
-              <SearchBox variant="hero" />
-            </SplitStone>
+          ) : (
+            <h1 className="t-hero">
+              Look up any wallet.
+              <br />
+              No server knows it was you.
+            </h1>
+          )}
+          <div>
+            <p>
+              {OPEN_LOOKUPS
+                ? "Paste a wallet to see where its value went, or a token to see who holds it and how clean those wallets look."
+                : "See where a wallet's value went, or who holds a token. One server knows you asked, another one knows what for."}
+            </p>
+            <SearchBox variant="hero" />
           </div>
-        )}
+        </header>
 
         <div className={`page ${styles.bento}`}>
           <PlayTile className={styles.play} />
@@ -339,6 +343,9 @@ function PrivateLookups() {
         </h2>
         <p className={tiles.note}>Whoever looks up the same small wallet every morning probably owns it. That is how a search gives away a name.</p>
       </header>
+      <div className={styles.split}>
+        <SplitStone />
+      </div>
       <div className={styles.private}>
         <div className={`${tiles.tile} ${tiles.deep} ${styles.sealed}`}>
           <h3 className="t-product">This is all Agate gets</h3>

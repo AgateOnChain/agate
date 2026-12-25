@@ -11,15 +11,17 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - The holder check. Every token opens with one percentage: how much of what its largest wallets hold sits with wallets that show no warning sign. The signs behind it stand beside it.
 - The name stands large at the end of every page.
 - Private lookups. The browser seals every question, Agate passes it on without being able to read it, and a partner answers it without being told who asked.
-- The home page opens with a stone that breaks in two and shows who gets which half.
+- On the home page a stone breaks in two and shows who gets which half.
 - "What Agate saw" at the foot of every address and transaction shows the last sealed question, byte for byte.
 - A page about private lookups: who sees what, what stays visible and how to check it.
 - A copy of Agate without a partner can answer lookups itself. It has to be switched on, and its pages then say what the server sees instead of calling a lookup private.
 - Play is listed in the menu of the home page.
+- A second build of the partner runs as a function on hosts such as Supabase.
 - The home page opens with two tiles, the game and a wallet to track, before anything is scrolled.
 
 ### Changed
 
+- The promise of a private lookup is worded as what it is: no server knows who asked for what. Where Agate runs both servers, its pages say that too.
 - What is looked up stands behind the `#` in the address bar, where no server sees it. Old links still open.
 - Reading Solana moved from the site into the partner, a small server of its own. `npm run dev` starts both.
 - Logs name no address.

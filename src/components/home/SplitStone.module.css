@@ -1,37 +1,15 @@
 /* --p is how far the halves are apart, --d how wide the stone is. */
 .scene {
   --p: 0;
-  --d: min(54vh, 38vw, 560px);
+  --d: min(62vh, 38vw, 560px);
   --light: #f2ab6b;
   position: relative;
-}
-
-.title {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  font-size: clamp(1.75rem, 3.5vw, 3.375rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-}
-
-.title span:first-child {
-  padding-right: 0.13em;
-  text-align: right;
-  transform: translateX(calc(var(--p) * -1.4vw));
-}
-
-.title span:last-child {
-  padding-left: 0.13em;
-  transform: translateX(calc(var(--p) * 1.4vw));
 }
 
 .set {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--d) minmax(0, 1fr);
   align-items: center;
-  margin-top: clamp(4px, 1.4vh, 16px);
 }
 
 .side {
@@ -202,12 +180,6 @@
   line-height: 1.45;
 }
 
-/* Wide enough for an address in full. */
-.search {
-  max-width: 760px;
-  margin: 22px auto 0;
-}
-
 @media (max-width: 860px) {
   .scene {
     --d: min(88vw, 50vh, 480px);
@@ -220,20 +192,6 @@
     display: contents;
   }
 
-  .title {
-    display: block;
-    grid-column: 1 / -1;
-    font-size: clamp(2.25rem, 10vw, 4rem);
-    white-space: normal;
-  }
-
-  .title span {
-    display: block;
-    padding: 0 !important;
-    text-align: left !important;
-    transform: none !important;
-  }
-
   .rock,
   .choice,
   .caption {
@@ -244,13 +202,6 @@
     order: 1;
     justify-self: center;
     margin-top: 6px;
-  }
-
-  .search {
-    order: 2;
-    grid-column: 1 / -1;
-    width: 100%;
-    margin-top: 10px;
   }
 
   .choice {

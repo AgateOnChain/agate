@@ -2,8 +2,6 @@
 .top {
   position: relative;
   isolation: isolate;
-  /* The halves of the stone and their words swing past the edge. */
-  overflow-x: clip;
 }
 
 .top::before {
@@ -19,11 +17,6 @@
 }
 
 .hero {
-  padding: clamp(28px, 4.4vh, 56px) 0 clamp(56px, 7vw, 96px);
-}
-
-/* The same place on a copy of Agate that answers lookups itself. */
-.plainHero {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: end;
@@ -31,11 +24,11 @@
   padding: clamp(44px, 6.4vw, 92px) 0 clamp(32px, 3.6vw, 52px);
 }
 
-.plainHero h1 {
+.hero h1 {
   font-size: clamp(2.625rem, 1.05rem + 4.5vw, 4.75rem);
 }
 
-.plainHero p {
+.hero p {
   margin-bottom: 22px;
   font-size: var(--size-lead);
   line-height: 1.45;
@@ -174,6 +167,12 @@
 }
 
 /* --- private lookups ------------------------------------------------------ */
+
+/* The halves of the stone and their words swing past the edge. */
+.split {
+  overflow-x: clip;
+  padding-block: 8px clamp(40px, 5vw, 64px);
+}
 
 .private,
 .kept {
@@ -381,7 +380,7 @@
 }
 
 @media (max-width: 860px) {
-  .plainHero,
+  .hero,
   .kept {
     grid-template-columns: minmax(0, 1fr);
   }
