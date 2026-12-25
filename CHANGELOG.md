@@ -24,6 +24,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - The promise of a private lookup is worded as what it is: no server knows who asked for what. Where Agate runs both servers, its pages say that too.
 - What is looked up stands behind the `#` in the address bar, where no server sees it. Old links still open.
 - Reading Solana moved from the site into the partner, a small server of its own. `npm run dev` starts both.
+- Reading all accounts of a token takes a sixteenth of the computing it took before.
 - Logs name no address.
 - The storage page lists a fourth entry, for the game.
 - A pool that was filled in the creation block no longer counts as a buyer of it.

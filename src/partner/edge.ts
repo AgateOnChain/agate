@@ -1,3 +1,4 @@
+import { scanLimit } from "@/lib/solana/rpc";
 import { MAX_QUESTION, partnerFromEnv } from "./handle";
 import { partnerFromVault } from "./vault";
 
@@ -13,6 +14,10 @@ declare const Deno: { serve(handler: (request: Request) => Promise<Response>): u
 // Supabase has no shared memory and gives that name to ordinary memory. The library for the envelope refuses
 // shared memory for a key and would then refuse every key.
 if (typeof SharedArrayBuffer !== "undefined" && new ArrayBuffer(0) instanceof SharedArrayBuffer) Object.assign(globalThis, { SharedArrayBuffer: undefined });
+
+// Supabase stops a function after two seconds of computing, together with every question it is answering at the
+// time. A list of two million accounts comes close to that, so the partner stops reading well before.
+scanLimit.accounts = 1_000_000;
 
 let opening: ReturnType<typeof partnerFromEnv> | undefined;
 const partner = () =>

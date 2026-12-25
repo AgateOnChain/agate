@@ -17,7 +17,7 @@ const answer = (rows: unknown[]) => JSON.stringify({ jsonrpc: "2.0", result: row
 
 const scan = (text: string, keep: number, size = text.length) => {
   const s = new AccountScan(keep);
-  for (let i = 0; i < text.length; i += size) s.push(text.slice(i, i + size));
+  for (let i = 0; i < text.length; i += size) s.push(Buffer.from(text.slice(i, i + size)));
   return s.end();
 };
 
@@ -58,12 +58,14 @@ describe("scanning the token accounts of a mint", () => {
   it("never passes off an answer that broke off as the whole list", () => {
     const whole = answer([row("a", BigInt(5)), row("b", BigInt(7))]);
     expect(() => scan(whole.slice(0, whole.indexOf('{"pubkey":"b"')), 5)).toThrow(ScanCut);
-    expect(() => scan("", 5)).toThrow(ScanCut);
+    for (let length = 0; length < whole.indexOf("]", whole.lastIndexOf("165")); length++) expect(() => scan(whole.slice(0, length), 5), String(length)).toThrow(ScanCut);
+    expect(scan(whole, 5).accounts).toBe(2);
+    expect(scan(answer([]), 5)).toEqual({ largest: [], holding: 0, accounts: 0 });
   });
 
   it("hands over what a node says when it refuses", () => {
     const s = new AccountScan(5);
-    s.push(JSON.stringify({ jsonrpc: "2.0", error: { code: -32010, message: "excluded from account secondary indexes" }, id: 1 }));
+    s.push(Buffer.from(JSON.stringify({ jsonrpc: "2.0", error: { code: -32010, message: "excluded from account secondary indexes" }, id: 1 })));
     expect(s.refusal()).toEqual({ code: -32010, message: "excluded from account secondary indexes" });
   });
 });
@@ -118,6 +120,14 @@ describe("the largest accounts of a token", () => {
     reply = (url) => (url === KEYED ? { status: 500, text: "{}" } : { text: answer([row("only", BigInt(1))]) });
     const { largestTokenAccounts } = await import("@/lib/solana/rpc");
     expect((await largestTokenAccounts(MINT, "TokenProgram")).rows).toEqual([{ address: "only", amount: "1" }]);
+  });
+
+  it("are not read past the limit of a host, and asking again does not read them again", async () => {
+    reply = () => ({ text: answer([1, 2, 3, 4, 5].map((n) => row(`a${n}`, BigInt(n)))) });
+    const { largestTokenAccounts, scanLimit } = await import("@/lib/solana/rpc");
+    scanLimit.accounts = 3;
+    for (let i = 0; i < 2; i++) await expect(largestTokenAccounts(MINT, "TokenProgram")).rejects.toMatchObject({ code: "PROVIDER_ERROR", message: expect.stringContaining("too many accounts") });
+    expect(calls).toHaveLength(1);
   });
 
   it("are not guessed: a refusal and a broken answer both end in an error, and the next visitor asks again", async () => {

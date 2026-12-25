@@ -1,6 +1,6 @@
 import "server-only";
 import { TtlCache } from "../cache";
-import { AccountScan, ScanCut, type LargestRow } from "./account-scan";
+import { AccountScan, ScanCut, ScanTooLong, type LargestRow } from "./account-scan";
 
 /**
  * JSON-RPC access to Solana mainnet, server side only.
@@ -322,9 +322,11 @@ export const LARGEST_KEPT = 40;
 const TOKEN_ACCOUNT_SIZE = 165;
 const BALANCE = { offset: 64, length: 8 } as const;
 const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-/** A token with half a million accounts took 18 seconds. */
+/** A token with two million accounts took 23 seconds. */
 const SCAN_TIMEOUT = 50_000;
 const TOO_MANY = "This token has too many accounts to read them all in time.";
+/** A host that stops a program after so much computing sets this lower, so that it is never stopped in the middle. */
+export const scanLimit = { accounts: Infinity };
 
 const scans = new Map<string, Promise<LargestAccounts>>();
 let scanning: Promise<unknown> = Promise.resolve();
@@ -349,6 +351,7 @@ export async function largestTokenAccounts(mint: string, program: string, opts: 
   }
   const key = `scan:${mint}`;
   const hit = cache.get(key);
+  if (hit?.value instanceof RpcError) throw hit.value;
   if (hit) return hit.value as LargestAccounts;
   let run = scans.get(mint);
   if (!run) {
@@ -357,7 +360,8 @@ export async function largestTokenAccounts(mint: string, program: string, opts: 
     scans.set(mint, run);
     run.then(
       (value) => cache.set(key, value, TTL.holders),
-      () => undefined,
+      // A list over the limit stays over it, so the next visitors need not read it again to learn that.
+      (err) => (err instanceof RpcError && err.code === "PROVIDER_ERROR" && err.message === TOO_MANY ? cache.set(key, err, TTL.holders) : undefined),
     ).finally(() => scans.delete(mint));
   }
   return run;
@@ -372,16 +376,16 @@ async function scanAccounts(mint: string, program: string): Promise<LargestAccou
   try {
     const res = await fetch(p.url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // Unpacking half a gigabyte takes more computing than reading it.
+      headers: { "content-type": "application/json", "accept-encoding": "identity" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [program, { encoding: "base64", commitment: "finalized", dataSlice: BALANCE, filters }] }),
       signal,
       cache: "no-store",
     });
     if (isRateLimit(res.status)) throw new RpcError("PROVIDER_LIMIT", "The public Solana endpoint is rate limiting this request. Try again in a moment.", 10);
     if (!res.ok || !res.body) throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} answered ${res.status} for getProgramAccounts`);
-    const scan = new AccountScan(LARGEST_KEPT);
-    const decoder = new TextDecoder();
-    for await (const piece of res.body as unknown as AsyncIterable<Uint8Array>) scan.push(decoder.decode(piece, { stream: true }));
+    const scan = new AccountScan(LARGEST_KEPT, scanLimit.accounts);
+    for await (const piece of res.body as unknown as AsyncIterable<Uint8Array>) scan.push(piece);
     const refusal = scan.refusal();
     if (refusal) throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} on getProgramAccounts: ${refusal.message.slice(0, 300)}`);
     const found = scan.end();
@@ -389,6 +393,7 @@ async function scanAccounts(mint: string, program: string): Promise<LargestAccou
   } catch (err) {
     if (err instanceof RpcError) throw err;
     if (signal.aborted) throw new RpcError("TIMEOUT", TOO_MANY);
+    if (err instanceof ScanTooLong) throw new RpcError("PROVIDER_ERROR", TOO_MANY);
     const why = err instanceof ScanCut ? err.message : "could not be reached";
     throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} on getProgramAccounts: ${why}`);
   } finally {

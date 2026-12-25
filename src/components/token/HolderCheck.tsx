@@ -76,7 +76,7 @@ export function HolderCheck({ state, launch, mint, view, failed, onOpen }: Props
               <span className={`num ${styles.open}`}>{reading && check ? `${check.wallets.length}/${wallets.length}` : failed || check ? "n/a" : "0"}</span>
             )}
           </p>
-          <p className="t-support">{failed && !check ? "The largest wallets could not be read just now." : sentence(state, view.symbol)}</p>
+          <p className="t-support">{failed && !check ? failed : sentence(state, view.symbol)}</p>
         </div>
         <div className={styles.reasons}>
           <Strip check={check} wallets={wallets} view={view} />
