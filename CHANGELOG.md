@@ -6,7 +6,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
-- A game. On the Play page you hit a stone in time to six famous melodies, and it opens layer by layer. A public ranking keeps the best run of every player, with a name and no account. A payout address is optional, and no wallet is ever connected.
+- A game. On the Play page you hit a stone in time to nine songs, three tracks of our own and six famous melodies, and it opens layer by layer. Every song has four levels, faster and denser from Easy to Expert, and a harder one pays more points. A public ranking keeps the best run of every player, with a name and no account. A payout address is optional, and no wallet is ever connected.
 - The holder check. Every token opens with one percentage: how much of what its largest wallets hold sits with wallets that show no warning sign. The signs behind it stand beside it.
 - The name stands large at the end of every page.
 - Private lookups. The browser seals every question, Agate passes it on without being able to read it, and a partner answers it without being told who asked.

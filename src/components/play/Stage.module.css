@@ -80,7 +80,7 @@
 
 .levels button {
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 11px;
   font-weight: 600;
 }
@@ -126,6 +126,10 @@
 
 .list button:hover span {
   color: inherit;
+}
+
+.list [aria-disabled] {
+  color: var(--fg-2);
 }
 
 .list em {

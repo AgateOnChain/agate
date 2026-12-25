@@ -5,8 +5,8 @@
  *   npm run ranking -- remove Name  takes a player out, with everything they left
  */
 import { foldName } from "../src/lib/play/name";
-import { SONG_BOARDS, type Hit } from "../src/lib/play/score";
-import { PLACES, readBoard, removal } from "../src/lib/server/play/ranking";
+import { SONGS } from "../src/lib/play/songs";
+import { hitsKey, PLACES, readBoard, removal, type KeptRun } from "../src/lib/server/play/ranking";
 import { store, type Command } from "../src/lib/server/play/store";
 
 // Never the stand-in in memory: this is about the real ranking.
@@ -31,14 +31,15 @@ if (what === "remove") {
   console.log(`${players} players. The spread is how unevenly someone hits: hands lie above 8 ms, a program often below.\n`);
   for (const [i, row] of rows.slice(0, Math.min(10, PLACES)).entries()) {
     const player = (await playerOf(row.name))!;
-    const [payout, ...runs] = await db.run(["HGET", "play:payouts", player], ...SONG_BOARDS.map((b): Command => ["HGET", `play:hits:${b}`, player]));
+    const [payout, ...runs] = await db.run(["HGET", "play:payouts", player], ...SONGS.map((s): Command => ["HGET", hitsKey(s.id), player]));
     console.log(`${i + 1}. ${row.name}, ${row.points.toLocaleString("en-US")} points, ${payout ?? "no payout address"}`);
     runs.forEach((run, k) => {
       if (typeof run !== "string") return;
-      const late = (JSON.parse(run) as Hit[]).map((h) => h[1]);
+      const { level, hits } = JSON.parse(run) as KeptRun;
+      const late = hits.map((h) => h[1]);
       const mean = late.reduce((a, b) => a + b, 0) / late.length;
       const spread = Math.sqrt(late.reduce((a, b) => a + (b - mean) ** 2, 0) / late.length);
-      console.log(`     ${SONG_BOARDS[k]}: ${late.length} hits, spread ${spread.toFixed(1)} ms`);
+      console.log(`     ${SONGS[k].name}, ${level}: ${late.length} hits, spread ${spread.toFixed(1)} ms`);
     });
   }
 }

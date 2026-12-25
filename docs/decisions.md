@@ -150,11 +150,13 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **The server counts, not the browser.** The browser hands in which mark was hit how many milliseconds late. The server works out the points with the same code and refuses runs that cannot have been played: too soon after the ticket, handed in twice, or more even than hands are. It cannot tell a careful program from a person, so the hits of every best run are kept for someone to look at.
 
-**The total counts every song once.** Playing one song a hundred times does not lead the ranking. An easy run counts half.
+**The total counts every song once.** Playing one song a hundred times does not lead the ranking. Every song has one ranking for all levels.
+
+**A harder level pays more.** Easy pays up to 250,000 points, Normal 500,000, Hard 750,000 and Expert 1,000,000. The song gets faster, long notes are hit twice, and a hit may be less far off. Hard and Expert open once the level before is cleared with 60 percent of its points. The browser keeps that, not the server: whoever skips a level gains nothing by it, because only the hits of the run count.
 
 **The ranking lives in Redis, asked over HTTPS.** It needs sorted lists and a few names, and a request from the server is all it takes, without a driver or an open connection. Without a database the game still works, and the page says that this copy keeps no ranking.
 
-**The songs are older than anyone's rights to them, and nothing is a recording.** Six melodies from 1808 to 1875, written out by hand and played by sounds the browser makes itself.
+**The songs are Agate's own or older than anyone's rights to them, and nothing is a recording.** Current hits were wanted. Playing one again from its notes still needs a licence from its publisher, so there are three tracks written for the game instead, and six melodies from 1808 to 1875. All are played by sounds the browser makes itself.
 
 **The stone of the game is two pictures.** A rough outside and the cut layers under it, about 480 KB together, loaded on that page only. Drawing the rough surface in the browser would keep every visitor's device busy to arrive at the same picture.
 

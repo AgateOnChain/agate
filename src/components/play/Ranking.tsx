@@ -6,18 +6,14 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { changePlayer, deletePlayer, messageOf, readBoard } from "@/lib/client/play";
 import { clearGame, saveGame } from "@/lib/client/storage";
 import type { BoardResponse, PlayerResponse } from "@/lib/play/api";
-import { MOST_POINTS, SONG_BOARDS, type Board } from "@/lib/play/score";
+import { LEVELS, RULES, type Board } from "@/lib/play/score";
 import { SONGS } from "@/lib/play/songs";
 import tiles from "@/components/Tiles.module.css";
 import styles from "./Ranking.module.css";
 import { useGame } from "./useGame";
 
 const count = (n: number) => n.toLocaleString("en-US");
-const title = (board: Board) => {
-  const [id, level] = board.split("-");
-  const song = SONGS.find((s) => s.id === id);
-  return song ? `${song.name}, ${level === "easy" ? "easy" : "every note"}` : "All songs";
-};
+const title = (board: Board) => SONGS.find((s) => s.id === board)?.name ?? "All songs";
 
 type Read = { board: Board; answer?: BoardResponse; problem?: string };
 
@@ -52,7 +48,7 @@ export function Ranking({ counted }: { counted: number }) {
         <label className={styles.pick}>
           <span className="visually-hidden">Which ranking</span>
           <select value={board} onChange={(e) => setBoard(e.target.value as Board)}>
-            {(["all", ...SONG_BOARDS] as Board[]).map((b) => (
+            {(["all", ...SONGS.map((s) => s.id)] as Board[]).map((b) => (
               <option key={b} value={b}>
                 {title(b)}
               </option>
@@ -102,7 +98,7 @@ export function Ranking({ counted }: { counted: number }) {
         <div>
           <h3>How points work</h3>
           <p>
-            A song is worth up to {count(MOST_POINTS)} points: four fifths for hitting the marks closely, one fifth for the longest row without a miss. Over all songs, your best run of each one counts. An easy run counts half.
+            The harder the level, the more a run can earn: {LEVELS.map((l) => `${count(RULES[l].most)} on ${RULES[l].name}`).join(", ")}. Four fifths are for hitting the marks closely, one fifth is for the longest row without a miss. Your best run of each song counts, on whatever level.
           </p>
         </div>
         <div>

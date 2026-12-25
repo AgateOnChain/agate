@@ -1,5 +1,5 @@
 import { mulberry32 } from "@/lib/agate/shape";
-import { gradeOf, LAYERS, marksOf, OPEN_AT, pointsOf, reachOf, resultOf, type Hit, type Level, type Mark, type Result } from "@/lib/play/score";
+import { chartOf, gradeOf, LAYERS, OPEN_AT, pointsOf, reachOf, resultOf, RULES, type Hit, type Level, type Mark, type Result } from "@/lib/play/score";
 import { lengthOf, secondsAt, type Song } from "@/lib/play/songs";
 import { Band } from "./band";
 import type { Point, Rock } from "./rock";
@@ -71,6 +71,8 @@ export interface RunOptions {
 
 export class SongRun {
   private band: Band;
+  /** The song at the speed of the level. */
+  private song: Song;
   private spots: Spot[];
   private rest: Mark[];
   private hits: Hit[] = [];
@@ -96,12 +98,13 @@ export class SongRun {
   private beat: number;
 
   constructor(private o: RunOptions) {
-    const { song, level, audio, rock } = o;
-    const { marks, rest } = marksOf(song, level);
+    const { level, audio, rock } = o;
+    const { song, marks, rest } = chartOf(o.song, level);
+    this.song = song;
     this.band = new Band(audio);
     this.spots = lay(marks);
     this.rest = rest;
-    this.lead = level === "full" ? 0.85 : 1.05;
+    this.lead = RULES[level].ahead;
     this.reach = reachOf(level) / 1000;
     this.beat = secondsAt(song, song.grid);
     this.start = audio.currentTime + Math.max(1.6, COUNT_IN * this.beat + 0.5);
@@ -126,7 +129,8 @@ export class SongRun {
 
   /** Hands the next moments to the audio clock: the count, the accompaniment and the notes that play by themselves. */
   private accompany() {
-    const { song, audio } = this.o;
+    const { song } = this;
+    const { audio } = this.o;
     const until = audio.currentTime + 0.18;
     for (; this.ticks < COUNT_IN; this.ticks++) {
       const t = this.start - (COUNT_IN - this.ticks) * this.beat;
@@ -136,7 +140,7 @@ export class SongRun {
     for (; this.played < this.rest.length; this.played++) {
       const m = this.rest[this.played];
       if (this.start + m.at >= until) break;
-      this.band.own(m, Math.max(audio.currentTime, this.start + m.at));
+      this.band.own(song, m, Math.max(audio.currentTime, this.start + m.at));
     }
     for (; ; this.step++) {
       const beat = (this.step * song.grid) / 2;
@@ -151,16 +155,24 @@ export class SongRun {
     if (this.closed) return;
     const { rock, audio, level } = this.o;
     const t = this.clock(ms);
-    const index = this.spots.findIndex((s, i) => i >= this.next && !s.done && Math.abs(s.at - t) <= this.reach && (!where || Math.hypot(s.x - where[0], s.y - where[1]) < AIM));
-    const spot = this.spots[index];
+    // Marks can come closer than a hit may be off, so it belongs to the nearest one.
+    let index = -1;
+    for (let i = this.next; i < this.spots.length && this.spots[i].at <= t + this.reach; i++) {
+      const s = this.spots[i];
+      if (s.done || s.at < t - this.reach || (where && Math.hypot(s.x - where[0], s.y - where[1]) >= AIM)) continue;
+      if (index < 0 || Math.abs(s.at - t) < Math.abs(this.spots[index].at - t)) index = i;
+    }
+    const spot: Spot | undefined = this.spots[index];
     if (!where) rock.hammer = spot ? [spot.x, spot.y] : (rock.hammer ?? [0, 0]);
     const late = spot ? Math.round((t - spot.at) * 1000) : 0;
     const grade = spot && gradeOf(late, level);
     rock.hit(grade ? 0.22 : 0);
     if (!grade) return this.band.miss(audio.currentTime);
 
+    // Whoever hits this mark has let the ones before it go.
+    for (let i = this.next; i < index; i++) if (!this.spots[i].done) this.miss(this.spots[i]);
     this.hits.push([index, late]);
-    this.band.stone(spot.midi, audio.currentTime, 1, spot.hold);
+    this.band.lead(this.song, spot.midi, audio.currentTime, 1, spot.hold);
     navigator.vibrate?.(8);
     const before = this.spots[index - 1];
     if (before && !before.missed) rock.crack([before.x, before.y], [spot.x, spot.y]);
@@ -169,28 +181,33 @@ export class SongRun {
     this.judge(spot, grade.worth, grade.worth === 1 ? "Perfect" : late < 0 ? "Early" : "Late");
   }
 
+  private miss(spot: Spot) {
+    spot.missed = true;
+    this.judge(spot, 0, "Missed");
+  }
+
   private judge(spot: Spot, worth: number, word: string) {
-    const { rock, onScore } = this.o;
+    const { rock, level, onScore } = this.o;
     spot.done = true;
     this.worth += worth;
     this.row = worth ? this.row + 1 : 0;
     this.streak = Math.max(this.streak, this.row);
     rock.layer = Math.min(LAYERS - 0.6, (LAYERS * this.worth) / this.spots.length / OPEN_AT);
     rock.say(spot.x, spot.y - 30, word, worth === 1);
-    onScore(pointsOf(this.worth, this.streak, this.spots.length), this.row);
+    onScore(pointsOf(this.worth, this.streak, this.spots.length, level), this.row);
   }
 
   private draw(g: CanvasRenderingContext2D, textScale: number): boolean {
     if (this.closed) return false;
     this.sync();
-    const { rock, song } = this.o;
+    const { song } = this;
+    const { rock } = this.o;
     const t = this.clock(performance.now());
     for (; this.next < this.spots.length; this.next++) {
       const s = this.spots[this.next];
       if (s.done) continue;
       if (s.at >= t - this.reach) break;
-      s.missed = true;
-      this.judge(s, 0, "Missed");
+      this.miss(s);
     }
     this.o.onTime(clamp(t / lengthOf(song), 0, 1));
 

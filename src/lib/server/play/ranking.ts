@@ -2,7 +2,8 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { BoardResponse, Place, PlayerResponse, ScoreResponse } from "@/lib/play/api";
 import { checkName, foldName } from "@/lib/play/name";
-import { resultOf, SONG_BOARDS, totalOf, type Board, type SongBoard } from "@/lib/play/score";
+import { resultOf, totalOf, type Board, type Hit, type Level } from "@/lib/play/score";
+import { SONGS, type SongId } from "@/lib/play/songs";
 import { chainOf } from "./address";
 import { checkRun, fingerprint, readTicket } from "./run";
 import type { Command, Store } from "./store";
@@ -10,17 +11,22 @@ import type { Command, Store } from "./store";
 /*
  * What is kept, all of it given by the player or worked out from a run:
  *
- *   play:board:<board>  who has how many points, one list per song and level and "all" for the totals
+ *   play:board:<board>  who has how many points, one list per song and "all" for the totals
  *   play:names          the name of each player
  *   play:taken          which player has a name
  *   play:payouts        where a prize would go, only for players who set an address. Never answered to anyone in full.
- *   play:hits:<board>   the hits of each player's best run, for someone to look at before a prize is paid
+ *   play:hits:<song>    the level and hits of each player's best run, for someone to look at before a prize is paid
  *   play:used:<...>     tickets and runs that were already counted, forgotten after a while
  *
  * No connection address, no time and nothing about a lookup is written here.
  */
 const boardKey = (b: Board) => `play:board:${b}`;
-const hitsKey = (b: SongBoard) => `play:hits:${b}`;
+export const hitsKey = (s: SongId) => `play:hits:${s}`;
+/** What is kept of a best run. */
+export interface KeptRun {
+  level: Level;
+  hits: Hit[];
+}
 const NAMES = "play:names";
 const TAKEN = "play:taken";
 const PAYOUTS = "play:payouts";
@@ -68,7 +74,8 @@ export async function handIn(store: Store, input: { run?: unknown; hits?: unknow
   if (!ticket) throw new PlayError("This run could not be read. Play it again.");
   const run = checkRun(ticket, input.hits, now);
   if ("problem" in run) throw new PlayError(run.problem);
-  const { board, level } = ticket;
+  const { stage, level } = ticket;
+  const board = ticket.song.id;
 
   // The name comes first: with a taken one the run is still good for another try.
   const known = isKey(input.key) ? input.key : null;
@@ -79,15 +86,15 @@ export async function handIn(store: Store, input: { run?: unknown; hits?: unknow
 
   const [fresh] = await store.run(["SET", `play:used:${ticket.id}`, "1", "NX", "EX", 3600]);
   if (!fresh) throw new PlayError("This run was already counted.");
-  const [own] = await store.run(["SET", `play:used:${fingerprint(board, run.hits)}`, "1", "NX", "EX", 90 * 86_400]);
+  const [own] = await store.run(["SET", `play:used:${fingerprint(stage, run.hits)}`, "1", "NX", "EX", 90 * 86_400]);
   if (!own) throw new PlayError("Exactly this run was already played, so it does not count again.");
 
   const { points } = resultOf(run.marks, run.hits, level);
   const [before] = await store.run(["ZSCORE", boardKey(board), player]);
-  await store.run(["ZADD", boardKey(board), "GT", points, player], ...(points > Number(before ?? -1) ? ([["HSET", hitsKey(board), player, JSON.stringify(run.hits)]] as Command[]) : []));
+  await store.run(["ZADD", boardKey(board), "GT", points, player], ...(points > Number(before ?? -1) ? ([["HSET", hitsKey(board), player, JSON.stringify({ level, hits: run.hits } satisfies KeptRun)]] as Command[]) : []));
 
-  const scores = await store.run(...SONG_BOARDS.map((b): Command => ["ZSCORE", boardKey(b), player]));
-  const total = totalOf(Object.fromEntries(SONG_BOARDS.map((b, i) => [b, Number(scores[i] ?? 0)])));
+  const scores = await store.run(...SONGS.map((s): Command => ["ZSCORE", boardKey(s.id), player]));
+  const total = totalOf(scores.map((s) => Number(s ?? 0)));
   await store.run(["ZADD", boardKey("all"), "GT", total, player]);
   return { name, ...(known ? {} : { key }), points, best: await placeOf(store, board, player), total: await placeOf(store, "all", player) };
 }
@@ -129,9 +136,9 @@ export async function deletePlayer(store: Store, key: unknown): Promise<void> {
 
 export const removal = (player: string, name: string): Command[] => [
   ["ZREM", boardKey("all"), player],
-  ...SONG_BOARDS.flatMap((b): Command[] => [
-    ["ZREM", boardKey(b), player],
-    ["HDEL", hitsKey(b), player],
+  ...SONGS.flatMap((s): Command[] => [
+    ["ZREM", boardKey(s.id), player],
+    ["HDEL", hitsKey(s.id), player],
   ]),
   ["HDEL", PAYOUTS, player],
   ["HDEL", TAKEN, foldName(name)],

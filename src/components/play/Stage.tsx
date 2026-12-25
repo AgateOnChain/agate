@@ -5,7 +5,7 @@ import { getGame, saveGame } from "@/lib/client/storage";
 import { handIn, messageOf, startRun } from "@/lib/client/play";
 import type { ScoreResponse } from "@/lib/play/api";
 import { NAME_MAX } from "@/lib/play/name";
-import { LAYERS, layersOf, LEVELS, type Level, type SongBoard } from "@/lib/play/score";
+import { clearAt, cleared, LAYERS, layersOf, LEVELS, lockedBy, RULES, type Best, type Level, type Stage as SongStage } from "@/lib/play/score";
 import { SONGS, type Song } from "@/lib/play/songs";
 import { Band } from "./band";
 import { Rock, type Lie } from "./rock";
@@ -13,7 +13,6 @@ import { SongRun, type RunResult } from "./run";
 import styles from "./Stage.module.css";
 import { useGame } from "./useGame";
 
-const LEVEL_NAMES: Record<Level, string> = { easy: "Easy", full: "Every note" };
 const count = (n: number) => n.toLocaleString("en-US");
 /** Notes that go together whatever the order, for hitting the stone without a song. */
 const FREE = [55, 57, 59, 62, 64, 67, 69, 71, 74];
@@ -32,8 +31,10 @@ interface End {
   song: Song;
   level: Level;
   result: RunResult;
-  /** The points this browser had for this song before. */
+  /** The points this browser had for this song and level before. */
   before?: number;
+  /** The level this run opened. */
+  opened?: Level;
   ticket: Promise<string>;
 }
 
@@ -121,7 +122,13 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
     [onCounted],
   );
 
-  function start(song: Song) {
+  function start(song: Song, level: Level) {
+    const first = lockedBy(getGame().best, song.id, level);
+    if (first) {
+      setProblem(`Reach ${count(clearAt(first))} points on ${RULES[first].name} to open ${song.name} on ${RULES[level].name}.`);
+      return;
+    }
+    setLevel(level);
     const a = sound();
     const r = rock.current;
     if (!a || !r) {
@@ -134,7 +141,7 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
     setEnd(null);
     setSent({ state: "idle" });
     setPhase("playing");
-    const board: SongBoard = `${song.id}-${level}`;
+    const stage: SongStage = `${song.id}-${level}`;
     const ticket = startRun(song.id, level);
     // A copy without a ranking gives none. That is said at the end, not while someone plays.
     ticket.catch((err) => setSent({ state: "lost", message: messageOf(err) }));
@@ -151,10 +158,12 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
       onEnd: (result) => {
         run.current = null;
         const saved = getGame();
-        const before = saved.best[board];
-        const done: End = { song, level, result, before, ticket };
+        const before = saved.best[stage];
+        const best = { ...saved.best, ...(result.points > (before ?? 0) ? { [stage]: result.points } : {}) };
+        const opened = LEVELS.find((l) => lockedBy(saved.best, song.id, l) && !lockedBy(best, song.id, l));
+        const done: End = { song, level, result, before, opened, ticket };
         saveGame({
-          best: { ...saved.best, ...(result.points > (before ?? 0) ? { [board]: result.points } : {}) },
+          best,
           ...(result.shift ? { late: Math.max(-100, Math.min(350, saved.late + result.shift)) } : {}),
         });
         setEnd(done);
@@ -271,6 +280,9 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
     r.wake();
   }
 
+  /** The harder level, once this one is cleared. */
+  const next = end && cleared(game.best, end.song.id, end.level) ? LEVELS[LEVELS.indexOf(end.level) + 1] : undefined;
+
   return (
     <section ref={stage} className={`ground ${styles.stage}`} data-phase={phase} aria-label="The game">
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
@@ -298,30 +310,34 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
           <div>
             <div className={styles.levels} role="group" aria-label="Difficulty">
               {LEVELS.map((l) => (
-                <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)}>
-                  {LEVEL_NAMES[l]}
+                <button key={l} type="button" aria-pressed={level === l} onClick={() => {
+                    setLevel(l);
+                    setProblem("");
+                  }}>
+                  {RULES[l].name}
                 </button>
               ))}
             </div>
+            <p className={styles.note} role="status">
+              {loaded === "failed" ? "The stone could not be loaded. Check your connection and open the page again." : problem || `${RULES[level].name} pays up to ${count(RULES[level].most)} points a song. Use sound. A mouse, a finger or any key will do.`}
+            </p>
             <ul className={styles.list}>
               {SONGS.map((s) => {
                 const best = game.best[`${s.id}-${level}`];
+                const locked = lockedBy(game.best, s.id, level);
                 return (
                   <li key={s.id}>
-                    <button type="button" disabled={loaded === "failed"} onClick={() => start(s)}>
+                    <button type="button" disabled={loaded === "failed"} aria-disabled={locked ? true : undefined} onClick={() => start(s, level)}>
                       <strong>{s.name}</strong>
                       <span>
                         {s.by}. {s.pace}
                       </span>
-                      <em className="num">{best ? count(best) : "Play"}</em>
+                      <em className="num">{locked ? `Clear ${RULES[locked].name} first` : best ? count(best) : "Play"}</em>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <p className={styles.note} role="status">
-              {loaded === "failed" ? "The stone could not be loaded. Check your connection and open the page again." : problem || "Use sound. A mouse, a finger or any key will do."}
-            </p>
           </div>
         </div>
       )}
@@ -343,7 +359,7 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
         <section ref={panel} className={styles.end} aria-live="polite">
           <h2 className="t-section">{layersOf(end.result.accuracy) === LAYERS ? "You played it open." : `${layersOf(end.result.accuracy)} of ${LAYERS} layers open`}</h2>
           <p>
-            {end.song.name}, {LEVEL_NAMES[end.level].toLowerCase()}: <strong className="num">{count(end.result.points)}</strong> points
+            {end.song.name}, {RULES[end.level].name}: <strong className="num">{count(end.result.points)}</strong> points
             {end.before && end.result.points > end.before ? ", your new best" : ""}. {end.result.perfect} perfect, {end.result.close} close, {end.result.missed} missed, {end.result.streak} in a row.
           </p>
           {end.result.shift && (
@@ -351,19 +367,37 @@ export function Stage({ onCounted }: { onCounted: () => void }) {
               You were steadily {Math.abs(end.result.shift)} ms {end.result.shift > 0 ? "late" : "early"}. That is often the speaker, so the marks follow it from now on.
             </p>
           )}
+          <Next end={end} best={game.best} />
           <Standing sent={sent} hasHits={end.result.hits.length > 0} known={Boolean(game.key)} onName={(name) => void hand(end, name)} onRetry={() => void hand(end)} />
           <div className={styles.actions}>
-            <button ref={again} type="button" className="btn btn-primary" onClick={() => start(end.song)}>
+            <button ref={again} type="button" className="btn btn-primary" onClick={() => start(end.song, end.level)}>
               Play again
             </button>
+            {next && (
+              <button type="button" className="btn btn-line" onClick={() => start(end.song, next)}>
+                Play it on {RULES[next].name}
+              </button>
+            )}
             <button type="button" className="btn btn-line" onClick={leave}>
               Songs and ranking
             </button>
-            <CopyResult text={`I played ${end.song.name} on a stone: ${count(end.result.points)} points, ${end.result.streak} hits in a row.`} />
+            <CopyResult text={`I played ${end.song.name} on a stone, on ${RULES[end.level].name}: ${count(end.result.points)} points, ${end.result.streak} hits in a row.`} />
           </div>
         </section>
       )}
     </section>
+  );
+}
+
+/** Whether the run cleared its level, and what is still missing. */
+function Next({ end, best }: { end: End; best: Best }) {
+  if (end.opened) return <p>{RULES[end.opened].name} is open now. It pays up to {count(RULES[end.opened].most)} points.</p>;
+  const locked = LEVELS[LEVELS.indexOf(end.level) + 1];
+  if (!locked || !lockedBy(best, end.song.id, locked)) return null;
+  return (
+    <p>
+      {count(clearAt(end.level))} points open {RULES[locked].name}.
+    </p>
   );
 }
 

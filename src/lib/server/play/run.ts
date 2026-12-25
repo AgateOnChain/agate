@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { boardOf, gradeOf, marksOf, type Hit, type Level, type SongBoard } from "@/lib/play/score";
+import { chartOf, gradeOf, stageOf, type Hit, type Level, type Stage } from "@/lib/play/score";
 import { lengthOf, type Song } from "@/lib/play/songs";
 
 /*
@@ -17,8 +17,8 @@ const SLACK_MS = 3000;
 
 const sign = (text: string, secret: string) => createHmac("sha256", secret).update(text).digest("base64url");
 
-export function ticketFor(board: SongBoard, secret: string, now = Date.now()): string {
-  const text = `${board}.${now.toString(36)}.${randomBytes(9).toString("base64url")}`;
+export function ticketFor(stage: Stage, secret: string, now = Date.now()): string {
+  const text = `${stage}.${now.toString(36)}.${randomBytes(9).toString("base64url")}`;
   return `${text}.${sign(text, secret)}`;
 }
 
@@ -26,7 +26,7 @@ export interface Ticket {
   id: string;
   song: Song;
   level: Level;
-  board: SongBoard;
+  stage: Stage;
   started: number;
 }
 
@@ -37,18 +37,18 @@ export function readTicket(raw: unknown, secret: string): Ticket | null {
   const wanted = Buffer.from(sign(text, secret));
   const given = Buffer.from(mark);
   if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return null;
-  const [board, started, id] = text.split(".");
-  const [song, level] = board.split("-");
-  const played = boardOf(song, level);
+  const [stage, started, id] = text.split(".");
+  const [song, level] = stage.split("-");
+  const played = stageOf(song, level);
   return played && { ...played, id, started: parseInt(started, 36) };
 }
 
 /** Reads the hits of a run and says what is wrong with them, if anything. */
 export function checkRun(ticket: Ticket, raw: unknown, now = Date.now()): { hits: Hit[]; marks: number } | { problem: string } {
-  const { marks } = marksOf(ticket.song, ticket.level);
+  const { song, marks } = chartOf(ticket.song, ticket.level);
   const age = now - ticket.started;
   if (age > TICKET_MS) return { problem: "This run is too old to be counted. Play it again." };
-  if (age < lengthOf(ticket.song) * 1000 - SLACK_MS) return { problem: "This run ended before the song did, so it does not count." };
+  if (age < lengthOf(song) * 1000 - SLACK_MS) return { problem: "This run ended before the song did, so it does not count." };
 
   if (!Array.isArray(raw) || raw.length > marks.length) return { problem: "This run could not be read." };
   const seen = new Set<number>();
@@ -72,4 +72,4 @@ function tooEven(hits: Hit[]): boolean {
 }
 
 /** Two people never play the same run to the millisecond. */
-export const fingerprint = (board: SongBoard, hits: Hit[]) => createHash("sha256").update(`${board} ${hits.join(" ")}`).digest("base64url").slice(0, 22);
+export const fingerprint = (stage: Stage, hits: Hit[]) => createHash("sha256").update(`${stage} ${hits.join(" ")}`).digest("base64url").slice(0, 22);

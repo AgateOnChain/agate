@@ -1,5 +1,6 @@
 /**
- * The songs of the game: six melodies old enough to belong to everyone, written out by hand.
+ * The songs of the game: three tracks written for Agate, and six melodies old enough to belong to everyone.
+ * No song someone else holds rights to belongs here, not even played again from the notes.
  *
  * "E5:.5" is the E of the fifth octave for half a beat, "r" is a rest and "|" ends a bar. A note without a
  * length lasts the unit of its part. Every bar is checked against its length, so a slip in the
@@ -17,6 +18,20 @@ export interface Chord {
   /** 0 to 11, counted from C. */
   root: number;
   tones: number[];
+}
+
+/**
+ * The beat of a track, written like a drum machine: one string per bar, one sign per sixteenth of it.
+ * The bars take turns. "." is silence.
+ */
+export interface Groove {
+  kick: string[];
+  /** "x" a snare. */
+  snare: string[];
+  /** "x" closed, "o" open, "r" a roll of three. */
+  hat: string[];
+  /** "x" the root of the chord, "5" its fifth, "8" the octave, "/" the root sliding up to the octave. Each lasts until the next. */
+  bass: string[];
 }
 
 /** What a player reads about a song. */
@@ -41,6 +56,12 @@ export interface Song extends SongInfo {
   grid: number;
   /** The bass walks on every beat. */
   walking?: boolean;
+  /** Takes the place of the simple accompaniment. */
+  groove?: Groove;
+  /** From where to where the beat stops, in beats. */
+  pause?: [number, number];
+  /** What the melody is played on. The stone sounds with it. */
+  voice?: "bell" | "pluck";
 }
 
 const STEP: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -132,7 +153,46 @@ const king = join(
   part("B4:1 r:1 B4:1 r:1 | B3 C#4 D4 E4 F#4 D4 F#4 B4 | B4:4", 0.5, 4),
 );
 
+const repeat = (text: string, times: number) => Array(times).fill(text).join(" ");
+
+const GLASS_A = part("C5 Ab4 F4 Ab4 C5:1 Eb5:1 | Db5 Ab4 F4 Ab4 Db5:1 C5:1 | C5 Ab4 Eb4 Ab4 C5:1 Eb5:1 | Db5:.75 C5:.75 Bb4 G4:1 Bb4:1", 0.5, 4);
+const GLASS_B = part("F5:1 Eb5 C5 r C5 Eb5:1 | F5:1 Ab5 F5 r Eb5 Db5:1 | C5:1 Eb5 C5 r Ab4 C5:1 | Bb4:1 C5 Bb4 G4:1 r:1", 0.5, 4);
+const GLASS_C = part("Ab4:.75 Ab4:.75 C5 F5:1 Eb5:1 | F5:.75 F5:.75 Eb5 Db5:1 Ab4:1 | C5:.75 C5:.75 Eb5 Ab5:1 G5:1 | G5:.75 Eb5:.75 Bb4 Eb5:2", 0.5, 4);
+const nightglass = join(GLASS_A, GLASS_A, GLASS_B, GLASS_B, GLASS_C, GLASS_A, GLASS_B, GLASS_C, part("F5:4", 1, 4));
+
+const PASS_A = part("r G4 Eb5:1 D5 C5 r G4 | r G4 Eb5:1 D5 C5 Ab4:1 | r Ab4 F5:1 Eb5 D5 C5:1 | B4:1.5 D5 G4:1 r:1", 0.5, 4);
+const PASS_B = part("C5:.75 Eb5:.75 G5 F5:1 Eb5:1 | C5:.75 Eb5:.75 G5 Ab5:1 G5:1 | Ab5:.75 G5:.75 F5 Eb5:1 C5:1 | D5:.75 F5:.75 D5 B4:1 G4:1", 0.5, 4);
+const PASS_C = part("G4 C5 D5 Eb5 r Eb5 D5 C5 | G4 C5 D5 Eb5 G5:1 Eb5:1 | Ab4 C5 Eb5 F5 r F5 Eb5 C5 | B4 D5 F5 D5 G5:2", 0.5, 4);
+const underpass = join(PASS_A, PASS_A, PASS_B, PASS_C, PASS_A, PASS_B, PASS_C, PASS_B, part("C5:4", 1, 4));
+
+const LIGHT_A = part("A4 C5 E5 r C5 E5 A5:1 | G5 E5 D5 r B4 D5 G5:1 | E5 C5 A4 r C5 E5 D5:1 | B4 D5 E5 r G5 E5 B4:1", 0.5, 4);
+const LIGHT_B = part("A5:.75 G5:.75 E5 C5:1 E5:1 | G5:.75 E5:.75 D5 B4:1 D5:1 | E5:.75 D5:.75 C5 A4:1 C5:1 | E5:1.5 D5 B4:2", 0.5, 4);
+const LIGHT_C = part("E5 C5 | D5 B4 | C5 A4 | B4 G4:1 B4:1", 2, 4);
+const firstlight = join(LIGHT_A, LIGHT_A, LIGHT_B, LIGHT_C, LIGHT_A, LIGHT_B, LIGHT_B, part("A5:4", 1, 4));
+
+const TRAP: Groove = {
+  kick: ["x.....x...x.....", "x..x......x...x."],
+  snare: ["........x......."],
+  hat: ["x.x.x.x.x.x.xrx.", "x.x.xrx.x.x.x.xx", "x.x.x.x.x.x.xrx.", "x.xxx.x.x.x.rrr."],
+  bass: ["x.....x...x.....", "x.........8...5."],
+};
+const DRILL: Groove = {
+  kick: ["x.....x......x..", "x.....x...x....."],
+  snare: ["........x.......", "............x..."],
+  hat: ["x..x..x.x..x..x.", "x..x..x.x..x.rx."],
+  bass: ["x.....x...../...", "x.....8...x....."],
+};
+const CLUB: Groove = {
+  kick: ["x...x...x...x..."],
+  snare: ["....x.......x..."],
+  hat: ["x.o.x.o.x.o.x.o."],
+  bass: ["..x...x...x...x.", "..x...x...x..85."],
+};
+
 export const SONGS = [
+  { id: "glass", name: "Nightglass", by: "Agate, 2026", pace: "Lively", bpm: [142, 142], drums: 16, per: 4, grid: 1, ...nightglass, groove: TRAP, voice: "bell", pause: [80, 96], chords: chords(`${repeat("Fm Db Ab Eb", 8)} Fm`) },
+  { id: "pass", name: "Underpass", by: "Agate, 2026", pace: "Fast", bpm: [144, 144], drums: 16, per: 4, grid: 1, ...underpass, groove: DRILL, voice: "bell", pause: [64, 72], chords: chords(`${repeat("Cm Cm Ab G", 8)} Cm`) },
+  { id: "light", name: "First Light", by: "Agate, 2026", pace: "Gentle", bpm: [124, 124], drums: 16, per: 4, grid: 1, ...firstlight, groove: CLUB, voice: "pluck", pause: [48, 64], chords: chords(`${repeat("F G Am Em", 7)} Am`) },
   { id: "jingle", name: "Jingle Bells", by: "James Pierpont, 1857", pace: "Gentle", bpm: [196, 196], drums: 0, per: 4, grid: 1, ...jingle, chords: chords("G G G C C D D G G G G C C D D G G G G G C G D D G G G G C G D G") },
   { id: "ode", name: "Ode to Joy", by: "Beethoven, 1824", pace: "Gentle", bpm: [138, 138], drums: 16, per: 4, grid: 1, ...ode, chords: chords("D A D A D A D D A A D A D A D D A A D A D A D D") },
   { id: "fifth", name: "Fifth Symphony", by: "Beethoven, 1808", pace: "Lively", bpm: [152, 152], drums: 28, per: 2, grid: 1, ...fifth, chords: chords("Cm Cm Cm G G G Cm Cm Cm Cm G G G G G Cm G Cm G Cm G Fm Fm Bb Bb Eb Bb Bb Eb Bb F Bb Eb Bb F Bb Cm Cm G G G Cm G Cm") },

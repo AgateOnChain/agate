@@ -1,7 +1,7 @@
 import { lay } from "@/components/play/run";
 import { beforeEach, describe, expect, it } from "vitest";
 import { checkName, foldName } from "@/lib/play/name";
-import { boardOf, gradeOf, layersOf, LEVELS, marksOf, MOST_POINTS, MOST_TOTAL, resultOf, SONG_BOARDS, totalOf, type Hit, type Level } from "@/lib/play/score";
+import { chartOf, clearAt, CLOSEST, gradeOf, isBoard, layersOf, LEVELS, lockedBy, MOST_POINTS, reachOf, resultOf, RULES, stageOf, totalOf, type Hit, type Level } from "@/lib/play/score";
 import { lengthOf, secondsAt, SONGS, songOf, type Song } from "@/lib/play/songs";
 import { chainOf } from "@/lib/server/play/address";
 import { changePlayer, deletePlayer, handIn, PlayError, readBoard } from "@/lib/server/play/ranking";
@@ -9,7 +9,7 @@ import { checkRun, readTicket, ticketFor } from "@/lib/server/play/run";
 import { memoryStore, type Store } from "@/lib/server/play/store";
 
 const song = (id: string) => songOf(id)!;
-const count = (s: Song, level: Level) => marksOf(s, level).marks.length;
+const count = (s: Song, level: Level) => chartOf(s, level).marks.length;
 let salt = 0;
 /** A run as hands play it: a little early, a little late, never twice the same. */
 const human = (s: Song, level: Level, spread = 30): Hit[] => {
@@ -23,16 +23,38 @@ describe("the songs", () => {
       expect(s.chords.length * s.per, s.name).toBeGreaterThanOrEqual(s.beats - 1e-6);
       expect(lengthOf(s), s.name).toBeGreaterThan(25);
       expect(lengthOf(s), s.name).toBeLessThan(80);
-      const easy = marksOf(s, "easy").marks;
-      for (let i = 1; i < easy.length; i++) expect(easy[i].at - easy[i - 1].at, s.name).toBeGreaterThan(0.29);
-      expect(count(s, "full")).toBe(s.notes.length);
-      expect(count(s, "easy") + marksOf(s, "easy").rest.length).toBe(s.notes.length);
+      const easy = chartOf(s, "easy");
+      for (let i = 1; i < easy.marks.length; i++) expect(easy.marks[i].at - easy.marks[i - 1].at, s.name).toBeGreaterThan(0.29);
+      expect(easy.marks.length + easy.rest.length).toBe(s.notes.length);
+    }
+  });
+
+  it("ask for more hits a second from level to level, and never for more than hands can do", () => {
+    for (const s of SONGS) {
+      const pace = LEVELS.map((level) => {
+        const { song, marks } = chartOf(s, level);
+        for (let i = 1; i < marks.length; i++) expect(marks[i].at - marks[i - 1].at, `${s.name} ${level} ${i}`).toBeGreaterThan(CLOSEST - 1e-6);
+        expect(lengthOf(song)).toBeGreaterThan(20);
+        return marks.length / lengthOf(song);
+      });
+      for (let i = 1; i < pace.length; i++) expect(pace[i], `${s.name} ${LEVELS[i]}`).toBeGreaterThan(pace[i - 1] * 1.04);
+    }
+  });
+
+  it("have beats of sixteen signs a bar", () => {
+    for (const s of SONGS) {
+      const { groove } = s as Song;
+      if (!groove) continue;
+      expect([s.per, s.grid, s.beats % 4], s.name).toEqual([4, 1, 0]);
+      for (const bar of [...groove.kick, ...groove.snare]) expect(bar, s.name).toMatch(/^[x.]{16}$/);
+      for (const bar of groove.hat) expect(bar, s.name).toMatch(/^[xor.]{16}$/);
+      for (const bar of groove.bass) expect(bar, s.name).toMatch(/^[x58/.]{16}$/);
     }
   });
 
   it("lay every mark on the stone, and never two that follow each other in one place", () => {
     for (const s of SONGS) {
-      const spots = lay(marksOf(s, "full").marks);
+      const spots = lay(chartOf(s, "expert").marks);
       spots.forEach((p, i) => {
         expect(Math.hypot(p.x, p.y), s.name).toBeLessThanOrEqual(300.01);
         if (i) expect(Math.hypot(p.x - spots[i - 1].x, p.y - spots[i - 1].y), `${s.name} ${i}`).toBeGreaterThan(20);
@@ -50,21 +72,28 @@ describe("the songs", () => {
 describe("the points", () => {
   it("are full for a perfect run and none for no hits", () => {
     const all: Hit[] = Array.from({ length: 50 }, (_, i) => [i, 0]);
-    expect(resultOf(50, all, "full")).toEqual({ points: MOST_POINTS, streak: 50, perfect: 50, close: 0, missed: 0, accuracy: 1 });
-    expect(resultOf(50, [], "full").points).toBe(0);
+    expect(resultOf(50, all, "expert")).toEqual({ points: MOST_POINTS, streak: 50, perfect: 50, close: 0, missed: 0, accuracy: 1 });
+    expect(resultOf(50, [], "expert").points).toBe(0);
+  });
+
+  it("grow with the level", () => {
+    const all: Hit[] = [[0, 0]];
+    expect(LEVELS.map((l) => resultOf(1, all, l).points)).toEqual([250_000, 500_000, 750_000, 1_000_000]);
   });
 
   it("count how close a hit was and how long the row held", () => {
     const hits: Hit[] = [[0, 0], [1, 80], [3, -140], [4, 10]];
-    const r = resultOf(5, hits, "full");
+    const r = resultOf(5, hits, "hard");
     expect(r).toMatchObject({ perfect: 2, close: 2, missed: 1, streak: 2 });
-    expect(r.points).toBe(Math.round((800_000 * 3.1 + 200_000 * 2) / 5));
+    expect(r.points).toBe(Math.round((750_000 * (0.8 * 3.1 + 0.2 * 2)) / 5));
   });
 
-  it("allow more on the easy level", () => {
-    expect(gradeOf(60, "full")?.word).toBe("close");
+  it("allow less from level to level", () => {
+    expect(gradeOf(60, "hard")?.word).toBe("close");
     expect(gradeOf(60, "easy")?.word).toBe("perfect");
-    expect(gradeOf(151, "full")).toBeNull();
+    expect(gradeOf(151, "hard")).toBeNull();
+    expect(gradeOf(121, "expert")).toBeNull();
+    expect(LEVELS.map(reachOf)).toEqual(LEVELS.map(reachOf).sort((a, b) => b - a));
     expect(gradeOf(-195, "easy")?.word).toBe("rough");
   });
 
@@ -72,11 +101,24 @@ describe("the points", () => {
     expect([0, 0.5, 0.9499, 0.95, 1].map(layersOf)).toEqual([0, 41, 78, 79, 79]);
   });
 
-  it("add up to a total that counts each song once and easy runs by half", () => {
-    expect(totalOf({ "ode-easy": 900_000, "ode-full": 300_000, "king-full": 100 })).toBe(450_100);
-    expect(totalOf(Object.fromEntries(SONG_BOARDS.map((b) => [b, MOST_POINTS])))).toBe(MOST_TOTAL);
-    expect(boardOf("ode", "hard")).toBeNull();
-    expect(boardOf("__proto__", LEVELS[0])).toBeNull();
+  it("add up over the songs", () => {
+    expect(totalOf([900_000, 0, 100])).toBe(900_100);
+  });
+});
+
+describe("the levels", () => {
+  it("open one after the other from Hard on", () => {
+    const locks = (best: Parameters<typeof lockedBy>[0]) => LEVELS.map((l) => lockedBy(best, "ode", l));
+    expect(locks({})).toEqual([null, null, "normal", "hard"]);
+    expect(locks({ "ode-normal": clearAt("normal") - 1, "king-normal": RULES.normal.most })).toEqual([null, null, "normal", "hard"]);
+    expect(locks({ "ode-normal": clearAt("normal") })).toEqual([null, null, null, "hard"]);
+    expect(locks({ "ode-hard": clearAt("hard") })).toEqual([null, null, null, null]);
+  });
+
+  it("are only the ones there are", () => {
+    expect(stageOf("ode", "hard")).toMatchObject({ level: "hard", stage: "ode-hard" });
+    for (const [song, level] of [["ode", "full"], ["__proto__", "easy"], ["ode", "__proto__"], [null, null]]) expect(stageOf(song, level)).toBeNull();
+    expect(["all", "ode", "ode-easy", "", null].map(isBoard)).toEqual([true, true, false, false, false]);
   });
 });
 
@@ -116,12 +158,12 @@ describe("a run", () => {
   const secret = "s";
   const ode = song("ode");
   const start = 1_000_000;
-  const end = start + lengthOf(ode) * 1000 + 700;
+  const end = start + lengthOf(chartOf(ode, "easy").song) * 1000 + 700;
   const ticket = () => readTicket(ticketFor("ode-easy", secret, start), secret)!;
 
   it("carries a ticket nobody else can write", () => {
     const t = ticketFor("ode-easy", secret, start);
-    expect(readTicket(t, secret)).toMatchObject({ board: "ode-easy", level: "easy", started: start });
+    expect(readTicket(t, secret)).toMatchObject({ stage: "ode-easy", level: "easy", started: start });
     expect(readTicket(t.replace("ode", "elise"), secret)).toBeNull();
     expect(readTicket(t, "other")).toBeNull();
     for (const bad of [null, "", "a", "a.b", t + "x", "x".repeat(300)]) expect(readTicket(bad, secret)).toBeNull();
@@ -153,30 +195,30 @@ describe("the ranking", () => {
     db = memoryStore();
   });
   const go = (id: string, level: Level, who: { name?: string; key?: string }, spread = 30, hits = human(song(id), level, spread)) =>
-    handIn(db, { run: ticketFor(`${song(id).id}-${level}`, db.secret, start), hits, ...who }, start + lengthOf(song(id)) * 1000 + 700);
+    handIn(db, { run: ticketFor(`${song(id).id}-${level}`, db.secret, start), hits, ...who }, start + lengthOf(chartOf(song(id), level).song) * 1000 + 700);
 
   it("gives a new player a key once and counts later runs under it", async () => {
     const first = await go("ode", "easy", { name: "Mason" }, 90);
     expect(first.key).toMatch(/^[\w-]{32}$/);
-    expect(first).toMatchObject({ name: "Mason", best: { place: 1, points: first.points }, total: { place: 1, points: Math.round(first.points / 2) } });
-    const second = await go("ode", "full", { key: first.key }, 20);
+    expect(first).toMatchObject({ name: "Mason", best: { place: 1, points: first.points }, total: { place: 1, points: first.points } });
+    const second = await go("ode", "expert", { key: first.key }, 20);
     expect(second.key).toBeUndefined();
-    expect(second.total.points).toBe(Math.max(second.points, Math.round(first.points / 2)));
+    expect(second.total.points).toBe(Math.max(second.points, first.points));
     expect(await readBoard(db, "all")).toEqual({ open: true, board: "all", players: 1, rows: [{ name: "Mason", points: second.total.points }] });
   });
 
   it("keeps the better run", async () => {
-    const good = await go("jingle", "full", { name: "Mason" }, 20);
-    const worse = await go("jingle", "full", { key: good.key }, 140);
+    const good = await go("jingle", "expert", { name: "Mason" }, 20);
+    const worse = await go("jingle", "expert", { key: good.key }, 110);
     expect(worse.points).toBeLessThan(good.points);
     expect(worse.best.points).toBe(good.points);
   });
 
   it("orders players by points and shows nothing but names and points", async () => {
-    await go("ode", "full", { name: "Second" }, 90);
-    const top = await go("ode", "full", { name: "First" }, 20);
+    await go("ode", "expert", { name: "Second" }, 90);
+    const top = await go("ode", "expert", { name: "First" }, 20);
     await changePlayer(db, { key: top.key, payout: "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4" });
-    const board = await readBoard(db, "ode-full");
+    const board = await readBoard(db, "ode");
     expect(board.rows.map((r) => r.name)).toEqual(["First", "Second"]);
     expect(board.rows.every((r) => Object.keys(r).sort().join() === "name,points")).toBe(true);
     expect(JSON.stringify(board)).not.toMatch(/bc1/);

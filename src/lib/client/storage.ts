@@ -1,7 +1,7 @@
 "use client";
 
 import { NAME_MAX } from "@/lib/play/name";
-import { MOST_POINTS, SONG_BOARDS, type SongBoard } from "@/lib/play/score";
+import { MOST_POINTS, STAGES, type Best } from "@/lib/play/score";
 
 /**
  * Everything Agate keeps in the browser lives here, under four keys. The
@@ -167,8 +167,8 @@ export function clearLists() {
 
 /** What the game keeps: the best runs, and for a player in the ranking the name and the key to the entry. */
 export interface SavedGame {
-  /** Points by ranking, such as "ode-easy". */
-  best: Partial<Record<SongBoard, number>>;
+  /** Points by song and level, such as "ode-easy". */
+  best: Best;
   /** How late the player's speaker is, in milliseconds. */
   late: number;
   name?: string;
@@ -180,7 +180,7 @@ export function getGame(): SavedGame {
   const game: SavedGame = { best: {}, late: 0 };
   if (!raw || typeof raw !== "object") return game;
   const best = (raw.best ?? {}) as Record<string, unknown>;
-  for (const b of SONG_BOARDS) {
+  for (const b of STAGES) {
     const points = best[b];
     if (typeof points === "number" && points > 0 && points <= MOST_POINTS) game.best[b] = Math.round(points);
   }
