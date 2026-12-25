@@ -37,6 +37,7 @@ Only `NEXT_PUBLIC_PARTNER_KEY` and `NEXT_PUBLIC_OPEN_LOOKUPS` reach the browser.
 | `npm run start` | Serve the production build, with the partner beside it |
 | `npm run partner:key` | Make a new key for the partner. Build the site again afterwards |
 | `npm run partner:build` | Bundle the partner into `dist/partner.mjs` |
+| `npm run partner:edge` | Bundle the partner as a function for hosts such as Supabase |
 | `npm run partner` | Bundle the partner and start it alone |
 | `npm test` | Unit and property tests, no network needed |
 | `npm run test:live` | Checks against Solana mainnet |

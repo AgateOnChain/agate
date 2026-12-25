@@ -75,7 +75,17 @@ PARTNER_SEED=… PARTNER_TOKEN=… node dist/partner.mjs
 | `HELIUS_API_KEY`, `SOLANA_RPC_URL`, `AGATE_DISABLE_PUBLIC_RPC` | partner | How it reads Solana |
 | `PARTNER_URL` | site | Where the partner is |
 | `NEXT_PUBLIC_PARTNER_KEY` | site, when it is built | The public half of the key |
-| `AGATE_PARTNER_OPERATOR` | site, when it is built | Who runs the partner, as the pages name them |
+| `AGATE_PARTNER_OPERATOR` | site, when it is built | Who runs the partner, as the pages name them. `Agate` when it runs both halves itself: the pages then say what that does not protect from |
+
+For a host that starts a function for every request there is a second build. This is how it goes to [Supabase](https://supabase.com/docs/guides/functions), whose free plan is enough for a small site:
+
+```bash
+npm run partner:edge
+npx supabase functions deploy partner --project-ref …
+npx supabase secrets set --env-file .env.partner --project-ref …
+```
+
+`supabase/config.toml` switches off the host's own check of the caller, because the partner makes its own with `PARTNER_TOKEN`. `PARTNER_URL` is then `https://….supabase.co/functions/v1/partner`. A function that uses up its computing time is stopped by the host, so Agate passes a question on a second time when the partner answers with a server error.
 
 Use a host other than the site's, and switch off request logs on both where the host allows it. The code writes none.
 

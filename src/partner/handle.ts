@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { KeyConfig, OHTTPServer } from "ohttp-ts";
 import { type Answer, ANSWER_SIZES, OVERHEAD, pack, QUESTION_SIZES, squeeze, unpack } from "@/lib/private/frame";
-import { ANSWER_TYPE, fromBase64, QUESTION_TYPE, suite, toBase64 } from "@/lib/private/suite";
+import { ANSWER_TYPE, fingerprint, fromBase64, QUESTION_TYPE, suite, toBase64 } from "@/lib/private/suite";
 import { note } from "@/lib/server/log";
 import { answer as answerQuestion } from "./routes";
 
@@ -33,15 +33,29 @@ function allowed(request: Request, token: string): boolean {
   return given.length === wanted.length && timingSafeEqual(given, wanted);
 }
 
+/** The partner as its host has set it up. */
+export const partnerFromEnv = () =>
+  openPartner({
+    seed: process.env.PARTNER_SEED ?? "",
+    keyId: Number(process.env.PARTNER_KEY_ID || 1),
+    token: process.env.PARTNER_TOKEN?.trim() || undefined,
+  });
+
 export async function openPartner({ seed, keyId = 1, token, answer = answerQuestion }: PartnerOptions) {
   const bytes = fromBase64(seed);
   if (bytes.length !== 32) throw new Error("PARTNER_SEED has to be 32 bytes in base64. `npm run partner:key` makes one.");
   const config = await KeyConfig.derive(suite(), bytes, keyId);
   const server = new OHTTPServer([config]);
+  /** What Agate is built with as NEXT_PUBLIC_PARTNER_KEY. Public: it only locks, it cannot open. */
+  const publicKey = toBase64(KeyConfig.serialize(config));
 
   return {
-    /** What Agate is built with as NEXT_PUBLIC_PARTNER_KEY. Public: it only locks, it cannot open. */
-    publicKey: toBase64(KeyConfig.serialize(config)),
+    publicKey,
+
+    /** Says that the partner is up and which key it holds, so anyone can compare it with the one Agate uses. */
+    async hello(): Promise<Response> {
+      return Response.json({ publicKey, fingerprint: await fingerprint(publicKey) }, { headers: { "cache-control": "no-store" } });
+    },
 
     async handle(request: Request): Promise<Response> {
       if (request.method !== "POST") return refuse(405);

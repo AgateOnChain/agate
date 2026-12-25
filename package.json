@@ -12,6 +12,7 @@
     "partner": "npm run partner:build && node --env-file=.env.partner dist/partner.mjs",
     "partner:key": "node scripts/partner-key.mjs",
     "partner:build": "esbuild src/partner/server.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --outfile=dist/partner.mjs --log-level=warning",
+    "partner:edge": "esbuild src/partner/edge.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --outfile=supabase/functions/partner/index.js --log-level=warning \"--banner:js=import { Buffer } from 'node:buffer'; import process from 'node:process';\"",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",

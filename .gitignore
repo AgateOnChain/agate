@@ -22,6 +22,8 @@
 # production
 /build
 /dist
+/supabase/functions/*/index.js
+/supabase/.temp
 
 # misc
 .DS_Store

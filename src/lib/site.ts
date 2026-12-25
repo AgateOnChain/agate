@@ -26,6 +26,9 @@ export function partnerOperator(): string | null {
   return process.env.AGATE_PARTNER_OPERATOR?.trim() || null;
 }
 
+/** Whether Agate runs its own partner. Two servers then still know half each, but one party could look at both. */
+export const runsItsPartner = () => partnerOperator()?.toLowerCase() === "agate";
+
 /**
  * The address this copy of the site is reached at, for the few links that must be absolute:
  * the picture a shared link unfolds into, and the address search engines are given.
@@ -50,7 +53,7 @@ export function siteOrigin(): string {
 /** One sentence on what Agate is, for search results and link previews. */
 export const SITE_DESCRIPTION = OPEN_LOOKUPS
   ? "See who holds a Solana token, how clean its largest wallets look, who just traded it and where value went, with the evidence for every line. No account and no wallet connection."
-  : "Look up any Solana wallet or token without anyone learning that it was you. Agate shows who holds it, who traded it and where value went, with the evidence for every line.";
+  : "Look up any Solana wallet or token, and no server learns both who asked and what for. Agate shows who holds it, who traded it and where value went, with the evidence for every line.";
 
 /**
  * What still has to be settled before the legal texts can apply. The founder decides these,

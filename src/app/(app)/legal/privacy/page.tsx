@@ -4,7 +4,7 @@ import { DraftNotice, OpenPoints, Updated } from "@/components/legal/Draft";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
-import { hostingProvider, OPEN_LEGAL_POINTS, partnerOperator } from "@/lib/site";
+import { hostingProvider, OPEN_LEGAL_POINTS, partnerOperator, runsItsPartner } from "@/lib/site";
 
 const SUMMARY = OPEN_LOOKUPS
   ? "What reaches Agate when you use it, what it keeps, what stays in your browser and what Agate does not collect."
@@ -119,7 +119,9 @@ export default function Page() {
               by which two questions could be told to come from the same person. The code it runs writes no question into a log.
             </p>
             <p>
-              {operator ? (
+              {runsItsPartner() ? (
+                <>Today Agate runs the partner itself, on a server of another host. Whoever may look at both servers could compare the times and guess who asked what.</>
+              ) : operator ? (
                 <>For this copy of Agate the partner is run by {operator}.</>
               ) : (
                 <>This copy of Agate does not name who runs its partner. If that is the same party that runs Agate, that party could compare the times in both places and guess who asked what.</>

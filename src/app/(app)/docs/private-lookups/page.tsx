@@ -5,7 +5,7 @@ import { SealedExample } from "@/components/Sealed";
 import sheet from "@/components/Sheet.module.css";
 import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
 import { fingerprint } from "@/lib/private/suite";
-import { partnerOperator } from "@/lib/site";
+import { partnerOperator, runsItsPartner } from "@/lib/site";
 import { OpenLookups } from "./OpenLookups";
 
 export const metadata: Metadata = {
@@ -135,7 +135,15 @@ async function PrivateLookups() {
         </ul>
 
         <h2 id="partner">Who the partner is</h2>
-        {operator ? (
+        {runsItsPartner() ? (
+          <>
+            <p>
+              Today Agate runs both halves itself, on servers of two different hosts. Neither server gets both halves of a search, and the published code writes no question into a log. If one of them is broken into or its
+              records are read, there is no name next to a wallet.
+            </p>
+            <p>It does not protect you from Agate itself: whoever may look at both servers could compare the times and guess who asked what. That ends when somebody else runs the partner.</p>
+          </>
+        ) : operator ? (
           <p>For this copy of Agate the partner is run by {operator}. It runs the published code, which writes no question into a log.</p>
         ) : (
           <p>

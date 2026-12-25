@@ -1,0 +1,5 @@
+# The partner as a Supabase Edge Function. `npm run partner:edge` builds the file it runs.
+[functions.partner]
+entrypoint = "./functions/partner/index.js"
+# The partner checks the caller itself, with PARTNER_TOKEN.
+verify_jwt = false

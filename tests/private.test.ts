@@ -215,6 +215,20 @@ describe("Agate in the middle", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain(visitor);
   });
 
+  it("asks once more when the partner's host stopped it in the middle, and not a third time", async () => {
+    let calls = 0;
+    const real = await openPartner({ seed: seed(7), answer: async () => ({ status: 200, body: { ok: true } }) });
+    await wire({ partner: async (request) => (++calls === 1 ? new Response("stopped", { status: 546 }) : real.handle(request)) });
+    expect(await askPrivately("/api/tx/x", undefined, real.publicKey)).toEqual({ status: 200, body: { ok: true } });
+    expect(calls).toBe(2);
+
+    calls = 0;
+    await wire({ partner: async () => (calls++, new Response(null, { status: 503 })) });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await askPrivately("/api/tx/x", undefined, real.publicKey)).status).toBe(502);
+    expect(calls).toBe(2);
+  });
+
   it("asks for a reload when the page was built for an older key", async () => {
     const old = await openPartner({ seed: seed(1) });
     await wire({ seed: seed(2) });
@@ -263,6 +277,34 @@ describe("the partner", () => {
     expect(a.publicKey).toBe(b.publicKey);
     expect(a.publicKey).not.toBe(c.publicKey);
     expect(await fingerprint(a.publicKey)).not.toBe(await fingerprint(c.publicKey));
+  });
+});
+
+describe("the partner as a function", () => {
+  it("shows its key, refuses what is no question and answers a sealed one", async () => {
+    let handler!: (request: Request) => Promise<Response>;
+    vi.stubGlobal("Deno", { serve: (given: typeof handler) => void (handler = given) });
+    vi.stubEnv("PARTNER_SEED", seed(5));
+    vi.stubEnv("PARTNER_KEY_ID", "5");
+    vi.stubEnv("PARTNER_TOKEN", "right");
+    await import("@/partner/edge");
+    const at = "https://host.example/functions/v1/partner";
+
+    const hello = await (await handler(new Request(at))).json();
+    expect(hello.publicKey).toBe((await openPartner({ seed: seed(5), keyId: 5 })).publicKey);
+
+    const send = (body: Uint8Array<ArrayBuffer> | string, length: number, token = "right") =>
+      handler(new Request(at, { method: "POST", headers: { "content-type": QUESTION_TYPE, "content-length": String(length), authorization: `Bearer ${token}` }, body }));
+    expect((await send("x", 1_000_000)).status).toBe(413);
+    expect((await handler(new Request(at, { method: "POST", body: "x" }))).status).toBe(401);
+    expect((await send("x", 1, "wrong")).status).toBe(401);
+    expect((await send("x", 1)).status).toBe(422);
+
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      const body = init.body as Uint8Array<ArrayBuffer>;
+      return send(body, body.byteLength);
+    });
+    expect((await askPrivately("/api/nothing", undefined, hello.publicKey)).status).toBe(404);
   });
 });
 

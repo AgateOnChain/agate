@@ -47,10 +47,10 @@ describe("the setting", () => {
   });
 
   it("takes the promise of privacy out of the description of the site", async () => {
-    expect((await import("@/lib/site")).SITE_DESCRIPTION).not.toMatch(/without anyone learning/);
+    expect((await import("@/lib/site")).SITE_DESCRIPTION).not.toMatch(/no server learns/);
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_OPEN_LOOKUPS", "");
-    expect((await import("@/lib/site")).SITE_DESCRIPTION).toMatch(/without anyone learning/);
+    expect((await import("@/lib/site")).SITE_DESCRIPTION).toMatch(/no server learns/);
   });
 });
 

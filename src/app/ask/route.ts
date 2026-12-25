@@ -29,8 +29,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!partner) return fail("PROVIDER_ERROR", "This copy of Agate has no partner to answer private lookups.");
   const token = process.env.PARTNER_TOKEN?.trim();
 
-  try {
-    const res = await fetch(partner, {
+  const pass = () =>
+    fetch(partner, {
       method: "POST",
       headers: { "content-type": QUESTION_TYPE, ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body,
@@ -38,6 +38,14 @@ export async function POST(request: Request): Promise<Response> {
       redirect: "error",
       cache: "no-store",
     });
+
+  try {
+    let res = await pass();
+    // A host that runs the partner as a function may stop it in the middle of an answer. The next one starts fresh.
+    if (res.status >= 500) {
+      await res.body?.cancel();
+      res = await pass();
+    }
     if (res.headers.get("content-type") === ANSWER_TYPE && res.ok) {
       return new Response(res.body, { headers: { "content-type": ANSWER_TYPE, "cache-control": "no-store" } });
     }
