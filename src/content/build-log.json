@@ -1,15 +1,35 @@
 {
   "readOn": "2026-12-25",
-  "at": "7f2105b",
-  "total": 102,
-  "tests": 787,
+  "at": "07d7084",
+  "total": 107,
+  "tests": 830,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
     "2026-12-24": 33,
-    "2026-12-25": 9
+    "2026-12-25": 14
   },
   "latest": [
+    {
+      "hash": "07d7084",
+      "title": "State the rule for figures, and link the game once it is online",
+      "at": "2026-12-25T15:06:00+01:00"
+    },
+    {
+      "hash": "3eca0b0",
+      "title": "Add a game with a public ranking",
+      "at": "2026-12-25T15:04:48+01:00"
+    },
+    {
+      "hash": "5177c22",
+      "title": "End every page with the name",
+      "at": "2026-12-25T14:45:50+01:00"
+    },
+    {
+      "hash": "b332942",
+      "title": "Open every token with a holder check",
+      "at": "2026-12-25T14:45:50+01:00"
+    },
     {
       "hash": "7f2105b",
       "title": "Count commits only when the whole history is there",
@@ -19,26 +39,6 @@
       "hash": "150f663",
       "title": "Keep the development server from adding files",
       "at": "2026-12-25T11:18:28+01:00"
-    },
-    {
-      "hash": "4d69bc7",
-      "title": "Explain private lookups on the site and in the README",
-      "at": "2026-12-25T11:17:25+01:00"
-    },
-    {
-      "hash": "f805004",
-      "title": "Open the home page with a stone that breaks in two",
-      "at": "2026-12-25T11:17:25+01:00"
-    },
-    {
-      "hash": "a6f8074",
-      "title": "Answer lookups without learning what was asked",
-      "at": "2026-12-25T11:17:25+01:00"
-    },
-    {
-      "hash": "a6d0761",
-      "title": "Link the site to the public repository",
-      "at": "2026-12-25T00:19:33+01:00"
     }
   ]
 }
