@@ -54,7 +54,7 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 | --- | --- |
 | See who holds a token and who just traded it | [Roots explorer](https://agate-preview.vercel.app/roots) |
 | Open one of the ten tokens trending this hour | [Projects](https://agate-preview.vercel.app/projects) |
-| Play a song on the stone and enter the ranking | [Play](https://agate-preview.vercel.app/play) |
+| Play a song on the stone and enter the ranking | The Play page, once this version is online |
 | See what is published about $AGATE so far | [Treasury](https://agate-preview.vercel.app/treasury) |
 | Know what Agate sees of a lookup, and what it does not | [`docs/private-lookups.md`](docs/private-lookups.md) |
 | Know how a transaction becomes a line | [Methodology](https://agate-preview.vercel.app/docs/methodology) |
