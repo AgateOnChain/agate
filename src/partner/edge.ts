@@ -1,18 +1,28 @@
 import { MAX_QUESTION, partnerFromEnv } from "./handle";
+import { partnerFromVault } from "./vault";
 
 /**
  * The partner for hosts that start a function for a web request instead of keeping a server running, such as
  * Supabase Edge Functions. Built by `npm run partner:edge`.
  *
- * Such a host stops the function when it is idle and starts it again for the next question. Opening the key
- * pair is the only thing done at the start, and every question of the same start shares it.
+ * Such a host stops the function when it is idle and starts it again for the next question. The key pair is
+ * opened once per start, and every question of the same start shares it. When that fails, the next question tries again.
  */
 declare const Deno: { serve(handler: (request: Request) => Promise<Response>): unknown };
 
-const partner = partnerFromEnv();
+// Supabase has no shared memory and gives that name to ordinary memory. The library for the envelope refuses
+// shared memory for a key and would then refuse every key.
+if (typeof SharedArrayBuffer !== "undefined" && new ArrayBuffer(0) instanceof SharedArrayBuffer) Object.assign(globalThis, { SharedArrayBuffer: undefined });
+
+let opening: ReturnType<typeof partnerFromEnv> | undefined;
+const partner = () =>
+  (opening ??= (process.env.PARTNER_SEED ? partnerFromEnv() : partnerFromVault()).catch((err) => {
+    opening = undefined;
+    throw err;
+  }));
 
 Deno.serve(async (request) => {
-  const { hello, handle } = await partner;
+  const { hello, handle } = await partner();
   if (request.method === "GET") return hello();
   // The gate of such a host may leave the length out. The partner then counts what arrives, after it has checked the caller.
   if (Number(request.headers.get("content-length")) > MAX_QUESTION) return new Response(null, { status: 413 });

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,7 @@ import { fingerprint, QUESTION_TYPE } from "@/lib/private/suite";
 import { note } from "@/lib/server/log";
 import { REQUEST_LIMITS } from "@/lib/server/respond";
 import { openPartner } from "@/partner/handle";
+import { partnerFromVault } from "@/partner/vault";
 import { POST } from "@/app/ask/route";
 
 /**
@@ -249,6 +251,28 @@ describe("the partner", () => {
     expect((await open.handle(new Request(PARTNER))).status).toBe(405);
     expect((await open.handle(new Request(PARTNER, { method: "POST", body: "{}" }))).status).toBe(415);
     expect((await open.handle(new Request(PARTNER, { method: "POST", headers: { "content-type": QUESTION_TYPE }, body: "nonsense" }))).status).toBe(422);
+  });
+
+  it("takes its key from the vault of its own project, and knows its token only as a hash", async () => {
+    const calls: Request[] = [];
+    let settings: unknown = { partner_seed: seed(3), partner_key_id: "4", partner_token_sha256: createHash("sha256").update("right").digest("hex") };
+    vi.stubEnv("SUPABASE_URL", "https://project.example");
+    vi.stubEnv("SUPABASE_SECRET_KEYS", JSON.stringify({ default: "project-key" }));
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      calls.push(new Request(url, init));
+      return settings ? Response.json(settings) : new Response(null, { status: 503 });
+    });
+    const partner = await partnerFromVault();
+    expect(calls.map((c) => [c.url, c.headers.get("apikey")])).toEqual([["https://project.example/rest/v1/rpc/partner_settings", "project-key"]]);
+    expect(partner.publicKey).toBe((await openPartner({ seed: seed(3), keyId: 4 })).publicKey);
+    const ask = async (token: string) => (await partner.handle(new Request(PARTNER, { method: "POST", headers: { authorization: `Bearer ${token}` } }))).status;
+    expect(await ask("wrong")).toBe(401);
+    expect(await ask("right")).toBe(415);
+
+    settings = null;
+    await expect(partnerFromVault()).rejects.toThrow("503");
+    vi.stubEnv("SUPABASE_SECRET_KEYS", "");
+    await expect(partnerFromVault()).rejects.toThrow("PARTNER_SEED");
   });
 
   it("keeps the question out of its log when reading fails", async () => {

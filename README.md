@@ -25,7 +25,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
   <img src="docs/images/private.jpg" width="100%" alt="A section of the home page: Your searches say more than your wallet does. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
 </p>
 
-> **Status: early preview.** Private lookups are in this repository since 25 December 2026. They need a partner on a second host, and the live preview does not have one yet: it answers lookups itself, sees who asks for what while it does, and [says so](https://agateonchain.vercel.app/docs/private-lookups). $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agateonchain.vercel.app/treasury) first.
+> **Status: early preview.** The live preview uses private lookups since 25 December 2026. Its partner runs on a second host and is, for now, run by Agate as well. The site [says](https://agateonchain.vercel.app/docs/private-lookups) what that protects from and what it does not. $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agateonchain.vercel.app/treasury) first.
 
 ## No server knows it was you
 
@@ -145,6 +145,7 @@ src/lib/          reading the chain, networks, holders, prices, treasury
 tests/            unit and property tests on recorded real transactions
 docs/             architecture, development, decisions, pictures
 public/brand/     logo, banner and profile picture
+supabase/         the partner's settings for a host of functions, and its key
 scripts/          starting both halves, the key, brand files and the build log
 CHANGELOG.md      what changed, day by day
 ```

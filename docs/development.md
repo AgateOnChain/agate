@@ -63,6 +63,6 @@ The home page shows the project's own commits. `npm run build-log` runs the test
 
 ## Hosting
 
-The two halves belong on two hosts. The site is an ordinary Next.js build, `npm run build` and `npx next start`. The partner is the file `dist/partner.mjs`. Put the settings into each host's own settings page. The preview is a Vercel project that is deployed by hand and is not connected to this repository.
+The two halves belong on two hosts. The site is an ordinary Next.js build, `npm run build` and `npx next start`. The partner is the file `dist/partner.mjs`, or a function on a host such as [Supabase](private-lookups.md#running-a-partner). Put the settings into each host's own settings page. The preview is a Vercel project that is deployed by hand and is not connected to this repository.
 
 Run Agate behind a proxy that sets the visitor's address itself. The request limit relies on it, as [SECURITY.md](../SECURITY.md) explains.

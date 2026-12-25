@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { KeyConfig, OHTTPServer } from "ohttp-ts";
 import { type Answer, ANSWER_SIZES, OVERHEAD, pack, QUESTION_SIZES, squeeze, unpack } from "@/lib/private/frame";
 import { ANSWER_TYPE, fingerprint, fromBase64, QUESTION_TYPE, suite, toBase64 } from "@/lib/private/suite";
@@ -20,6 +20,8 @@ export interface PartnerOptions {
   keyId?: number;
   /** When set, only a caller that sends it is answered. */
   token?: string;
+  /** The SHA-256 of that token in hex, for a partner that is not to know the token itself. */
+  tokenHash?: string;
   /** Replaced in tests. */
   answer?: (question: string, signal?: AbortSignal) => Promise<Answer>;
 }
@@ -27,9 +29,11 @@ export interface PartnerOptions {
 export const MAX_QUESTION = QUESTION_SIZES[QUESTION_SIZES.length - 1] + OVERHEAD;
 const refuse = (status: number) => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
-function allowed(request: Request, token: string): boolean {
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const wanted = Buffer.from(`Bearer ${token}`);
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+function allowed(request: Request, tokenHash: string): boolean {
+  const given = Buffer.from(sha256(/^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? ""));
+  const wanted = Buffer.from(tokenHash);
   return given.length === wanted.length && timingSafeEqual(given, wanted);
 }
 
@@ -41,7 +45,7 @@ export const partnerFromEnv = () =>
     token: process.env.PARTNER_TOKEN?.trim() || undefined,
   });
 
-export async function openPartner({ seed, keyId = 1, token, answer = answerQuestion }: PartnerOptions) {
+export async function openPartner({ seed, keyId = 1, token, tokenHash = token && sha256(token), answer = answerQuestion }: PartnerOptions) {
   const bytes = fromBase64(seed);
   if (bytes.length !== 32) throw new Error("PARTNER_SEED has to be 32 bytes in base64. `npm run partner:key` makes one.");
   const config = await KeyConfig.derive(suite(), bytes, keyId);
@@ -59,7 +63,7 @@ export async function openPartner({ seed, keyId = 1, token, answer = answerQuest
 
     async handle(request: Request): Promise<Response> {
       if (request.method !== "POST") return refuse(405);
-      if (token && !allowed(request, token)) return refuse(401);
+      if (tokenHash && !allowed(request, tokenHash)) return refuse(401);
       if (request.headers.get("content-type") !== QUESTION_TYPE) return refuse(415);
       const body = await request.arrayBuffer();
       if (body.byteLength > MAX_QUESTION) return refuse(413);

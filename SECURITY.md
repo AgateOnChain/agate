@@ -14,7 +14,7 @@ A useful report says what you did, what happened and what you expected, with the
 - Reading a provider key or any other server-side value from the browser, an API answer or an error message.
 - Reading a player's payout address in full, or changing or deleting an entry in the ranking without its key.
 - Connecting a player to a lookup.
-- Making the site or the partner contact a host other than each other, the configured RPC providers, GeckoTerminal and the database of the game.
+- Making the site or the partner contact a host other than each other, the configured RPC providers, GeckoTerminal, the database of the game and the vault that keeps the partner's key.
 - Making the partner pass on a request it was not built for, such as an RPC method of your choice, or getting around the request limit in a way the limits below do not already describe.
 - Script or markup that runs in a visitor's browser, for example through a token's name or symbol. Both are text a token's creator chose.
 - A page that loads anything from another origin, or tells another site which address someone looked up.

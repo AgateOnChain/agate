@@ -81,11 +81,22 @@ For a host that starts a function for every request there is a second build. Thi
 
 ```bash
 npm run partner:edge
-npx supabase functions deploy partner --project-ref …
-npx supabase secrets set --env-file .env.partner --project-ref …
+npx supabase link --project-ref …
+npx supabase db push
+npx supabase functions deploy partner --use-api
 ```
 
-`supabase/config.toml` switches off the host's own check of the caller, because the partner makes its own with `PARTNER_TOKEN`. `PARTNER_URL` is then `https://….supabase.co/functions/v1/partner`. A function that uses up its computing time is stopped by the host, so Agate passes a question on a second time when the partner answers with a server error.
+`db push` runs `supabase/migrations`. The project then makes the partner's key itself and keeps it in its [vault](https://supabase.com/docs/guides/database/vault), where only the partner reads it. Nobody has to make, copy or paste the secret. Open `https://….supabase.co/functions/v1/partner` to see the public half: it is the site's `NEXT_PUBLIC_PARTNER_KEY`, and the address is its `PARTNER_URL`.
+
+So that only your site may ask, give the vault the SHA-256 of the site's `PARTNER_TOKEN`. The partner compares hashes and never holds the token:
+
+```sql
+select vault.create_secret('<the SHA-256 in hex>', 'partner_token_sha256');
+```
+
+Without that entry the partner answers every caller. A `PARTNER_SEED` among the function's secrets wins over the vault, for a key you would rather make yourself.
+
+`supabase/config.toml` switches off the host's own check of the caller, because the partner makes its own. A function that uses up its computing time is stopped by the host, so Agate passes a question on a second time when the partner answers with a server error.
 
 Use a host other than the site's, and switch off request logs on both where the host allows it. The code writes none.
 
