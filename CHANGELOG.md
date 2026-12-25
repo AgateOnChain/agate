@@ -13,6 +13,8 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - The home page opens with a stone that breaks in two and shows who gets which half.
 - "What Agate saw" at the foot of every address and transaction shows the last sealed question, byte for byte.
 - A page about private lookups: who sees what, what stays visible and how to check it.
+- A copy of Agate without a partner can answer lookups itself. It has to be switched on, and its pages then say what the server sees instead of calling a lookup private.
+- Play is listed in the menu of the home page.
 
 ### Changed
 

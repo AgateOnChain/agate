@@ -9,6 +9,7 @@ import { CANDLE_PLANS } from "@/lib/market/candles";
 import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
+import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
 import { REQUEST_LIMITS } from "@/lib/server/respond";
 import { limits } from "@/lib/solana/fetch";
 import { shortAddress } from "@/lib/solana/format";
@@ -52,6 +53,9 @@ function span(ms: number): string {
   return s === 3600 ? "1 hour" : `${Math.round(s / 3600)} hours`;
 }
 
+/** Who reads Solana for this copy of Agate, at the start of a sentence. */
+const READER = OPEN_LOOKUPS ? "Agate's server" : "The partner";
+
 export default function Page() {
   const lim = limits();
   const labels = Object.entries(allBuiltInLabels()).sort((a, b) => a[1].kind.localeCompare(b[1].kind) || a[1].name.localeCompare(b[1].name));
@@ -76,12 +80,21 @@ export default function Page() {
       <div className={`${sheet.prose} ${reading.text}`}>
         <h2 id="providers">Where the data comes from</h2>
         <p>
-          Agate reads Solana mainnet through RPC nodes, the servers that answer questions about the chain. Your browser never talks to a node, and neither does Agate&apos;s own server. Your browser seals the question, Agate
-          passes it on unread, and a partner opens it and asks the node. <Link href="/docs/private-lookups">Private lookups</Link> explains why.
+          Agate reads Solana mainnet through RPC nodes, the servers that answer questions about the chain.{" "}
+          {OPEN_LOOKUPS ? (
+            <>
+              Your browser never talks to a node. It asks Agate&apos;s server, and that asks the node. <Link href="/docs/private-lookups">{LOOKUPS_LABEL}</Link> says what the server sees.
+            </>
+          ) : (
+            <>
+              Your browser never talks to a node, and neither does Agate&apos;s own server. Your browser seals the question, Agate passes it on unread, and a partner opens it and asks the node.{" "}
+              <Link href="/docs/private-lookups">{LOOKUPS_LABEL}</Link> explains why.
+            </>
+          )}
         </p>
-        <p>The partner asks in this order:</p>
+        <p>{READER} asks in this order:</p>
         <ul>
-          <li>Helius, when it has a key for it. The key never leaves the partner.</li>
+          <li>Helius, when it has a key for it. The key never leaves {OPEN_LOOKUPS ? "the server" : "the partner"}.</li>
           <li>An RPC endpoint of its own choice, when one is set.</li>
           <li>The public endpoints api.mainnet-beta.solana.com and solana-rpc.publicnode.com, unless they are switched off.</li>
         </ul>
@@ -98,7 +111,7 @@ export default function Page() {
           <a href={TRENDING_SOURCE.url} target="_blank" rel="noopener noreferrer">
             {TRENDING_SOURCE.name}
           </a>
-          . Agate&apos;s server asks for the list and the partner for a price history, so your browser still talks to Agate only.
+          . {OPEN_LOOKUPS ? "Agate's server asks for both" : "Agate's server asks for the list and the partner for a price history"}, so your browser still talks to Agate only.
         </p>
         <p>
           <strong>These figures are a third party&apos;s, not a reading of the chain.</strong> That is why none of them is shown in green, why each names its source and the time it was read, and why a place on the list
@@ -155,7 +168,7 @@ export default function Page() {
           open shown to the last close, and it says so next to the number.
         </p>
         <p>
-          A history is read when its section comes near your screen, not when the page opens, and the partner keeps it for {span(PRICE_FRESH_MS)}. If the source cannot be read, the last history stays up for at most{" "}
+          A history is read when its section comes near your screen, not when the page opens, and {OPEN_LOOKUPS ? "Agate's server" : "the partner"} keeps it for {span(PRICE_FRESH_MS)}. If the source cannot be read, the last history stays up for at most{" "}
           {span(PRICE_KEEP_MS)}, with the time it was read. A token for which the source lists no pool gets a sentence that says so and no chart, and the source is asked about it again after {span(PRICE_NONE_MS)}.
         </p>
 
@@ -231,7 +244,7 @@ export default function Page() {
           </table>
         </div>
         <p>
-          The partner also keeps a finished answer in its memory and gives it to whoever asks the same next, for between 15 seconds and one hour, depending on how quickly that kind of data changes. The newest transactions of
+          {READER} also keeps a finished answer in its memory and gives it to whoever asks the same next, for between 15 seconds and one hour, depending on how quickly that kind of data changes. The newest transactions of
           an address are kept for 15 seconds at most. The list of trending tokens can come from the hosting network&apos;s shared cache as well. Explorer pages show the time of their last read.
         </p>
 
@@ -257,7 +270,8 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can ask {REQUEST_LIMITS.ask} sealed questions and request the trending list {REQUEST_LIMITS.trending} times per minute. Agate cannot tell what a question is about, so all of them count the same. The game has limits of its own: {REQUEST_LIMITS.play} requests that hand in or change something and {REQUEST_LIMITS.board} looks at the ranking per minute.
+          One connection can ask {REQUEST_LIMITS.ask} {OPEN_LOOKUPS ? "" : "sealed "}questions and request the trending list {REQUEST_LIMITS.trending} times per minute.{" "}
+          {OPEN_LOOKUPS ? "All questions count the same." : "Agate cannot tell what a question is about, so all of them count the same."} The game has limits of its own: {REQUEST_LIMITS.play} requests that hand in or change something and {REQUEST_LIMITS.board} looks at the ranking per minute.
           The count is held in the server&apos;s memory only and is removed once its minute has passed.{" "}
           <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>

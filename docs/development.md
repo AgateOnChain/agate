@@ -21,11 +21,12 @@ Agate runs without any of these. The public Solana endpoints it then uses are sl
 | `SOLANA_RPC_URL` | partner | Any other Solana mainnet JSON-RPC URL |
 | `AGATE_DISABLE_PUBLIC_RPC` | partner | Set to `1` to stop falling back to public endpoints |
 | `AGATE_SITE_URL` | site | Public address of the site once it has its own domain |
+| `NEXT_PUBLIC_OPEN_LOOKUPS` | site | Set to `1` when building a copy without a partner, so that it answers lookups itself and [says so](private-lookups.md#a-copy-without-a-partner) |
 | `AGATE_ALLOW_INDEXING` | site | Set to `1` to let search engines list the site. Without it every answer asks them not to |
 
 The settings that join the two halves are listed under [private lookups](private-lookups.md#running-a-partner). `npm run partner:key` writes them for a copy on your own machine.
 
-Only `NEXT_PUBLIC_PARTNER_KEY` reaches the browser. It locks and cannot open. Never give another setting that prefix, and never commit `.env.local` or `.env.partner`.
+Only `NEXT_PUBLIC_PARTNER_KEY` and `NEXT_PUBLIC_OPEN_LOOKUPS` reach the browser. The first locks and cannot open, the second is a switch. Never give another setting that prefix, and never commit `.env.local` or `.env.partner`.
 
 ## Commands
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WORDMARK } from "@/lib/agate/wordmark";
+import { LOOKUPS_LABEL } from "@/lib/private/mode";
 import { officialPlaces } from "@/lib/registry/official";
 import { Wordmark } from "./Emblem";
 import styles from "./Footer.module.css";
@@ -27,7 +28,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     title: "Resources",
     links: [
       { href: "/docs", label: "Docs" },
-      { href: "/docs/private-lookups", label: "Private lookups" },
+      { href: "/docs/private-lookups", label: LOOKUPS_LABEL },
       { href: "/docs/methodology", label: "Methodology" },
       { href: "/docs/data-sources", label: "Data sources" },
       { href: "/docs/faq", label: "FAQ" },

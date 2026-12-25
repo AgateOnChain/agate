@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
+import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
 
 export const metadata: Metadata = {
   title: "Docs",
@@ -9,7 +10,13 @@ export const metadata: Metadata = {
 };
 
 const PAGES: { href: string; name: string; text: string }[] = [
-  { href: "/docs/private-lookups", name: "Private lookups", text: "How Agate answers without learning what you looked up, what that does not hide, and how to check it." },
+  {
+    href: "/docs/private-lookups",
+    name: LOOKUPS_LABEL,
+    text: OPEN_LOOKUPS
+      ? "What Agate's server sees when you look something up, what it keeps, and how to check it."
+      : "How Agate answers without learning what you looked up, what that does not hide, and how to check it.",
+  },
   { href: "/docs/methodology", name: "Methodology", text: "How a transaction becomes a line in the network, and what Agate will not conclude from it." },
   { href: "/docs/data-sources", name: "Data sources", text: "Which servers the data comes from, how fresh it is and which limits apply." },
   { href: "/docs/faq", name: "FAQ", text: "Short answers on wallets, missing transfers, prices and the token." },

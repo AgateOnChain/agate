@@ -1,7 +1,9 @@
 "use client";
 
 import type { Answer } from "@/lib/private/frame";
+import { OPEN_LOOKUPS } from "@/lib/private/mode";
 import type { ApiError } from "@/lib/solana/types";
+import { askOpenly } from "./open";
 
 export class ApiFailure extends Error {
   code: ApiError["error"]["code"];
@@ -23,12 +25,15 @@ const wait = (ms: number, signal?: AbortSignal) =>
     });
   });
 
-/** The routes that are asked openly, because the question is the same for every visitor. Everything else is encrypted. */
+/** The routes with an address of their own, because the question is the same for every visitor. Everything else goes to `/ask`, sealed unless this copy answers itself. */
 const OPEN = new Set(["/api/trending"]);
 
 async function send(url: string, signal?: AbortSignal): Promise<Answer> {
-  // Loaded with the first question, so a page that asks none does not carry the encryption.
-  if (!OPEN.has(url)) return (await import("./private")).askPrivately(url, signal);
+  if (!OPEN.has(url)) {
+    if (OPEN_LOOKUPS) return askOpenly(url, signal);
+    // Loaded with the first question, so a page that asks none does not carry the encryption.
+    return (await import("./private")).askPrivately(url, signal);
+  }
   const res = await fetch(url, { signal, headers: { accept: "application/json" } });
   return { status: res.status, body: await res.json().catch(() => null) };
 }

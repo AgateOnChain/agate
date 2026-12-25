@@ -17,6 +17,7 @@ import { LIVE } from "@/lib/graph/live";
 import { ROOTS_ILLUSTRATION } from "@/lib/home/illustration";
 import { readingFrom } from "@/lib/home/recorded";
 import { TRENDING_LIMIT } from "@/lib/market/trending";
+import { OPEN_LOOKUPS } from "@/lib/private/mode";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
 import styles from "./page.module.css";
 
@@ -74,11 +75,25 @@ export default function Home() {
   return (
     <>
       <div className={styles.top}>
-        <div className={`page ${styles.hero}`}>
-          <SplitStone>
-            <SearchBox variant="hero" />
-          </SplitStone>
-        </div>
+        {OPEN_LOOKUPS ? (
+          <header className={`page ${styles.plainHero}`}>
+            <h1 className="t-hero">
+              Follow the roots.
+              <br />
+              See where value flows.
+            </h1>
+            <div>
+              <p>Paste a Solana token and see who holds it, how clean its largest wallets look and who just traded it.</p>
+              <SearchBox variant="hero" />
+            </div>
+          </header>
+        ) : (
+          <div className={`page ${styles.hero}`}>
+            <SplitStone>
+              <SearchBox variant="hero" />
+            </SplitStone>
+          </div>
+        )}
 
         <div className={`page ${styles.bento}`}>
           <section className={`${tiles.tile} ${tiles.brown} ${styles.stone}`}>
@@ -153,36 +168,7 @@ export default function Home() {
         </div>
       </div>
 
-      <section className={`page ${styles.section}`} aria-labelledby="private-title">
-        <header className={tiles.head}>
-          <h2 id="private-title" className="t-section">
-            Your searches say more
-            <br />
-            than your wallet does.
-          </h2>
-          <p className={tiles.note}>Whoever looks up the same small wallet every morning probably owns it. That is how a search gives away a name.</p>
-        </header>
-        <div className={styles.private}>
-          <div className={`${tiles.tile} ${tiles.deep} ${styles.sealed}`}>
-            <h3 className="t-product">This is all Agate gets</h3>
-            <p>A question about one wallet, sealed in your browser. The same question never looks the same twice.</p>
-            <SealedExample question="/api/account/11111111111111111111111111111111" />
-          </div>
-          <div className={`paper ${tiles.tile}`}>
-            <h3 className="t-product">Two halves, two servers</h3>
-            <p>Agate knows that someone asked. Its partner knows what was asked. To put the two together, someone would need both.</p>
-          </div>
-          <div className={`${tiles.tile} ${tiles.sand}`}>
-            <h3 className="t-product">It hides your looking, not your trading</h3>
-            <p>Everything a wallet does on Solana stays public. What disappears is the trace of who looked at it.</p>
-            <p className={styles.actions}>
-              <Link className="btn btn-primary" href="/docs/private-lookups">
-                What it does not hide
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
+      {OPEN_LOOKUPS ? <OpenLookups /> : <PrivateLookups />}
 
       <section className={`page ${styles.section}`} aria-labelledby="token-title">
         <header className={tiles.head}>
@@ -334,5 +320,76 @@ export default function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** What a private lookup is, for a copy of Agate that has a partner. */
+function PrivateLookups() {
+  return (
+    <section className={`page ${styles.section}`} aria-labelledby="private-title">
+      <header className={tiles.head}>
+        <h2 id="private-title" className="t-section">
+          Your searches say more
+          <br />
+          than your wallet does.
+        </h2>
+        <p className={tiles.note}>Whoever looks up the same small wallet every morning probably owns it. That is how a search gives away a name.</p>
+      </header>
+      <div className={styles.private}>
+        <div className={`${tiles.tile} ${tiles.deep} ${styles.sealed}`}>
+          <h3 className="t-product">This is all Agate gets</h3>
+          <p>A question about one wallet, sealed in your browser. The same question never looks the same twice.</p>
+          <SealedExample question="/api/account/11111111111111111111111111111111" />
+        </div>
+        <div className={`paper ${tiles.tile}`}>
+          <h3 className="t-product">Two halves, two servers</h3>
+          <p>Agate knows that someone asked. Its partner knows what was asked. To put the two together, someone would need both.</p>
+        </div>
+        <div className={`${tiles.tile} ${tiles.sand}`}>
+          <h3 className="t-product">It hides your looking, not your trading</h3>
+          <p>Everything a wallet does on Solana stays public. What disappears is the trace of who looked at it.</p>
+          <p className={styles.actions}>
+            <Link className="btn btn-primary" href="/docs/private-lookups">
+              What it does not hide
+            </Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** What happens to a search on a copy of Agate that answers it itself. It promises no more than that copy keeps. */
+function OpenLookups() {
+  return (
+    <section className={`page ${styles.section}`} aria-labelledby="searches-title">
+      <header className={tiles.head}>
+        <h2 id="searches-title" className="t-section">
+          No account.
+          <br />
+          No list of your searches.
+        </h2>
+        <p className={tiles.note}>Agate reads Solana for you and writes down neither who asked nor what for.</p>
+      </header>
+      <div className={styles.kept}>
+        <div className={`${tiles.tile} ${tiles.deep}`}>
+          <h3 className="t-product">Not in the address</h3>
+          <p>What you look up stands behind the # in the address bar. Browsers keep that part to themselves and send it to no server.</p>
+        </div>
+        <div className={`paper ${tiles.tile}`}>
+          <h3 className="t-product">Not in a log</h3>
+          <p>Agate&apos;s server fetches the answer and forgets who asked. Its code writes no search into a log. Recent searches stay in your own browser.</p>
+        </div>
+        <div className={`${tiles.tile} ${tiles.sand}`}>
+          <h3 className="t-product">Not hidden from Agate yet</h3>
+          <p>While it answers, the server sees both you and your question. Splitting the two between two servers is built, but not switched on here.</p>
+          <p className={styles.actions}>
+            <Link className="btn btn-primary" href="/docs/private-lookups">
+              What Agate sees
+            </Link>
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

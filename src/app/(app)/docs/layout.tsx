@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import styles from "@/components/Reading.module.css";
 import { SideNav, SideNavList, type SideLink } from "@/components/SideNav";
+import { LOOKUPS_LABEL } from "@/lib/private/mode";
 
 const LINKS: SideLink[] = [
   { href: "/docs", label: "Overview" },
-  { href: "/docs/private-lookups", label: "Private lookups" },
+  { href: "/docs/private-lookups", label: LOOKUPS_LABEL },
   { href: "/docs/methodology", label: "Methodology" },
   { href: "/docs/data-sources", label: "Data sources" },
   { href: "/docs/faq", label: "FAQ" },

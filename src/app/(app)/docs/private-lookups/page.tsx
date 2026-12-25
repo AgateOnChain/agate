@@ -3,12 +3,16 @@ import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import { SealedExample } from "@/components/Sealed";
 import sheet from "@/components/Sheet.module.css";
+import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
 import { fingerprint } from "@/lib/private/suite";
 import { partnerOperator } from "@/lib/site";
+import { OpenLookups } from "./OpenLookups";
 
 export const metadata: Metadata = {
-  title: "Private lookups",
-  description: "How Agate answers a lookup without learning what was looked up: who sees which half, what it does not hide and how to check it.",
+  title: LOOKUPS_LABEL,
+  description: OPEN_LOOKUPS
+    ? "What Agate's server sees when you look something up, what it keeps, what it does not hide and how to check it."
+    : "How Agate answers a lookup without learning what was looked up: who sees which half, what it does not hide and how to check it.",
 };
 
 const CONTENTS: [string, string][] = [
@@ -33,7 +37,11 @@ async function keyFingerprint(): Promise<string | null> {
   return key ? fingerprint(key) : null;
 }
 
-export default async function Page() {
+export default function Page() {
+  return OPEN_LOOKUPS ? <OpenLookups /> : <PrivateLookups />;
+}
+
+async function PrivateLookups() {
   const operator = partnerOperator();
   const print = await keyFingerprint();
 

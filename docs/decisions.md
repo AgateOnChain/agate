@@ -166,6 +166,8 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Oblivious HTTP, not a scheme of our own.** The standard fits exactly: one server that knows the sender, another that knows the content. Its envelope and its algorithms are taken as they are. P-256 was chosen over X25519 because older browsers have it built in as well, so the page brings no cryptography of its own.
 
+**A copy without a partner says that it is one.** Splitting a lookup takes a second server that somebody else can be asked to run. Until there is one, a public copy can answer by itself, but only when it was built to, and then every page that speaks of privacy says what that copy really does. A promise that depends on a setting has to change with it.
+
 **What is looked up stands behind the `#`.** Sealing the question is worth nothing while the page's own address names the wallet. A browser never sends the part behind the `#`, so the server is asked for the same page every time. The price is that such a page cannot be prepared on the server and that a link preview cannot name the wallet.
 
 **The partner counts by kind of question, Agate by connection.** Neither can do the other's part: the partner is not told who asks, and Agate cannot see what is asked. A question that costs a provider a lot, such as the largest accounts of a token, has a lower ceiling for everybody together.

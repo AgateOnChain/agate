@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
+import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
 import { officialPlaces } from "@/lib/registry/official";
 
@@ -34,10 +35,15 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
       },
       {
         q: "Can Agate see what I look up?",
-        a: (
+        a: OPEN_LOOKUPS ? (
+          <p>
+            Yes, while it answers. Agate&apos;s server reads Solana for you, so for that moment it has your connection and your question together. It writes neither into a log, and what you look up is not part of the
+            page&apos;s address. <Link href="/docs/private-lookups">{LOOKUPS_LABEL}</Link> says what is kept and what is not.
+          </p>
+        ) : (
           <p>
             No. Your browser encrypts the question for a partner. Agate sees that someone asked and passes the sealed question on. The partner sees the question and is not told who asked.{" "}
-            <Link href="/docs/private-lookups">Private lookups</Link> explains how that works and what it does not hide.
+            <Link href="/docs/private-lookups">{LOOKUPS_LABEL}</Link> explains how that works and what it does not hide.
           </p>
         ),
       },

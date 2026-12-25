@@ -40,7 +40,7 @@ This is Oblivious HTTP, [RFC 9458](https://www.rfc-editor.org/rfc/rfc9458), with
 | Agate passes on the sealed bytes and one header. No IP address, browser, cookie or referrer goes with them. | `src/app/ask/route.ts` | `tests/private.test.ts` |
 | Questions are filled up to 512, 2,048 or 8,192 bytes. Answers are compressed and filled up to one of five sizes. | `src/lib/private/frame.ts` | `tests/private.test.ts` |
 | Addresses are taken out of everything the server or the partner writes into a log. | `src/lib/server/log.ts` | `tests/private.test.ts` |
-| Without a partner Agate answers no lookup. It never falls back to asking in the open. | `src/lib/client/private.ts`, `src/app/ask/route.ts` | `tests/private.test.ts` |
+| A copy that lost its partner answers no lookup. It never falls back to asking in the open. | `src/lib/client/private.ts`, `src/app/ask/route.ts` | `tests/private.test.ts` |
 
 ## What it does not hide
 
@@ -78,3 +78,9 @@ PARTNER_SEED=… PARTNER_TOKEN=… node dist/partner.mjs
 | `AGATE_PARTNER_OPERATOR` | site, when it is built | Who runs the partner, as the pages name them |
 
 Use a host other than the site's, and switch off request logs on both where the host allows it. The code writes none.
+
+## A copy without a partner
+
+A copy built with `NEXT_PUBLIC_OPEN_LOOKUPS=1` and without a partner's key answers lookups itself. Its server sees who asks and what is asked, so such a copy is not private and its pages do not say it is: the home page, the page about searches, the privacy text and the description of the site change with the setting. Three things stay as they are. What is looked up stands behind the `#`, the question travels inside the request and not in its address, and the code writes no search into a log.
+
+It has to be switched on. A copy that was meant to be private never turns into one of these by losing a setting, and `tests/open-lookups.test.ts` holds that. What the table lists for reading Solana is then set on the site.

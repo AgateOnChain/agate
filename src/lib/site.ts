@@ -1,3 +1,5 @@
+import { OPEN_LOOKUPS } from "@/lib/private/mode";
+
 /**
  * Facts about this deployment that pages print. Nothing here is a guess:
  * each value is either written down by hand with its date or read from the
@@ -46,8 +48,9 @@ export function siteOrigin(): string {
 }
 
 /** One sentence on what Agate is, for search results and link previews. */
-export const SITE_DESCRIPTION =
-  "Look up any Solana wallet or token without anyone learning that it was you. Agate shows who holds it, who traded it and where value went, with the evidence for every line.";
+export const SITE_DESCRIPTION = OPEN_LOOKUPS
+  ? "See who holds a Solana token, how clean its largest wallets look, who just traded it and where value went, with the evidence for every line. No account and no wallet connection."
+  : "Look up any Solana wallet or token without anyone learning that it was you. Agate shows who holds it, who traded it and where value went, with the evidence for every line.";
 
 /**
  * What still has to be settled before the legal texts can apply. The founder decides these,
