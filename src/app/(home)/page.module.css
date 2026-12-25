@@ -53,13 +53,22 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(276px, auto));
+  grid-template-rows: minmax(330px, auto) repeat(3, minmax(276px, auto));
   gap: var(--gap-tile);
 }
 
-.stone {
+.play {
   grid-column: span 7;
-  grid-row: span 2;
+}
+
+.wallet {
+  grid-column: span 5;
+}
+
+/* On the right, so that it does not stand under the stone of the game. */
+.stone {
+  grid-column: 6 / -1;
+  grid-row: 2 / span 2;
 }
 
 .holders,
@@ -349,9 +358,12 @@
 
   .stone {
     grid-column: 1 / -1;
+    grid-row: auto;
     min-height: 500px;
   }
 
+  .play,
+  .wallet,
   .holders,
   .live,
   .ten,

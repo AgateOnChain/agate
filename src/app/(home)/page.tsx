@@ -6,6 +6,7 @@ import { Round, Shares, Stones, Trace, Trades } from "@/components/home/Motifs";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
 import { SplitStone } from "@/components/home/SplitStone";
+import { PlayTile, WalletTile } from "@/components/home/Start";
 import { TokenFigure } from "@/components/home/TokenFigure";
 import { TrendingRows } from "@/components/projects/TrendingRows";
 import { SealedExample } from "@/components/Sealed";
@@ -83,7 +84,7 @@ export default function Home() {
               See where value flows.
             </h1>
             <div>
-              <p>Paste a Solana token and see who holds it, how clean its largest wallets look and who just traded it.</p>
+              <p>Paste a wallet to see where its value went, or a token to see who holds it and how clean those wallets look.</p>
               <SearchBox variant="hero" />
             </div>
           </header>
@@ -96,6 +97,9 @@ export default function Home() {
         )}
 
         <div className={`page ${styles.bento}`}>
+          <PlayTile className={styles.play} />
+          <WalletTile className={styles.wallet} />
+
           <section className={`${tiles.tile} ${tiles.brown} ${styles.stone}`}>
             <div className={styles.cut}>
               <CutStone />

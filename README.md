@@ -119,7 +119,7 @@ The Play page is a game: hit the stone in time, play the melody, and it opens la
 The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
 
 <p align="center">
-  <img src="docs/images/home.jpg" width="49%" alt="Tiles on the home page: a cut stone, the 40 largest accounts of a token and the 20 seconds between two looks at the chain.">
+  <img src="docs/images/home.jpg" width="49%" alt="Tiles on the home page: the game on its rough stone, a wallet with what came in and what went out, the 40 largest accounts of a token and a cut stone.">
   <img src="docs/images/treasury.jpg" width="49%" alt="The treasury page before launch: the route creator fees will take, drawn as dotted lines because nothing has moved yet.">
 </p>
 <p align="center"><sub>The home page, and the treasury page before the launch.</sub></p>

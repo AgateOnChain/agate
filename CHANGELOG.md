@@ -16,6 +16,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - A page about private lookups: who sees what, what stays visible and how to check it.
 - A copy of Agate without a partner can answer lookups itself. It has to be switched on, and its pages then say what the server sees instead of calling a lookup private.
 - Play is listed in the menu of the home page.
+- The home page opens with two tiles, the game and a wallet to track, before anything is scrolled.
 
 ### Changed
 
