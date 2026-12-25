@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
@@ -18,6 +18,7 @@ import {
   storedKeys,
   type SavedItem,
 } from "@/lib/client/storage";
+import { lookHref } from "@/lib/look";
 import { shortAddress } from "@/lib/solana/format";
 import styles from "./StoragePreferences.module.css";
 
@@ -107,7 +108,7 @@ export function StoragePreferences() {
                 <ul className={styles.items}>
                   {recent.map((r) => (
                     <li key={r.id}>
-                      <Link href={r.kind === "signature" ? `/tx/${r.id}` : `/roots/${r.id}`}>
+                      <Link href={lookHref(r.id, r.kind)}>
                         {r.label ? <span>{r.label}</span> : null}
                         <span className="exact">{shortAddress(r.id, 6, 6)}</span>
                       </Link>

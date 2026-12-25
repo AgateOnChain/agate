@@ -1,7 +1,6 @@
-import type { NextRequest } from "next/server";
 import { getLaunch, type LaunchReading } from "@/lib/solana/launch";
 import { isSolanaAddress } from "@/lib/solana/validate";
-import { fail, failFrom, guard, ok } from "@/lib/server/respond";
+import { fail, failFrom, ok } from "@/lib/server/respond";
 
 export type LaunchResponse = LaunchReading & { fetchedAt: number };
 
@@ -10,10 +9,7 @@ export type LaunchResponse = LaunchReading & { fetchedAt: number };
  * Reaching the oldest block of an account means reading its whole list of
  * signatures, so this route has a request budget of its own.
  */
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/token/[mint]/launch">) {
-  const limited = guard(request, "launch");
-  if (limited) return limited;
-  const { mint } = await ctx.params;
+export async function GET(request: Request, { mint }: { mint: string }) {
   if (!isSolanaAddress(mint)) return fail("INVALID_INPUT", "This is not a valid Solana address.");
 
   try {

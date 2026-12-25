@@ -6,9 +6,12 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/dev.mjs start",
+    "partner": "npm run partner:build && node --env-file=.env.partner dist/partner.mjs",
+    "partner:key": "node scripts/partner-key.mjs",
+    "partner:build": "esbuild src/partner/server.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --outfile=dist/partner.mjs --log-level=warning",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
@@ -18,7 +21,9 @@
   },
   "dependencies": {
     "@solana/kit": "^8.7.0",
+    "hpke": "^1.1.10",
     "next": "16.5.3",
+    "ohttp-ts": "^1.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1"
@@ -27,6 +32,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "fast-check": "^5.0.1",

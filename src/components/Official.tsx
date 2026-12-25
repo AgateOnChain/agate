@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
 import { officialPlaces } from "@/lib/registry/official";
 import { shortAddress } from "@/lib/solana/format";

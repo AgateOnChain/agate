@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { LaunchResponse } from "@/app/api/token/[mint]/launch/route";
+import type { LaunchResponse } from "@/partner/routes/launch";
 import { getJson } from "@/lib/client/api";
 
 export interface LaunchState {

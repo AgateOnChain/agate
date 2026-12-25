@@ -3,6 +3,7 @@ import { RateLimiter } from "../cache";
 import { NotFoundError } from "../solana/fetch";
 import { RpcError } from "../solana/rpc";
 import type { ApiError } from "../solana/types";
+import { note } from "./log";
 
 type Code = ApiError["error"]["code"];
 
@@ -31,12 +32,12 @@ export function failFrom(err: unknown): Response {
   if (err instanceof NotFoundError) return fail("NOT_FOUND", err.message);
   if (err instanceof RpcError) {
     // The provider's own words go to the log. The visitor gets the message written for them.
-    if (err.detail && err.code !== "PROVIDER_LIMIT") console.warn("[api] provider:", err.detail);
+    if (err.detail && err.code !== "PROVIDER_LIMIT") note("warn", "[api] provider:", err.detail);
     return fail(err.code, err.message, err.retryAfter);
   }
   // The visitor left or started another search: nothing to report.
   if (err instanceof Error && (err.name === "AbortError" || err.name === "ResponseAborted")) return fail("TIMEOUT", "The request was cancelled.");
-  console.error("[api] unexpected error", err);
+  note("error", "[api] unexpected error", err);
   return fail("PROVIDER_ERROR", "Something went wrong while reading from Solana.");
 }
 
@@ -58,20 +59,15 @@ function clientKey(request: Request): string {
   return forwarded.split(",")[0].trim() || "local";
 }
 
-/** Requests one connection may make per minute, by kind. The data sources page prints these. */
-export const REQUEST_LIMITS = { account: 60, activity: 45, token: 30, holders: 12, tx: 90, launch: 8, trending: 20, price: 20 } as const;
+/**
+ * Requests one connection may make per minute. Agate cannot read a question, so every question counts the same.
+ * The data sources page prints these.
+ */
+export const REQUEST_LIMITS = { ask: 180, trending: 20 } as const;
 
 const limiters = {
-  account: new RateLimiter(REQUEST_LIMITS.account, 60_000),
-  activity: new RateLimiter(REQUEST_LIMITS.activity, 60_000),
-  token: new RateLimiter(REQUEST_LIMITS.token, 60_000),
-  // Without a keyed provider this reads every account of a token.
-  holders: new RateLimiter(REQUEST_LIMITS.holders, 60_000),
-  tx: new RateLimiter(REQUEST_LIMITS.tx, 60_000),
-  // One reading of a creation block walks a long list of signatures: a dozen provider requests or more.
-  launch: new RateLimiter(REQUEST_LIMITS.launch, 60_000),
+  ask: new RateLimiter(REQUEST_LIMITS.ask, 60_000),
   trending: new RateLimiter(REQUEST_LIMITS.trending, 60_000),
-  price: new RateLimiter(REQUEST_LIMITS.price, 60_000),
 };
 
 /** Per-client request budget. Returns a 429 response when it is used up. */

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/Link";
+import { rootsHref } from "@/lib/look";
 import { shortAddress } from "@/lib/solana/format";
 import type { KnownLabel, MintRule } from "@/lib/solana/types";
 import styles from "./Token.module.css";
@@ -46,7 +47,7 @@ export function TokenRules({ rules, labels = {} }: { rules: MintRule[]; labels?:
                   <div key={h.role}>
                     <dt>{h.role}</dt>
                     <dd>
-                      <Link href={`/roots/${h.address}`} className="link">
+                      <Link href={rootsHref(h.address)} className="link">
                         {labels[h.address]?.name ?? <span className="exact">{shortAddress(h.address, 6, 6)}</span>}
                       </Link>
                     </dd>

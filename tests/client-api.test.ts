@@ -34,7 +34,7 @@ describe("getJson", () => {
 
   it("turns a route's error into a failure with its code, its sentence and its pause", async () => {
     serve(answer({ error: { code: "RATE_LIMITED", message: "Too many requests.", retryAfter: 12 } }, 429));
-    const err = (await getJson("/api/x").catch((e: unknown) => e)) as ApiFailure;
+    const err = (await getJson("/api/trending").catch((e: unknown) => e)) as ApiFailure;
     expect(err).toBeInstanceOf(ApiFailure);
     expect({ code: err.code, message: err.message, retryAfter: err.retryAfter }).toEqual({ code: "RATE_LIMITED", message: "Too many requests.", retryAfter: 12 });
     expect(calls).toHaveLength(1);
@@ -42,14 +42,14 @@ describe("getJson", () => {
 
   it("speaks for itself when the error has no readable body or the network is gone", async () => {
     serve(new Response("<html>502</html>", { status: 502 }));
-    await expect(getJson("/api/x")).rejects.toThrow("The request failed with status 502.");
+    await expect(getJson("/api/trending")).rejects.toThrow("The request failed with status 502.");
     serve(new TypeError("fetch failed"));
-    await expect(getJson("/api/x")).rejects.toThrow(/connection to Agate was interrupted/);
+    await expect(getJson("/api/trending")).rejects.toThrow(/connection to Agate was interrupted/);
   });
 
   it("asks a busy provider twice more by itself, after the pause the server names and then twice that", async () => {
     serve(busy(2), busy(2), answer({ ok: true }));
-    const result = getJson("/api/x");
+    const result = getJson("/api/trending");
     await vi.advanceTimersByTimeAsync(1999);
     expect(calls).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -63,14 +63,14 @@ describe("getJson", () => {
 
   it("waits three seconds when the server names no pause, and never more than eight for the first repeat", async () => {
     serve(busy(), answer({ ok: true }));
-    const unnamed = getJson("/api/x");
+    const unnamed = getJson("/api/trending");
     await vi.advanceTimersByTimeAsync(2999);
     expect(calls).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(await unnamed).toEqual({ ok: true });
 
     serve(busy(40), answer({ ok: true }));
-    const long = getJson("/api/x");
+    const long = getJson("/api/trending");
     await vi.advanceTimersByTimeAsync(7999);
     expect(calls).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -79,7 +79,7 @@ describe("getJson", () => {
 
   it("does not call a request the page itself gave up a broken connection", async () => {
     serve(new DOMException("The operation was aborted.", "AbortError"));
-    const err = (await getJson("/api/x").catch((e: unknown) => e)) as Error;
+    const err = (await getJson("/api/trending").catch((e: unknown) => e)) as Error;
     expect(err.name).toBe("AbortError");
     expect(err).not.toBeInstanceOf(ApiFailure);
   });
@@ -87,7 +87,7 @@ describe("getJson", () => {
   it("stops waiting when the page gives up the request", async () => {
     serve(busy(5), answer({ ok: true }));
     const stop = new AbortController();
-    const result = getJson("/api/x", stop.signal).catch((e: unknown) => e);
+    const result = getJson("/api/trending", stop.signal).catch((e: unknown) => e);
     await vi.advanceTimersByTimeAsync(1000);
     stop.abort();
     expect(((await result) as Error).name).toBe("AbortError");
@@ -97,7 +97,7 @@ describe("getJson", () => {
 
   it("gives up after the second repeat", async () => {
     serve(busy(1), busy(1), busy(1));
-    const result = getJson("/api/x").catch((e: unknown) => e);
+    const result = getJson("/api/trending").catch((e: unknown) => e);
     await vi.advanceTimersByTimeAsync(3000);
     expect(await result).toBeInstanceOf(ApiFailure);
     expect(calls).toHaveLength(3);
@@ -105,7 +105,7 @@ describe("getJson", () => {
 
   it("does not repeat at all for a caller that handles the waiting itself", async () => {
     serve(busy(40));
-    const err = (await getJson("/api/x", undefined, 0).catch((e: unknown) => e)) as ApiFailure;
+    const err = (await getJson("/api/trending", undefined, 0).catch((e: unknown) => e)) as ApiFailure;
     expect(err).toBeInstanceOf(ApiFailure);
     expect(err.code).toBe("PROVIDER_LIMIT");
     expect(err.retryAfter).toBe(40);

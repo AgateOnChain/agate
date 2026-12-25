@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useOpen } from "@/lib/client/look";
 import { useMedia } from "@/lib/client/media";
 import { addRecent, getRecent, onStorage, type SavedItem } from "@/lib/client/storage";
+import { lookHref } from "@/lib/look";
 import type { TrendingToken } from "@/lib/market/trending";
 import { matchTrending } from "@/lib/market/view";
 import { projectByMint } from "@/lib/registry/projects";
@@ -38,13 +39,9 @@ const trendingOption = (t: TrendingToken): Option => ({
   key: "t" + t.mint,
   title: t.name,
   hint: `${t.symbol}, ${shortAddress(t.mint)}`,
-  href: hrefFor(t.mint, "address"),
+  href: lookHref(t.mint, "address"),
   save: { id: t.mint, kind: "address", label: t.name },
 });
-
-export function hrefFor(id: string, kind: "address" | "signature"): string {
-  return kind === "signature" ? `/tx/${id}` : `/roots/${id}`;
-}
 
 interface Props {
   variant?: "hero" | "nav" | "page";
@@ -55,7 +52,7 @@ interface Props {
 }
 
 export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }: Props) {
-  const router = useRouter();
+  const openPage = useOpen();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLFormElement>(null);
@@ -79,7 +76,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
           key: d.value,
           title: project ? `${project.name} token` : `Open ${shortAddress(d.value, 6, 6)}`,
           hint: project ? "Published by Agate" : "Address",
-          href: hrefFor(d.value, "address"),
+          href: lookHref(d.value, "address"),
           save: { id: d.value, kind: "address", ...(project ? { label: project.name } : {}) },
         },
       ];
@@ -90,7 +87,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
           key: d.value,
           title: `Open transaction ${shortAddress(d.value, 6, 6)}`,
           hint: "Signature",
-          href: hrefFor(d.value, "signature"),
+          href: lookHref(d.value, "signature"),
           save: { id: d.value, kind: "signature" },
         },
       ];
@@ -103,7 +100,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
         key: "r" + r.id,
         title: r.label ?? shortAddress(r.id, 6, 6),
         hint: r.kind === "signature" ? "Recent transaction" : "Recent",
-        href: hrefFor(r.id, r.kind),
+        href: lookHref(r.id, r.kind),
         save: { id: r.id, kind: r.kind, ...(r.label ? { label: r.label } : {}) },
       }));
       const hot = trending.slice(0, 5).map(trendingOption);
@@ -141,7 +138,7 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
     setValue("");
     setError(null);
     inputRef.current?.blur();
-    router.push(option.href);
+    openPage(option.href);
   }
 
   function submit() {

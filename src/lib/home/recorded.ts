@@ -1,3 +1,4 @@
+import { rootsHref } from "@/lib/look";
 import { documentedWallet, projectByMint, projectBySlug } from "@/lib/registry/projects";
 import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/format";
 import { allotLines, continuingLines } from "@/lib/treasury/flow";
@@ -199,7 +200,7 @@ function nodeFor(rec: Recording, id: string, level: 1 | 2, parent: string, side:
     title: name.title,
     sub: burn ? plural(transfers, "burn") : plural(transfers, "transfer"),
     note: name.source ?? (held ? "An address only a program can move funds from. No name is known for it." : "A wallet. No name is known for it."),
-    href: `/roots/${id}`,
+    href: rootsHref(id),
     level,
     parent,
     side,
@@ -310,7 +311,7 @@ function rootFigure(rec: Recording, core: string, followed: string | null): Root
     title: name.title,
     sub: "The wallet you start from",
     note: name.source ?? "A wallet.",
-    href: `/roots/${core}`,
+    href: rootsHref(core),
     level: 0,
     parent: null,
     side: 1,
@@ -391,15 +392,15 @@ function flowAndComparison(rec: Recording) {
       label: source ? naming(rec, source).title : `${rec.claims.sources.length} program-controlled accounts`,
       amount: `${sol(claimed)} SOL`,
       note: `in ${plural(rec.claims.count, "claim")}`,
-      href: source ? `/roots/${source}` : undefined,
+      href: source ? rootsHref(source) : undefined,
     },
-    hub: { label: incomeRole, amount: `${sol(claimed)} SOL`, note: "claimed", href: `/roots/${treasury.income}` },
+    hub: { label: incomeRole, amount: `${sol(claimed)} SOL`, note: "claimed", href: rootsHref(treasury.income) },
     parts: parts.map((p, i) => ({
       key: p.key,
       label: p.label,
       amount: `${sol(p.amount)} SOL`,
       note: `${percentOf(p.amount, claimed, 2)}%`,
-      href: p.wallet ? `/roots/${p.wallet}` : undefined,
+      href: p.wallet ? rootsHref(p.wallet) : undefined,
       lines: counts[i],
       tone: p.tone,
     })),

@@ -1,11 +1,10 @@
-import type { NextRequest } from "next/server";
 import { getAccount, getHoldings, getTokenInfo, type TokenInfo } from "@/lib/solana/fetch";
 import { derivedLabels } from "@/lib/solana/derived";
 import { labelFor } from "@/lib/solana/labels";
 import { hasKeyedProvider, RpcError } from "@/lib/solana/rpc";
 import type { AccountSummary, KnownLabel, TokenHolding } from "@/lib/solana/types";
 import { isSolanaAddress } from "@/lib/solana/validate";
-import { fail, failFrom, guard, ok } from "@/lib/server/respond";
+import { fail, failFrom, ok } from "@/lib/server/respond";
 
 export interface AccountResponse {
   account: AccountSummary;
@@ -18,10 +17,7 @@ export interface AccountResponse {
   keyedProvider: boolean;
 }
 
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/account/[address]">) {
-  const limited = guard(request, "account");
-  if (limited) return limited;
-  const { address } = await ctx.params;
+export async function GET(request: Request, { address }: { address: string }) {
   if (!isSolanaAddress(address)) return fail("INVALID_INPUT", "This is not a valid Solana address.");
 
   try {

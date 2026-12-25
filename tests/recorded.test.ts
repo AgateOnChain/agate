@@ -53,10 +53,10 @@ describe("the recorded treasury reading", () => {
 
   it("links the wallets of the figure to their explorer pages and nothing else", () => {
     const project = projectBySlug(recording.project)!;
-    expect(reading.flow.hub.href).toBe(`/roots/${project.treasury!.income}`);
+    expect(reading.flow.hub.href).toBe(`/roots/open#${project.treasury!.income}`);
     for (const part of reading.flow.parts) {
       if (part.key === "elsewhere" || part.key === "stayed") expect(part.href).toBeUndefined();
-      else expect(part.href).toBe(`/roots/${part.key}`);
+      else expect(part.href).toBe(`/roots/open#${part.key}`);
     }
   });
 
@@ -83,7 +83,7 @@ describe("the recorded treasury reading", () => {
       expect(ids.has(edge.to), edge.id).toBe(true);
       expect(edge.transfers).toBeGreaterThan(0);
     }
-    for (const node of roots.nodes) if (node.href) expect(node.href).toMatch(/^\/roots\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+    for (const node of roots.nodes) if (node.href) expect(node.href).toMatch(/^\/roots\/open#[1-9A-HJ-NP-Za-km-z]{32,44}$/);
   });
 
   it("says when the reading was made and which period it covers", () => {

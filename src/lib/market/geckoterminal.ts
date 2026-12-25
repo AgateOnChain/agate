@@ -1,4 +1,5 @@
 import "server-only";
+import { note } from "@/lib/server/log";
 import { isSolanaAddress } from "../solana/validate";
 import { SourceLimitError } from "./budget";
 import type { CandlePlan } from "./candles";
@@ -63,7 +64,7 @@ export async function fetchPoolCandles(pool: string, mint: string, plan: CandleP
 }
 
 /** What went wrong stays in the server log. The visitor gets the reader's own sentence. */
-const logged = (err: unknown) => console.warn("[market] geckoterminal:", err instanceof Error ? err.message : err);
+const logged = (err: unknown) => note("warn", "[market] geckoterminal:", err);
 
 const market = createMarketSource({
   fetchPage: (page) => fetchTrendingPage(page),

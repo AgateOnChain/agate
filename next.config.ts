@@ -26,7 +26,7 @@ const contentSecurityPolicy = [
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  // A page address can contain the Solana address someone looked up. Other sites are not told.
+  // Other sites are not told which page of Agate a link was followed from.
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -49,6 +49,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Links from before private lookups had the address in the path. They still open.
+  async redirects() {
+    return [
+      { source: "/roots/:id([1-9A-HJ-NP-Za-km-z]{32,44})", destination: "/roots/open#:id", permanent: true },
+      { source: "/tx/:sig([1-9A-HJ-NP-Za-km-z]{64,90})", destination: "/tx#:sig", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [...securityHeaders, ...indexingHeaders] }];
   },

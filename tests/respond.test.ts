@@ -43,7 +43,7 @@ describe("errors", () => {
     expect(text).not.toContain("10.0.0.5");
     expect(text).not.toContain("helius");
     expect(warn).toHaveBeenCalledOnce();
-    expect(String(warn.mock.calls[0][1])).toContain("10.0.0.5");
+    expect(String(warn.mock.calls[0][0])).toContain("10.0.0.5");
   });
 
   it("maps a missing record, a limit and a cancelled request", async () => {
@@ -77,9 +77,9 @@ describe("answers", () => {
 });
 
 describe("request limits", () => {
-  it("lets one connection make as many requests a minute as the docs state, then tells it how long to wait", async () => {
-    for (let i = 0; i < REQUEST_LIMITS.token; i++) expect(guard(from("203.0.113.7"), "token"), `request ${i + 1}`).toBeNull();
-    const refused = guard(from("203.0.113.7"), "token");
+  it("lets one connection ask as many questions a minute as the docs state, then tells it how long to wait", async () => {
+    for (let i = 0; i < REQUEST_LIMITS.ask; i++) expect(guard(from("203.0.113.7"), "ask"), `request ${i + 1}`).toBeNull();
+    const refused = guard(from("203.0.113.7"), "ask");
     expect(refused?.status).toBe(429);
     const wait = Number(refused?.headers.get("retry-after"));
     expect(wait).toBeGreaterThanOrEqual(1);
@@ -88,21 +88,14 @@ describe("request limits", () => {
   });
 
   it("counts each connection and each kind of request on its own", () => {
-    for (let i = 0; i <= REQUEST_LIMITS.token; i++) guard(from("203.0.113.8"), "token");
-    expect(guard(from("203.0.113.8"), "token")?.status).toBe(429);
-    expect(guard(from("203.0.113.9"), "token")).toBeNull();
-    expect(guard(from("203.0.113.8"), "tx")).toBeNull();
-  });
-
-  it("gives a launch reading, which costs many provider requests, a smaller budget of its own", () => {
-    expect(REQUEST_LIMITS.launch).toBeLessThan(REQUEST_LIMITS.token);
-    for (let i = 0; i < REQUEST_LIMITS.launch; i++) expect(guard(from("203.0.113.20"), "launch"), `request ${i + 1}`).toBeNull();
-    expect(guard(from("203.0.113.20"), "launch")?.status).toBe(429);
-    expect(guard(from("203.0.113.20"), "token")).toBeNull();
+    for (let i = 0; i <= REQUEST_LIMITS.trending; i++) guard(from("203.0.113.8"), "trending");
+    expect(guard(from("203.0.113.8"), "trending")?.status).toBe(429);
+    expect(guard(from("203.0.113.9"), "trending")).toBeNull();
+    expect(guard(from("203.0.113.8"), "ask")).toBeNull();
   });
 
   it("takes the first address of a forwarded chain as the connection", () => {
-    for (let i = 0; i <= REQUEST_LIMITS.token; i++) guard(from("203.0.113.10, 10.0.0.1"), "token");
-    expect(guard(from("203.0.113.10, 10.9.9.9"), "token")?.status).toBe(429);
+    for (let i = 0; i <= REQUEST_LIMITS.trending; i++) guard(from("203.0.113.10, 10.0.0.1"), "trending");
+    expect(guard(from("203.0.113.10, 10.9.9.9"), "trending")?.status).toBe(429);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import styles from "./FlowFigure.module.css";
 

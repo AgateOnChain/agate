@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PriceResponse } from "@/app/api/token/[mint]/price/route";
+import type { PriceResponse } from "@/partner/routes/price";
 import { axisPrice, priceDecimals, shortUtc, summarize } from "@/lib/market/chart";
 import { signedPercent, usdCompact } from "@/lib/market/format";
 import { readAgo } from "@/lib/market/view";

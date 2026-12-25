@@ -1,3 +1,4 @@
+import { rootsHref } from "@/lib/look";
 import { AGATE_TOKEN } from "./agate";
 
 /**
@@ -41,6 +42,6 @@ export function officialPlaces(
   return {
     github: { name: "GitHub", value: path, href: path ? `https://github.com/${path}` : null },
     x: { name: "X", value: handle ? `@${handle}` : null, href: handle ? `https://x.com/${handle}` : null },
-    contract: { name: "Contract address", value: mint, href: mint ? `/roots/${mint}` : null },
+    contract: { name: "Contract address", value: mint, href: mint ? rootsHref(mint) : null },
   };
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import type { GEdge } from "@/lib/graph/model";
+import { txHref } from "@/lib/look";
 import { formatCompact, formatUnits, shortAddress, timeAgo, utcStamp } from "@/lib/solana/format";
 import { Address } from "../Address";
 import { IconExternal } from "../icons";
@@ -96,7 +97,7 @@ export function EdgePanel({ edge, from, to, meta, onClose }: { edge: GEdge; from
               <div className={styles.movementMeta}>
                 <span className="chip">{m.basis === "instruction" ? (m.kind === "burn" ? "Burn instruction" : m.kind === "mint" ? "Mint instruction" : "Transfer instruction") : "Balance change"}</span>
                 <span className="t-label">{meta.labels[m.program]?.name ?? shortAddress(m.program)}</span>
-                <Link className="link exact" href={`/tx/${m.sig}`}>
+                <Link className="link exact" href={txHref(m.sig)}>
                   {shortAddress(m.sig, 5, 5)}
                 </Link>
                 <a href={solscanTx(m.sig)} target="_blank" rel="noreferrer" aria-label="Open this transaction on Solscan" className={styles.iconLink}>

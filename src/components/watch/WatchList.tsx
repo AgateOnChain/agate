@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { AccountResponse } from "@/app/api/account/[address]/route";
+import type { AccountResponse } from "@/partner/routes/account";
 import { Address } from "@/components/Address";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import sheet from "@/components/Sheet.module.css";
 import { getJson } from "@/lib/client/api";
 import { clearWatchlist, getWatchlist, onStorage, removeWatch, STORAGE_LIMITS, type SavedItem } from "@/lib/client/storage";
 import { kindLabel } from "@/lib/graph/model";
+import { rootsHref } from "@/lib/look";
 import { documentedWallet, projectByMint } from "@/lib/registry/projects";
 import { formatUnits } from "@/lib/solana/format";
 import { SOL_DECIMALS } from "@/lib/solana/types";
@@ -95,7 +96,7 @@ export function WatchList() {
             <li key={item.id}>
               <div className={styles.who}>
                 {name && (
-                  <Link href={`/roots/${item.id}`} className={styles.name}>
+                  <Link href={rootsHref(item.id)} className={styles.name}>
                     {name}
                   </Link>
                 )}
@@ -112,7 +113,7 @@ export function WatchList() {
                 )}
               </p>
               <p className={styles.acts}>
-                <Link className="btn btn-line btn-small" href={`/roots/${item.id}`}>
+                <Link className="btn btn-line btn-small" href={rootsHref(item.id)}>
                   Open
                 </Link>
                 <button type="button" className="btn btn-quiet btn-small" onClick={() => removeWatch(item.id)} aria-label={`Stop watching ${name ?? item.id}`}>

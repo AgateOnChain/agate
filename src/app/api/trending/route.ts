@@ -1,6 +1,7 @@
 import { getTrending } from "@/lib/market/geckoterminal";
 import { MarketError } from "@/lib/market/reader";
 import { TRENDING_SOURCE, type TrendingToken } from "@/lib/market/trending";
+import { note } from "@/lib/server/log";
 import { fail, guard, ok } from "@/lib/server/respond";
 
 export interface TrendingResponse {
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     const body: TrendingResponse = { ...snapshot, source: { ...TRENDING_SOURCE }, window: "1h" };
     return ok(body, 300);
   } catch (err) {
-    if (!(err instanceof MarketError)) console.error("[api] trending", err);
+    if (!(err instanceof MarketError)) note("error", "[api] trending", err);
     return fail("PROVIDER_ERROR", new MarketError().message, 30);
   }
 }

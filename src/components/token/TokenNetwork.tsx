@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import sheet from "@/components/Sheet.module.css";
 import { seedOf, stoneShape } from "@/lib/agate/shape";
+import { useOpen } from "@/lib/client/look";
 import { useCompact, useReducedMotion } from "@/lib/client/media";
 import type { GEdge } from "@/lib/graph/model";
+import { rootsHref } from "@/lib/look";
 import { formatCompact, utcStamp } from "@/lib/solana/format";
 import type { ActivityTx } from "@/lib/solana/fetch";
 import type { AccountKind, MintInfo } from "@/lib/solana/types";
@@ -68,7 +69,7 @@ interface Props {
  * the owners of the largest accounts and every address that moved it in the loaded transactions.
  */
 export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onLoadMore, onRetry }: Props) {
-  const router = useRouter();
+  const openPage = useOpen();
   const compact = useCompact();
   const reduced = useReducedMotion();
   const { token, error: tokenError, retry: retryToken } = useToken(mint);
@@ -190,7 +191,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
 
   const openNode = (id: string) => {
     if (id === mint) setSelection({ type: "node", id });
-    else router.push(`/roots/${id}`);
+    else openPage(rootsHref(id));
   };
 
   const runFind = () => {

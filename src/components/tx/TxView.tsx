@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
-import type { TxResponse } from "@/app/api/tx/[sig]/route";
+import type { TxResponse } from "@/partner/routes/tx";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { kindLabel } from "@/lib/graph/model";
+import { rootsHref } from "@/lib/look";
 import { treasuryProjects, type Project } from "@/lib/registry/projects";
 import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/format";
 import { SOL_ASSET, SOL_DECIMALS, WSOL_MINT, type ApiError, type Movement, type TxCategory } from "@/lib/solana/types";
@@ -80,7 +81,7 @@ function Party({ address, meta, role }: { address: string | null; meta: Meta; ro
   const derivedFor = meta.labels[address]?.derived?.wallet;
   return (
     <span className={styles.party}>
-      <Link href={`/roots/${address}`} className={`link ${naming.named ? "" : "exact"}`} title={naming.source ? `${address}\n${naming.source}` : address}>
+      <Link href={rootsHref(address)} className={`link ${naming.named ? "" : "exact"}`} title={naming.source ? `${address}\n${naming.source}` : address}>
         {naming.title}
       </Link>
       <span className="t-label">
@@ -141,7 +142,7 @@ function InTreasury({ context, symbol, sourceName }: { context: TreasuryContext;
                 <dt>
                   <span className={`${styles.swatch} ${styles[p.tone]}`} aria-hidden="true" />
                   {p.wallet ? (
-                    <Link href={`/roots/${p.wallet}`} className="link">
+                    <Link href={rootsHref(p.wallet)} className="link">
                       {p.label}
                     </Link>
                   ) : (
@@ -458,7 +459,7 @@ export function TxView({ sig }: { sig: string }) {
                       return (
                         <tr key={`${c.address}:${c.asset}`}>
                           <th scope="row">
-                            <Link href={`/roots/${c.address}`} className={`link ${naming.named ? "" : "exact"}`} title={c.address}>
+                            <Link href={rootsHref(c.address)} className={`link ${naming.named ? "" : "exact"}`} title={c.address}>
                               {naming.title}
                             </Link>
                             {c.address === tx.feePayer && c.asset === SOL_ASSET && <span className="t-label"> network fee included</span>}
@@ -488,7 +489,7 @@ export function TxView({ sig }: { sig: string }) {
                 <div>
                   <dt>Fee payer</dt>
                   <dd>
-                    <Link href={`/roots/${tx.feePayer}`} className="link">
+                    <Link href={rootsHref(tx.feePayer)} className="link">
                       {nameOf(tx.feePayer, meta).title}
                     </Link>
                     <Address value={tx.feePayer} />
@@ -502,7 +503,7 @@ export function TxView({ sig }: { sig: string }) {
                         .filter((s) => s !== tx.feePayer)
                         .map((s) => (
                           <span key={s}>
-                            <Link href={`/roots/${s}`} className="link">
+                            <Link href={rootsHref(s)} className="link">
                               {nameOf(s, meta).title}
                             </Link>
                             <Address value={s} />
@@ -516,7 +517,7 @@ export function TxView({ sig }: { sig: string }) {
                   <dd className={styles.stack}>
                     {tx.programs.map((p) => (
                       <span key={p}>
-                        <Link href={`/roots/${p}`} className={`link ${meta.labels[p] ? "" : "exact"}`} title={p}>
+                        <Link href={rootsHref(p)} className={`link ${meta.labels[p] ? "" : "exact"}`} title={p}>
                           {meta.labels[p]?.name ?? shortAddress(p, 6, 6)}
                         </Link>
                       </span>

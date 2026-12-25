@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { kindLabel } from "@/lib/graph/model";
+import { rootsHref, txHref } from "@/lib/look";
 import { documentedWallet } from "@/lib/registry/projects";
 import { MAX_TRACE_STEPS, nextStep, type FundingHop, type TraceEnd } from "@/lib/roots/funding";
 import { formatUnits, shortAddress, utcStamp } from "@/lib/solana/format";
@@ -157,12 +158,12 @@ export function FundingTrace({ address }: { address: string }) {
               <li key={step.address} data-first={i === 0 || undefined}>
                 <div className={styles.who}>
                   <span className={styles.step}>{i === 0 ? "This address" : `Step ${i}: sent the first SOL above`}</span>
-                  {name && (i === 0 ? <strong>{name}</strong> : <Link href={`/roots/${step.address}`}>{name}</Link>)}
+                  {name && (i === 0 ? <strong>{name}</strong> : <Link href={rootsHref(step.address)}>{name}</Link>)}
                   <span className={styles.addr}>
                     <Address value={step.address} head={8} tail={8} />
                     {kind && <span className="chip">{kindLabel(kind)}</span>}
                     {i > 0 && (
-                      <Link className="link" href={`/roots/${step.address}`}>
+                      <Link className="link" href={rootsHref(step.address)}>
                         Open in Roots
                       </Link>
                     )}
@@ -198,7 +199,7 @@ export function FundingTrace({ address }: { address: string }) {
                         First SOL: <strong className="num">{sol(f.unattributed)} SOL</strong> on {utcStamp(f.blockTime)}.
                       </>
                     )}{" "}
-                    <Link className="link" href={`/tx/${f.sig}`}>
+                    <Link className="link" href={txHref(f.sig)}>
                       Open the transaction
                     </Link>
                   </p>
@@ -213,11 +214,11 @@ export function FundingTrace({ address }: { address: string }) {
             <li data-end>
               <div className={styles.who}>
                 <span className={styles.step}>Sent the first SOL above</span>
-                {nameFor(terminal.address, last?.hop) && <Link href={`/roots/${terminal.address}`}>{nameFor(terminal.address, last?.hop)}</Link>}
+                {nameFor(terminal.address, last?.hop) && <Link href={rootsHref(terminal.address)}>{nameFor(terminal.address, last?.hop)}</Link>}
                 <span className={styles.addr}>
                   <Address value={terminal.address} head={8} tail={8} />
                   {last?.hop?.accounts[terminal.address] && <span className="chip chip-held">{kindLabel(last.hop.accounts[terminal.address].kind)}</span>}
-                  <Link className="link" href={`/roots/${terminal.address}`}>
+                  <Link className="link" href={rootsHref(terminal.address)}>
                     Open in Roots
                   </Link>
                 </span>

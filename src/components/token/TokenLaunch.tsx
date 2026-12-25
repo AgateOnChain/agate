@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
+import { rootsHref, txHref } from "@/lib/look";
 import { formatCompact, shareText, utcStamp } from "@/lib/solana/format";
 import ex from "../roots/RootsExplorer.module.css";
 import type { TokenSelection } from "./TokenCanvas";
@@ -118,13 +119,13 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
           <Figures state={state} />
           <p className="t-support">
             {view.symbol} was created on <span className="num">{utcStamp(block.blockTime)}</span> in{" "}
-            <Link className="link" href={`/tx/${block.creation}`}>
+            <Link className="link" href={txHref(block.creation)}>
               this transaction
             </Link>
             {block.signers.length > 0 && (
               <>
                 , signed by{" "}
-                <Link className="link exact" href={`/roots/${block.signers[0]}`}>
+                <Link className="link exact" href={rootsHref(block.signers[0])}>
                   {titleOf(block.signers[0], view)}
                 </Link>
               </>
@@ -158,7 +159,7 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
                         {inner}
                       </button>
                     ) : (
-                      <Link href={`/roots/${b.address}`} title="Not drawn in the picture. Opens this address.">
+                      <Link href={rootsHref(b.address)} title="Not drawn in the picture. Opens this address.">
                         {inner}
                       </Link>
                     )}

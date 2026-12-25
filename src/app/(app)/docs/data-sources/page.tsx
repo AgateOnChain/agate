@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { LIVE } from "@/lib/graph/live";
+import { rootsHref } from "@/lib/look";
 import { MARKET_CALLS_PER_MINUTE } from "@/lib/market/budget";
 import { CANDLE_PLANS } from "@/lib/market/candles";
 import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
 import { REQUEST_LIMITS } from "@/lib/server/respond";
-import { PROVIDER_LABEL } from "@/lib/site";
 import { limits } from "@/lib/solana/fetch";
 import { shortAddress } from "@/lib/solana/format";
 import { allBuiltInLabels } from "@/lib/solana/labels";
-import { hasKeyedProvider, providerNames, TTL } from "@/lib/solana/rpc";
+import { TTL } from "@/lib/solana/rpc";
 import type { LabelKind } from "@/lib/solana/types";
 
 export const metadata: Metadata = {
@@ -53,8 +53,6 @@ function span(ms: number): string {
 }
 
 export default function Page() {
-  const providers = providerNames();
-  const keyed = hasKeyedProvider();
   const lim = limits();
   const labels = Object.entries(allBuiltInLabels()).sort((a, b) => a[1].kind.localeCompare(b[1].kind) || a[1].name.localeCompare(b[1].name));
 
@@ -78,21 +76,19 @@ export default function Page() {
       <div className={`${sheet.prose} ${reading.text}`}>
         <h2 id="providers">Where the data comes from</h2>
         <p>
-          Agate reads Solana mainnet through RPC nodes, the servers that answer questions about the chain. Your browser never talks to a node. It asks Agate&apos;s server, and the server asks the node. That keeps provider
-          keys on the server and out of the page.
+          Agate reads Solana mainnet through RPC nodes, the servers that answer questions about the chain. Your browser never talks to a node, and neither does Agate&apos;s own server. Your browser seals the question, Agate
+          passes it on unread, and a partner opens it and asks the node. <Link href="/docs/private-lookups">Private lookups</Link> explains why.
         </p>
-        <p>This deployment reads through:</p>
+        <p>The partner asks in this order:</p>
         <ul>
-          {providers.map((p) => (
-            <li key={p.name}>{PROVIDER_LABEL[p.name] ?? p.name}</li>
-          ))}
+          <li>Helius, when it has a key for it. The key never leaves the partner.</li>
+          <li>An RPC endpoint of its own choice, when one is set.</li>
+          <li>The public endpoints api.mainnet-beta.solana.com and solana-rpc.publicnode.com, unless they are switched off.</li>
         </ul>
-        {!keyed && (
-          <p>
-            <strong>No keyed provider is configured.</strong> The public endpoints are slow, limit requests tightly and do not serve every method. Pages take longer to fill, and finding the largest accounts of a widely held
-            token can take up to a minute.
-          </p>
-        )}
+        <p>
+          Without a key only the public endpoints are left. They are slow, limit requests tightly and do not serve every method. Pages then take longer to fill, and finding the largest accounts of a widely held token can take
+          up to a minute.
+        </p>
         <p>Agate has no database of its own for chain data. Nothing is collected in advance: an address is read when someone opens it.</p>
 
         <h2 id="market">Market data</h2>
@@ -102,7 +98,7 @@ export default function Page() {
           <a href={TRENDING_SOURCE.url} target="_blank" rel="noopener noreferrer">
             {TRENDING_SOURCE.name}
           </a>
-          . Agate&apos;s server asks for them, so your browser still talks to Agate only.
+          . Agate&apos;s server asks for the list and the partner for a price history, so your browser still talks to Agate only.
         </p>
         <p>
           <strong>These figures are a third party&apos;s, not a reading of the chain.</strong> That is why none of them is shown in green, why each names its source and the time it was read, and why a place on the list
@@ -159,7 +155,7 @@ export default function Page() {
           open shown to the last close, and it says so next to the number.
         </p>
         <p>
-          A history is read when its section comes near your screen, not when the page opens, and the server keeps it for {span(PRICE_FRESH_MS)}. If the source cannot be read, the last history stays up for at most{" "}
+          A history is read when its section comes near your screen, not when the page opens, and the partner keeps it for {span(PRICE_FRESH_MS)}. If the source cannot be read, the last history stays up for at most{" "}
           {span(PRICE_KEEP_MS)}, with the time it was read. A token for which the source lists no pool gets a sentence that says so and no chart, and the source is asked about it again after {span(PRICE_NONE_MS)}.
         </p>
 
@@ -185,7 +181,7 @@ export default function Page() {
         </p>
 
         <h2 id="freshness">How fresh it is</h2>
-        <p>The server keeps an answer for a short time, so that several visitors opening the same address do not each cost the provider a request.</p>
+        <p>What was read is kept for a short time, so that several visitors opening the same address do not each cost the provider a request.</p>
         <div className={sheet.table} role="region" aria-label="How long each kind of data is kept" tabIndex={0}>
           <table>
             <thead>
@@ -235,8 +231,8 @@ export default function Page() {
           </table>
         </div>
         <p>
-          Answers can also come from the hosting network&apos;s shared cache. There an answer counts as fresh for between 15 seconds and one hour, depending on how quickly that kind of data changes. For up to three times as
-          long after that, the cache may hand out the old answer once more while it fetches a new one. The newest transactions of an address are the exception: this cache hands them out for 15 seconds at most. Explorer pages show the time of their last read.
+          The partner also keeps a finished answer in its memory and gives it to whoever asks the same next, for between 15 seconds and one hour, depending on how quickly that kind of data changes. The newest transactions of
+          an address are kept for 15 seconds at most. The list of trending tokens can come from the hosting network&apos;s shared cache as well. Explorer pages show the time of their last read.
         </p>
 
         <p>
@@ -261,9 +257,9 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can make {REQUEST_LIMITS.account} address lookups, {REQUEST_LIMITS.activity} history requests, {REQUEST_LIMITS.tx} transaction lookups, {REQUEST_LIMITS.token} token lookups, {REQUEST_LIMITS.holders} readings of the largest accounts,{" "}
-          {REQUEST_LIMITS.launch} readings of a creation block, {REQUEST_LIMITS.trending} requests for the trending list and {REQUEST_LIMITS.price} for a price history per minute. The count is held in the server&apos;s
-          memory only and is removed once its minute has passed. <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
+          One connection can ask {REQUEST_LIMITS.ask} sealed questions and request the trending list {REQUEST_LIMITS.trending} times per minute. Agate cannot tell what a question is about, so all of them count the same.
+          The count is held in the server&apos;s memory only and is removed once its minute has passed.{" "}
+          <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>
 
         <h2 id="failures">When something cannot be read</h2>
@@ -296,7 +292,7 @@ export default function Page() {
                 <tr key={address}>
                   <td>{label.name}</td>
                   <td>
-                    <Link href={`/roots/${address}`} className="exact">
+                    <Link href={rootsHref(address)} className="exact">
                       {shortAddress(address, 6, 6)}
                     </Link>
                   </td>

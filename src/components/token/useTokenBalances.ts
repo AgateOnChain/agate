@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { BalancesResponse } from "@/app/api/token/[mint]/balances/route";
+import type { BalancesResponse } from "@/partner/routes/balances";
 import { getJson } from "@/lib/client/api";
 import { accountsDue, balancesByOwner, type AccountRef, type BalanceRow } from "@/lib/token/balances";
 

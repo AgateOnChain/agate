@@ -52,3 +52,6 @@ jobs:
       # No key needed: the build reads nothing from the chain.
       - name: Production build
         run: npm run build
+
+      - name: Bundle of the partner
+        run: npm run partner:build

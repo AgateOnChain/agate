@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import sheet from "@/components/Sheet.module.css";
+import { rootsHref } from "@/lib/look";
 import { documentedWallet } from "@/lib/registry/projects";
 import { formatUnits, shortAddress } from "@/lib/solana/format";
 import { concentration } from "@/lib/token/holders";
@@ -74,7 +75,7 @@ export function TokenHolders({ token }: { token: TokenReading }) {
             <li key={target}>
               <span className={`num ${styles.rank}`}>{i + 1}</span>
               <span className={styles.owner}>
-                <Link href={`/roots/${target}`} className={styles.ownerName}>
+                <Link href={rootsHref(target)} className={styles.ownerName}>
                   {name ?? <span className="exact">{shortAddress(target, 6, 6)}</span>}
                 </Link>
                 <small>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import type { AccountResponse } from "@/app/api/account/[address]/route";
+import type { AccountResponse } from "@/partner/routes/account";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { joinNewest, LIVE, nextWait, readNewest } from "@/lib/graph/live";
 import type { Direction } from "@/lib/graph/model";

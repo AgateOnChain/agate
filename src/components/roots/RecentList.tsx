@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSyncExternalStore } from "react";
 import styles from "@/components/Sheet.module.css";
 import { clearRecent, getRecent, onStorage, type SavedItem } from "@/lib/client/storage";
+import { lookHref } from "@/lib/look";
 import { shortAddress } from "@/lib/solana/format";
 
 const EMPTY: SavedItem[] = [];
@@ -27,7 +28,7 @@ export function RecentList() {
       <ul className={styles.links}>
         {recent.map((r) => (
           <li key={r.id}>
-            <Link href={r.kind === "signature" ? `/tx/${r.id}` : `/roots/${r.id}`}>
+            <Link href={lookHref(r.id, r.kind)}>
               <strong className={r.label ? undefined : "exact"}>{r.label ?? shortAddress(r.id, 6, 6)}</strong>
               <span>{r.kind === "signature" ? "Transaction" : "Address"}</span>
               <small className="exact">{shortAddress(r.id, 6, 6)}</small>

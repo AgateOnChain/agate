@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import { kindLabel, type GEdge } from "@/lib/graph/model";
+import { rootsHref } from "@/lib/look";
 import { missingNote } from "@/lib/solana/coverage";
 import { formatCompact, formatUnits, shareText, timeAgo, utcStamp } from "@/lib/solana/format";
 import type { Concentration, HolderGroup } from "@/lib/token/holders";
@@ -152,7 +153,7 @@ function OwnerRows({ groups, view, short, onSelect }: { groups: HolderGroup[]; v
                 {inner}
               </button>
             ) : (
-              <Link href={`/roots/${id}`}>{inner}</Link>
+              <Link href={rootsHref(id)}>{inner}</Link>
             )}
           </li>
         );
@@ -192,7 +193,7 @@ function Trades({ view, arrived, waiting, onSelect }: { view: TokenView; arrived
                     {inner}
                   </button>
                 ) : (
-                  <Link href={`/roots/${t.id}`} title="Not drawn in the picture. Opens this address.">
+                  <Link href={rootsHref(t.id)} title="Not drawn in the picture. Opens this address.">
                     {inner}
                   </Link>
                 )}
@@ -461,7 +462,7 @@ export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenV
       )}
 
       <div className={ex.actions}>
-        <Link className="btn btn-primary btn-small" href={`/roots/${node.id}`}>
+        <Link className="btn btn-primary btn-small" href={rootsHref(node.id)}>
           Open this address
         </Link>
       </div>

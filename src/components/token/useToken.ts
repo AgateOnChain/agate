@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { HoldersResponse } from "@/app/api/token/[mint]/holders/route";
-import type { TokenResponse } from "@/app/api/token/[mint]/route";
+import type { HoldersResponse } from "@/partner/routes/holders";
+import type { TokenResponse } from "@/partner/routes/token";
 import { getJson } from "@/lib/client/api";
 
 /** What a mint allows, and who holds the most of it. The second reading can take many seconds longer than the first. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PriceResponse } from "@/app/api/token/[mint]/price/route";
+import type { PriceResponse } from "@/partner/routes/price";
 import { getJson, waitFor } from "@/lib/client/api";
 import { PRICE_FAILED, PRICE_FRESH_MS, PRICE_KEEP_MS } from "@/lib/market/price";
 

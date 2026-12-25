@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
-import type { AccountResponse } from "@/app/api/account/[address]/route";
+import type { AccountResponse } from "@/partner/routes/account";
 import { ApiFailure, getJson } from "@/lib/client/api";
 import { kindLabel } from "@/lib/graph/model";
+import { rootsHref, txHref } from "@/lib/look";
 import type { Project } from "@/lib/registry/projects";
 import { missingNote } from "@/lib/solana/coverage";
 import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/format";
@@ -71,7 +72,7 @@ function splitParts(project: Project, view: TreasuryView): Part[] {
 function TxLink({ sig }: { sig: string }) {
   return (
     <span className={styles.txLink}>
-      <Link href={`/tx/${sig}`} className="link exact" title={sig}>
+      <Link href={txHref(sig)} className="link exact" title={sig}>
         {shortAddress(sig, 6, 4)}
       </Link>
       <a href={solscanTx(sig)} target="_blank" rel="noreferrer" aria-label="Open this transaction on Solscan" className={styles.iconLink}>
@@ -226,7 +227,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
       label: p.label,
       amount: `${sol(p.amount)} SOL`,
       note: `${pct(p.amount, totals.claimed)}%`,
-      href: p.wallet ? `/roots/${p.wallet}` : undefined,
+      href: p.wallet ? rootsHref(p.wallet) : undefined,
       lines: counts[i],
       tone: p.tone,
     }));
@@ -238,9 +239,9 @@ export function TreasuryDashboard({ project }: { project: Project }) {
         label: source ? (sourceName!.named ? sourceName!.title : `${sourceKind ? kindLabel(sourceKind) : "Address"} ${shortAddress(source)}`) : `${totals.sources.length} program-controlled accounts`,
         amount: `${sol(totals.claimed)} SOL`,
         note: `in ${totals.claims} ${totals.claims === 1 ? "claim" : "claims"}`,
-        href: source ? `/roots/${source}` : undefined,
+        href: source ? rootsHref(source) : undefined,
       },
-      hub: { label: roleOf(treasury.income, meta), amount: `${sol(totals.claimed)} SOL`, note: "claimed", href: `/roots/${treasury.income}` },
+      hub: { label: roleOf(treasury.income, meta), amount: `${sol(totals.claimed)} SOL`, note: "claimed", href: rootsHref(treasury.income) },
       parts: flowParts,
       burn:
         burner && burnTotals && burnTotals.paid > ZERO && parts[0]?.wallet === burner
@@ -351,7 +352,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
             )}
           </dl>
           <div className={styles.headerActions}>
-            <Link className="btn btn-line btn-small" href={`/roots/${treasury.income}`}>
+            <Link className="btn btn-line btn-small" href={rootsHref(treasury.income)}>
               Open the {roleOf(treasury.income, meta).toLowerCase()} in Roots
             </Link>
             <a className="btn btn-line btn-small" href={project.site} target="_blank" rel="noreferrer">
@@ -444,7 +445,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
                     <th scope="row">
                       <i className={`${styles.swatch} ${styles[p.tone]}`} />
                       {p.wallet ? (
-                        <Link href={`/roots/${p.wallet}`} className="link">
+                        <Link href={rootsHref(p.wallet)} className="link">
                           {p.label}
                         </Link>
                       ) : (
@@ -701,7 +702,7 @@ export function TreasuryDashboard({ project }: { project: Project }) {
                     <span className={styles.party}>
                       {t.direction === "out" ? "to " : "from "}
                       {t.counterparty ? (
-                        <Link href={`/roots/${t.counterparty}`} className="link">
+                        <Link href={rootsHref(t.counterparty)} className="link">
                           {roleOf(t.counterparty, meta)}
                         </Link>
                       ) : (

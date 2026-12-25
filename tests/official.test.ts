@@ -35,7 +35,7 @@ describe("the places that speak for Agate", () => {
     expect(x.value).toBe("@AgateOnchain");
     expect(x.href).toBe("https://x.com/AgateOnchain");
     expect(contract.value).toBe(LAUNCHED.mint);
-    expect(contract.href).toBe(`/roots/${LAUNCHED.mint}`);
+    expect(contract.href).toBe(`/roots/open#${LAUNCHED.mint}`);
   });
 
   it("publishes the accounts opened under Agate's own name", () => {

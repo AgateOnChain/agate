@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import { Stone } from "@/components/Stone";
+import { rootsHref } from "@/lib/look";
 import { signedPercent, usdCompact, usdPrice } from "@/lib/market/format";
 import type { TrendingToken } from "@/lib/market/trending";
 import { buyerShare, poolAge, readAgo } from "@/lib/market/view";
@@ -35,7 +36,7 @@ function Split({ token }: { token: TrendingToken }) {
 
 function Row({ token, now }: { token: TrendingToken; now: number }) {
   return (
-    <Link href={`/roots/${token.mint}`} className={styles.row}>
+    <Link href={rootsHref(token.mint)} className={styles.row}>
       <span className={`num ${styles.rank}`}>{token.rank}</span>
       <span className={styles.token}>
         <Stone seed={token.mint} size={34} className={styles.stone} />

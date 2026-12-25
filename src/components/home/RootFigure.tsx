@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { STONE_COLOURS } from "@/lib/agate/palette";
 import { EMBLEM_BANDS, EMBLEM_SHAPE, bandPoints, seedOf, smoothPath, stoneShape, type StoneShape } from "@/lib/agate/shape";
 import type { RootEdge, RootFigureData, RootNode } from "@/lib/home/recorded";
+import { txHref } from "@/lib/look";
 import { shortAddress } from "@/lib/solana/format";
 import styles from "./RootFigure.module.css";
 
@@ -752,7 +753,7 @@ function Latest({ latest }: { latest: { sig: string; time: string } }) {
   return (
     <>
       <span className="num">{latest.time}</span>
-      <Link href={`/tx/${latest.sig}`} className="link exact" title={latest.sig}>
+      <Link href={txHref(latest.sig)} className="link exact" title={latest.sig}>
         {shortAddress(latest.sig, 6, 4)}
       </Link>
     </>

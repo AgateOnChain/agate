@@ -1,10 +1,9 @@
-import type { NextRequest } from "next/server";
 import { getAccount, getTokenInfo, type TokenInfo } from "@/lib/solana/fetch";
 import { labelFor } from "@/lib/solana/labels";
 import { hasKeyedProvider, RpcError } from "@/lib/solana/rpc";
 import type { KnownLabel, MintInfo } from "@/lib/solana/types";
 import { isSolanaAddress } from "@/lib/solana/validate";
-import { fail, failFrom, guard, ok } from "@/lib/server/respond";
+import { fail, failFrom, ok } from "@/lib/server/respond";
 
 export interface TokenResponse {
   mint: MintInfo;
@@ -14,10 +13,7 @@ export interface TokenResponse {
   keyedProvider: boolean;
 }
 
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/token/[mint]">) {
-  const limited = guard(request, "token");
-  if (limited) return limited;
-  const { mint } = await ctx.params;
+export async function GET(request: Request, { mint }: { mint: string }) {
   if (!isSolanaAddress(mint)) return fail("INVALID_INPUT", "This is not a valid Solana address.");
 
   try {

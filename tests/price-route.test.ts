@@ -7,8 +7,7 @@ import { climb, MINT, POOL_A } from "./support/market-answers";
 const getPriceHistory = vi.fn();
 vi.mock("@/lib/market/geckoterminal", () => ({ getPriceHistory: (mint: string) => getPriceHistory(mint) }));
 
-const { GET } = await import("@/app/api/token/[mint]/price/route");
-const { REQUEST_LIMITS } = await import("@/lib/server/respond");
+const { GET } = await import("@/partner/routes/price");
 
 const T = 1_766_000_000_000;
 const history = (over: Partial<PriceHistory> = {}): PriceHistory => ({
@@ -22,10 +21,7 @@ const history = (over: Partial<PriceHistory> = {}): PriceHistory => ({
   ...over,
 });
 
-let n = 0;
-/** Every test asks from an address of its own, so one test's requests do not count against another's limit. */
-const ask = (mint: string = MINT, ip = `10.2.0.${++n}`) =>
-  GET(new Request(`http://localhost/api/token/${mint}/price`, { headers: { "x-forwarded-for": ip } }) as never, { params: Promise.resolve({ mint }) } as never);
+const ask = (mint: string = MINT) => GET(new Request(`https://partner.invalid/api/token/${mint}/price`), { mint });
 
 beforeEach(() => {
   getPriceHistory.mockReset();
@@ -33,7 +29,7 @@ beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(T);
 });
 
-describe("GET /api/token/[mint]/price", () => {
+describe("the question for a price history", () => {
   it("answers with the history, the pool it is from, when it was read and whose figures they are", async () => {
     getPriceHistory.mockResolvedValue(history());
     const res = await ask();
@@ -99,15 +95,5 @@ describe("GET /api/token/[mint]/price", () => {
     expect(text).not.toContain("10.0.0.5");
     expect(text).not.toContain("abc123");
     expect(text).toContain("GeckoTerminal");
-  });
-
-  it("gives one connection a budget per minute and leaves other connections alone", async () => {
-    getPriceHistory.mockResolvedValue(history());
-    for (let i = 0; i < REQUEST_LIMITS.price; i += 1) expect((await ask(MINT, "10.8.8.8")).status).toBe(200);
-    const over = await ask(MINT, "10.8.8.8");
-    expect(over.status).toBe(429);
-    expect((await over.json()).error.code).toBe("RATE_LIMITED");
-    expect(getPriceHistory).toHaveBeenCalledTimes(REQUEST_LIMITS.price);
-    expect((await ask(MINT, "10.8.8.9")).status).toBe(200);
   });
 });

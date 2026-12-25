@@ -1,0 +1,75 @@
+import { timingSafeEqual } from "node:crypto";
+import { KeyConfig, OHTTPServer } from "ohttp-ts";
+import { type Answer, ANSWER_SIZES, OVERHEAD, pack, QUESTION_SIZES, squeeze, unpack } from "@/lib/private/frame";
+import { ANSWER_TYPE, fromBase64, QUESTION_TYPE, suite, toBase64 } from "@/lib/private/suite";
+import { note } from "@/lib/server/log";
+import { answer as answerQuestion } from "./routes";
+
+/**
+ * The partner's half of a private lookup.
+ *
+ * It opens a sealed question, reads the answer from Solana and seals it again. It learns what is asked and
+ * not by whom: the request comes from Agate's server and carries nothing of the visitor. It writes no
+ * question into a log.
+ */
+
+export interface PartnerOptions {
+  /** 32 random bytes in base64. The key pair is worked out from them, so this is the one secret. */
+  seed: string;
+  /** 0 to 255. Raise it with every new seed, so an old page is told to reload. */
+  keyId?: number;
+  /** When set, only a caller that sends it is answered. */
+  token?: string;
+  /** Replaced in tests. */
+  answer?: (question: string, signal?: AbortSignal) => Promise<Answer>;
+}
+
+export const MAX_QUESTION = QUESTION_SIZES[QUESTION_SIZES.length - 1] + OVERHEAD;
+const refuse = (status: number) => new Response(null, { status, headers: { "cache-control": "no-store" } });
+
+function allowed(request: Request, token: string): boolean {
+  const given = Buffer.from(request.headers.get("authorization") ?? "");
+  const wanted = Buffer.from(`Bearer ${token}`);
+  return given.length === wanted.length && timingSafeEqual(given, wanted);
+}
+
+export async function openPartner({ seed, keyId = 1, token, answer = answerQuestion }: PartnerOptions) {
+  const bytes = fromBase64(seed);
+  if (bytes.length !== 32) throw new Error("PARTNER_SEED has to be 32 bytes in base64. `npm run partner:key` makes one.");
+  const config = await KeyConfig.derive(suite(), bytes, keyId);
+  const server = new OHTTPServer([config]);
+
+  return {
+    /** What Agate is built with as NEXT_PUBLIC_PARTNER_KEY. Public: it only locks, it cannot open. */
+    publicKey: toBase64(KeyConfig.serialize(config)),
+
+    async handle(request: Request): Promise<Response> {
+      if (request.method !== "POST") return refuse(405);
+      if (token && !allowed(request, token)) return refuse(401);
+      if (request.headers.get("content-type") !== QUESTION_TYPE) return refuse(415);
+      const body = await request.arrayBuffer();
+      if (body.byteLength > MAX_QUESTION) return refuse(413);
+
+      let opened;
+      let question: string;
+      try {
+        opened = await server.decapsulateRequest(new Request(request.url, { method: "POST", headers: { "content-type": QUESTION_TYPE }, body }));
+        question = new TextDecoder("utf-8", { fatal: true }).decode(unpack(new Uint8Array(await opened.request.arrayBuffer())));
+      } catch {
+        // Sealed for another key, or not sealed at all.
+        return refuse(422);
+      }
+
+      let result: Answer;
+      try {
+        result = await answer(question, request.signal);
+      } catch (err) {
+        note("error", "[partner] unexpected error", err);
+        result = { status: 502, body: { error: { code: "PROVIDER_ERROR", message: "Something went wrong while reading from Solana." } } };
+      }
+      const text = new TextEncoder().encode(JSON.stringify(result));
+      const sealed = await opened.context.encapsulateResponse(new Response(pack(await squeeze(text), ANSWER_SIZES)));
+      return new Response(sealed.body, { headers: { "content-type": ANSWER_TYPE, "cache-control": "no-store" } });
+    },
+  };
+}

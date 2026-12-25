@@ -1,5 +1,6 @@
 "use client";
 
+import type { Answer } from "@/lib/private/frame";
 import type { ApiError } from "@/lib/solana/types";
 
 export class ApiFailure extends Error {
@@ -22,6 +23,16 @@ const wait = (ms: number, signal?: AbortSignal) =>
     });
   });
 
+/** The routes that are asked openly, because the question is the same for every visitor. Everything else is encrypted. */
+const OPEN = new Set(["/api/trending"]);
+
+async function send(url: string, signal?: AbortSignal): Promise<Answer> {
+  // Loaded with the first question, so a page that asks none does not carry the encryption.
+  if (!OPEN.has(url)) return (await import("./private")).askPrivately(url, signal);
+  const res = await fetch(url, { signal, headers: { accept: "application/json" } });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
 /**
  * GET a JSON API route. A busy provider is retried twice after the pause the
  * server suggests, so a short rate limit does not surface as an error.
@@ -30,21 +41,15 @@ const wait = (ms: number, signal?: AbortSignal) =>
 export async function getJson<T>(url: string, signal?: AbortSignal, retries = 2): Promise<T> {
   let attempt = 0;
   while (true) {
-    let res: Response;
+    let answer: Answer;
     try {
-      res = await fetch(url, { signal, headers: { accept: "application/json" } });
+      answer = await send(url, signal);
     } catch (err) {
       if ((err as Error).name === "AbortError") throw err;
       throw new ApiFailure({ code: "PROVIDER_ERROR", message: "The connection to Agate was interrupted. Check your network and try again." });
     }
-    if (res.ok) return (await res.json()) as T;
-    let body: ApiError | null = null;
-    try {
-      body = (await res.json()) as ApiError;
-    } catch {
-      body = null;
-    }
-    const error = body?.error ?? { code: "PROVIDER_ERROR" as const, message: `The request failed with status ${res.status}.` };
+    if (answer.status >= 200 && answer.status < 300 && answer.body !== null) return answer.body as T;
+    const error = (answer.body as ApiError | null)?.error ?? { code: "PROVIDER_ERROR" as const, message: `The request failed with status ${answer.status}.` };
     const retryable = error.code === "PROVIDER_LIMIT" || error.code === "TIMEOUT";
     if (retryable && attempt < retries) {
       attempt += 1;

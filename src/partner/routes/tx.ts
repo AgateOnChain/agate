@@ -1,11 +1,10 @@
-import type { NextRequest } from "next/server";
 import { getAccounts, getTokenInfo, getTx, type TokenInfo } from "@/lib/solana/fetch";
 import { derivedLabels } from "@/lib/solana/derived";
 import { labelFor } from "@/lib/solana/labels";
 import { RpcError } from "@/lib/solana/rpc";
 import type { AccountKind, KnownLabel, ParsedTx } from "@/lib/solana/types";
 import { isTxSignature } from "@/lib/solana/validate";
-import { fail, failFrom, guard, ok } from "@/lib/server/respond";
+import { fail, failFrom, ok } from "@/lib/server/respond";
 
 export interface TxResponse {
   tx: ParsedTx;
@@ -15,10 +14,7 @@ export interface TxResponse {
   fetchedAt: number;
 }
 
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/tx/[sig]">) {
-  const limited = guard(request, "tx");
-  if (limited) return limited;
-  const { sig } = await ctx.params;
+export async function GET(request: Request, { sig }: { sig: string }) {
   if (!isTxSignature(sig)) return fail("INVALID_INPUT", "This is not a valid transaction signature.");
 
   try {

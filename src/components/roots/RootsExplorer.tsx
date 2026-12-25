@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useCompact } from "@/lib/client/media";
 import { getWatchlist, onStorage, toggleWatch } from "@/lib/client/storage";
 import { COMPACT_LAYOUT, DESKTOP_LAYOUT, layoutAfter, NOTHING_LAID, type Laid } from "@/lib/graph/layout";
 import { findLookAlikes, sharedEnd, sharedStart } from "@/lib/graph/lookalike";
 import { buildGraph, DEFAULT_FILTERS, edgesOf, kindLabel, type Direction, type GEdge, type GNode, type GraphFilters } from "@/lib/graph/model";
+import { rootsHref, txHref } from "@/lib/look";
 import { documentedWallet, projectByMint } from "@/lib/registry/projects";
 import { missingNote } from "@/lib/solana/coverage";
 import { approx, formatCompact, formatUnits, parseUnits, shortAddress, timeAgo, utcStamp } from "@/lib/solana/format";
@@ -464,7 +465,7 @@ export function RootsExplorer({ id }: { id: string }) {
             This is a token account holding {assetSymbol(account.account.tokenAccount.mint, meta)}. Token accounts belong to an owner address, and transfers are shown from the
             owner&apos;s point of view.
           </p>
-          <Link className="btn btn-primary" href={`/roots/${account.account.tokenAccount.owner}`}>
+          <Link className="btn btn-primary" href={rootsHref(account.account.tokenAccount.owner)}>
             Open the owner {shortAddress(account.account.tokenAccount.owner)}
           </Link>
         </section>
@@ -837,7 +838,7 @@ function NodePanel({
           {(node.hidden ?? []).slice(0, 60).map((h) => (
             <li key={h.id}>
               {h.address ? (
-                <Link href={`/roots/${h.address}`}>
+                <Link href={rootsHref(h.address)}>
                   <span>{nodeTitle(h, meta)}</span>
                   <span className="t-label num">{h.txCount} tx</span>
                 </Link>
@@ -963,7 +964,7 @@ function NodePanel({
               </button>
             </>
           )}
-          <Link className="btn btn-line btn-small" href={`/roots/${node.address}`}>
+          <Link className="btn btn-line btn-small" href={rootsHref(node.address)}>
             Make this the focus
           </Link>
         </div>
@@ -1146,7 +1147,7 @@ function Transactions({ slice, meta, focus, token }: { slice: Slice; meta: Meta;
           const moved = token ? largestTransfer(tx, focus) : null;
           return (
             <li key={tx.sig}>
-              <Link href={`/tx/${tx.sig}`} className={styles.txRow}>
+              <Link href={txHref(tx.sig)} className={styles.txRow}>
                 <span className={styles.txKind}>
                   <span className={`chip ${tx.status === "failed" || tx.category === "burn" ? "chip-burn" : ""}`}>{tx.status === "failed" ? "Failed" : CATEGORY[tx.category]}</span>
                   {tx.feePayer !== focus && <span className="t-label">fee paid by {nameOf(tx.feePayer, meta).title}</span>}
@@ -1209,7 +1210,7 @@ function Holdings({ state }: { state: ReturnType<typeof useRoots>["state"] }) {
         <ul className={`rows ${styles.holdings}`}>
           {rows.map((h) => (
             <li key={h.account}>
-              <Link href={`/roots/${h.mint}`}>
+              <Link href={rootsHref(h.mint)}>
                 <span className={styles.holdingName}>
                   <span>{assetSymbol(h.mint, meta)}</span>
                   <span className="t-label">{assetName(h.mint, meta)}</span>
