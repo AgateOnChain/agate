@@ -1,13 +1,20 @@
 {
   "readOn": "2026-12-25",
-  "at": "150f663",
-  "total": 34,
+  "at": "7f2105b",
+  "total": 102,
   "tests": 787,
   "days": {
-    "2026-12-24": 27,
-    "2026-12-25": 7
+    "2026-12-22": 15,
+    "2026-12-23": 45,
+    "2026-12-24": 33,
+    "2026-12-25": 9
   },
   "latest": [
+    {
+      "hash": "7f2105b",
+      "title": "Count commits only when the whole history is there",
+      "at": "2026-12-25T11:23:38+01:00"
+    },
     {
       "hash": "150f663",
       "title": "Keep the development server from adding files",
@@ -32,11 +39,6 @@
       "hash": "a6d0761",
       "title": "Link the site to the public repository",
       "at": "2026-12-25T00:19:33+01:00"
-    },
-    {
-      "hash": "c7944ce",
-      "title": "Name no place of launch while none is decided",
-      "at": "2026-12-24T23:18:15+01:00"
     }
   ]
 }
