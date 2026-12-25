@@ -273,6 +273,11 @@
   color: var(--fg-3);
 }
 
+.who small.signed,
+.signed {
+  color: var(--burn);
+}
+
 .amount {
   color: var(--fg-2);
 }

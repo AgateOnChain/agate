@@ -7,18 +7,23 @@ import { rootsHref } from "@/lib/look";
 import { missingNote } from "@/lib/solana/coverage";
 import { formatCompact, formatUnits, shareText, timeAgo, utcStamp } from "@/lib/solana/format";
 import type { Concentration, HolderGroup } from "@/lib/token/holders";
+import type { SignId } from "@/lib/token/check";
 import type { TokenNode } from "@/lib/token/network";
 import { Address } from "../Address";
 import { nameOf, orbAccount, solscanAccount } from "../roots/naming";
 import { PanelHead } from "../roots/panels";
 import type { Arrived, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
+import { SIGN_WORD } from "./HolderCheck";
 import type { TokenSelection } from "./TokenCanvas";
 import { LaunchSection, LaunchSummary } from "./TokenLaunch";
 import type { LaunchState } from "./useLaunch";
 import type { TokenReading } from "./useToken";
 import { titleOf, type TokenView } from "./view";
 import styles from "./TokenNetwork.module.css";
+
+/** What the holder check found, for every wallet it has read. */
+export type Signs = ReadonlyMap<string, SignId[]>;
 
 const ZERO = BigInt(0);
 
@@ -126,18 +131,19 @@ export function TokenOverview({
 }
 
 /** The largest owners, the largest first. A bar is as long as what the owner holds, measured against the largest. */
-function OwnerRows({ groups, view, short, onSelect }: { groups: HolderGroup[]; view: TokenView; short?: boolean; onSelect: (s: TokenSelection | null) => void }) {
+function OwnerRows({ groups, view, signs, short, onSelect }: { groups: HolderGroup[]; view: TokenView; signs?: Signs; short?: boolean; onSelect: (s: TokenSelection | null) => void }) {
   const largest = groups[0]?.amount ?? ZERO;
   return (
     <ol className={styles.holders} data-short={short || undefined}>
       {groups.map((g, i) => {
         const id = g.owner ?? g.accounts[0];
+        const shows = signs?.get(id) ?? [];
         const inner = (
           <>
             <span className={`num ${styles.rank}`}>{i + 1}</span>
             <span className={styles.who}>
               <span>{titleOf(id, view)}</span>
-              <small className={short ? "visually-hidden" : undefined}>{g.owner === null ? "Owner not reported" : g.programHeld ? "Controlled by a program" : "Wallet"}</small>
+              <small className={short ? "visually-hidden" : shows.length > 0 ? styles.signed : undefined}>{shows.length > 0 ? shows.map((s) => SIGN_WORD[s]).join(", ") : g.owner === null ? "Owner not reported" : g.programHeld ? "Controlled by a program" : "Wallet"}</small>
             </span>
             <span className={`num ${styles.amount}`}>{formatCompact(g.amount, view.decimals)}</span>
             <span className={`num ${styles.share}`}>{pct(g.share)}</span>
@@ -219,6 +225,7 @@ export function HoldersPanel({
   tokenError,
   onRetry,
   conc,
+  signs,
   launch,
   onSelect,
   onClose,
@@ -228,6 +235,7 @@ export function HoldersPanel({
   tokenError: string | null;
   onRetry: () => void;
   conc: Concentration | null;
+  signs: Signs;
   launch: LaunchState;
   onSelect: (s: TokenSelection | null) => void;
   onClose: () => void;
@@ -277,7 +285,7 @@ export function HoldersPanel({
           </ul>
           <div className={ex.block}>
             <h3>Largest owners</h3>
-            <OwnerRows groups={conc.groups} view={view} onSelect={onSelect} />
+            <OwnerRows groups={conc.groups} view={view} signs={signs} onSelect={onSelect} />
           </div>
         </>
       ) : token?.holdersError ? (
@@ -339,7 +347,7 @@ export function HoldersPanel({
 
 // --- one address ---------------------------------------------------------------
 
-export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenView; node: TokenNode; onSelect: (s: TokenSelection | null) => void; onClose: () => void }) {
+export function TokenNodePanel({ view, node, signs = [], onSelect, onClose }: { view: TokenView; node: TokenNode; signs?: SignId[]; onSelect: (s: TokenSelection | null) => void; onClose: () => void }) {
   const { net, symbol, decimals, supply, meta } = view;
   const [allPairs, setAllPairs] = useState(false);
   const naming = nameOf(node.id, meta);
@@ -367,6 +375,11 @@ export function TokenNodePanel({ view, node, onSelect, onClose }: { view: TokenV
       <p className={ex.kindLine}>
         <span className={`chip ${isHub(node) ? "chip-held" : ""}`}>{kindLabel(node.kind)}</span>
         {node.rank !== null && <span className="chip">Largest accounts, no. {node.rank}</span>}
+        {signs.map((s) => (
+          <span key={s} className={`chip ${styles.signed}`}>
+            {SIGN_WORD[s]}
+          </span>
+        ))}
       </p>
       <div className={ex.block}>
         <Address value={node.id} full />

@@ -1,9 +1,11 @@
 import "server-only";
 import { TtlCache } from "@/lib/cache";
 import { BALANCE_ACCOUNTS_MAX, readBalances } from "@/lib/token/balances";
-import { firstBlock, heldNow, readLaunchBlock, type LaunchBlock } from "@/lib/token/launch";
+import { PROGRAM_KINDS } from "@/lib/token/holders";
+import { firstBlock, heldNow, readLaunchBlock, withoutPools, type LaunchBlock } from "@/lib/token/launch";
 import { bondingCurveOf, PUMP_PROGRAM } from "./derived";
 import { getAccounts, getSignatures, getTx, NotFoundError, type SignatureRow } from "./fetch";
+import { DEX_PROGRAMS } from "./labels";
 import { hasKeyedProvider, mapLimit, RpcError } from "./rpc";
 import type { AccountSummary, ParsedTx } from "./types";
 
@@ -88,11 +90,15 @@ async function findBlock(mint: string, curve: string, source: LaunchSource, limi
   const txs = await mapLimit(wanted, 3, (r) => source.tx(r.signature));
   const read = readLaunchBlock(txs, mint, curve);
   if (!read) return { ...none, status: "no-creation" };
+  // Only a block that also touched an exchange can have filled a pool, so only then is it worth asking who the receivers are.
+  const pooled = txs.some((tx) => tx.programs.some((p) => p !== PUMP_PROGRAM && DEX_PROGRAMS.has(p)));
+  const receivers = pooled ? await source.accounts(read.buyers.map((b) => b.address)) : {};
+  const bought = withoutPools(read, (address) => PROGRAM_KINDS.has(receivers[address]?.kind));
   return {
     status: "found",
     signaturesRead: rows.length,
     // Failed transactions are not fetched: they moved nothing. The list of signatures already says how many there were.
-    block: { ...read, txs: block.length, failed: block.length - succeeded.length },
+    block: { ...bought, txs: block.length, failed: block.length - succeeded.length },
     capped: succeeded.length > wanted.length,
   };
 }

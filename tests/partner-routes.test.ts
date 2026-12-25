@@ -4,7 +4,7 @@ import { ok } from "@/lib/server/respond";
 /** Which question reaches which reading, and how often a reading is made. The readings themselves are replaced. */
 const read = vi.fn();
 const reading = (name: string) => ({ GET: (request: Request, params: Record<string, string>) => read(name, params, new URL(request.url).search) });
-for (const name of ["account", "activity", "balances", "funding", "holders", "launch", "price", "token", "tx"]) vi.doMock(`@/partner/routes/${name}`, () => reading(name));
+for (const name of ["account", "activity", "balances", "funding", "holders", "launch", "origins", "price", "token", "tx"]) vi.doMock(`@/partner/routes/${name}`, () => reading(name));
 
 const { answer, CEILINGS } = await import("@/partner/routes");
 
@@ -19,6 +19,7 @@ describe("the partner's questions", () => {
       ["/api/account/A1", "account", { address: "A1" }, ""],
       ["/api/account/A1/activity?limit=5&before=S", "activity", { address: "A1" }, "?limit=5&before=S"],
       ["/api/account/A1/funding", "funding", { address: "A1" }, ""],
+      ["/api/origins?of=a,b", "origins", {}, "?of=a,b"],
       ["/api/token/M1", "token", { mint: "M1" }, ""],
       ["/api/token/M1/balances?accounts=a,b", "balances", { mint: "M1" }, "?accounts=a,b"],
       ["/api/token/M1/holders", "holders", { mint: "M1" }, ""],

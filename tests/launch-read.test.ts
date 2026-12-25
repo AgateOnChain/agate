@@ -108,6 +108,15 @@ describe("readLaunch", () => {
     expect(reading.block!.failed).toBe(1);
   });
 
+  it("does not count a pool that was filled in the same block as a buyer", async () => {
+    const intoPool = { ...buy, programs: [...buy.programs, "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"] };
+    const pool: AccountSummary = { address: FIRST, kind: "program-account", ownerProgram: "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA", lamports: "1", executable: false };
+    const all = (await readLaunch(MINT, fake(), LIMITS)).block!;
+    const { block } = await readLaunch(MINT, fake({ history: [laterBuy, secondBuy, failedBuy, intoPool, creation], accounts: [pool] }), LIMITS);
+    expect(block!.buyers.map((b) => b.address)).toEqual([SECOND, CREATOR]);
+    expect(BigInt(block!.bought)).toBe(BigInt(all.bought) - BigInt(all.buyers[0].bought));
+  });
+
   it("follows the list of signatures page by page to its end, also when the first block is longer than a page", async () => {
     const source = fake();
     const reading = await readLaunch(MINT, source, { ...LIMITS, pageSize: 2 });

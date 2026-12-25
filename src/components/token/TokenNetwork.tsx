@@ -19,11 +19,13 @@ import { assetSymbol } from "../roots/naming";
 import { EdgePanel, type End } from "../roots/panels";
 import type { Arrived, Meta, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
+import { HolderCheck } from "./HolderCheck";
 import { TokenCanvas, type ReplayState, type SupplySplit, type TokenSelection } from "./TokenCanvas";
-import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview } from "./TokenPanels";
+import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview, type Signs } from "./TokenPanels";
 import { TokenPrice } from "./TokenPrice";
 import { TokenSections } from "./TokenSections";
 import { LAUNCH_SECTION_ID } from "./TokenLaunch";
+import { useHolderCheck } from "./useHolderCheck";
 import { useLaunch } from "./useLaunch";
 import { useToken } from "./useToken";
 import { labelOf, titleOf, type TokenView } from "./view";
@@ -124,6 +126,8 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
   const { balances } = useTokenBalances(mint, wanted);
   // The creation block is read once the picture has its first transfers, so the two do not compete for the provider.
   const launch = useLaunch(mint, (slice?.pages ?? 0) > 0);
+  const holderCheck = useHolderCheck(conc, launch);
+  const signs = useMemo<Signs>(() => new Map(holderCheck.check?.wallets.map((w) => [w.address, w.signs])), [holderCheck.check]);
   const net = useMemo(
     () => (Object.keys(balances).length === 0 ? base : buildTokenNetwork({ mint, txs, kinds: names.kinds, holders: listed, balances, cap })),
     [base, balances, mint, txs, names.kinds, listed, cap],
@@ -187,6 +191,11 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
   const openLaunch = () => {
     toLaunch.current = true;
     setSelection({ type: "node", id: mint });
+  };
+
+  const openHolders = () => {
+    setSelection({ type: "node", id: mint });
+    panelRef.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
   };
 
   const openNode = (id: string) => {
@@ -256,6 +265,7 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
 
   return (
     <>
+      <HolderCheck state={holderCheck} launch={launch} mint={token?.mint ?? mintInfo} view={tokenView} failed={token?.holdersError ?? tokenError} onOpen={openHolders} />
       <section className={`page ${ex.network}`} aria-label={`Token map of ${symbol}`}>
         <div className={ex.frame}>
           <div className={ex.toolbar}>
@@ -403,9 +413,9 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
 
             <aside ref={panelRef} className={ex.panel} aria-label="Details">
               {selectedNode && selectedNode.tier === "core" ? (
-                <HoldersPanel view={tokenView} token={token} tokenError={tokenError} onRetry={retryToken} conc={conc} launch={launch} onSelect={setSelection} onClose={() => setSelection(null)} />
+                <HoldersPanel view={tokenView} token={token} tokenError={tokenError} onRetry={retryToken} conc={conc} signs={signs} launch={launch} onSelect={setSelection} onClose={() => setSelection(null)} />
               ) : selectedNode ? (
-                <TokenNodePanel key={selectedNode.id} view={tokenView} node={selectedNode} onSelect={setSelection} onClose={() => setSelection(null)} />
+                <TokenNodePanel key={selectedNode.id} view={tokenView} node={selectedNode} signs={signs.get(selectedNode.id)} onSelect={setSelection} onClose={() => setSelection(null)} />
               ) : selectedEdge ? (
                 <EdgePanel key={selectedEdge.id} edge={selectedEdge} from={endOf(selectedEdge.from, false)} to={endOf(selectedEdge.to, true)} meta={names} onClose={() => setSelection(null)} />
               ) : (

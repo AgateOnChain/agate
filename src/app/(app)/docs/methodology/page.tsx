@@ -3,6 +3,8 @@ import Link from "next/link";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { MAX_TRACE_STEPS } from "@/lib/roots/funding";
+import { HISTORY_PAGE } from "@/lib/solana/origin";
+import { CHECK_LEAST, CHECK_WALLETS, FRESH_DAYS } from "@/lib/token/check";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -19,6 +21,7 @@ const CONTENTS: [string, string][] = [
   ["alike", "Look-alike addresses"],
   ["rules", "Token rules"],
   ["holders", "Largest accounts"],
+  ["holder-check", "Holder check"],
   ["token-network", "A token as a network"],
   ["creation", "Creation block"],
   ["funding", "First funding"],
@@ -176,7 +179,7 @@ export default function Page() {
           changing the name, and the other Token-2022 extensions it understands. Each rule names the address that holds the power.
         </p>
         <p>
-          <strong>Agate gives no score.</strong> Whether a power is a problem depends on the token. A regulated stablecoin keeps the power to freeze on purpose, while the same power on an anonymous token deserves a second
+          <strong>Agate does not say whether a power is a problem.</strong> That depends on the token. A regulated stablecoin keeps the power to freeze on purpose, while the same power on an anonymous token deserves a second
           look. Extensions Agate does not understand are listed by name and left without comment.
         </p>
 
@@ -188,6 +191,38 @@ export default function Page() {
         <p>
           The list is a floor, not a census: an owner who spreads tokens over many small accounts does not appear, and two owners can be the same person. Without a keyed provider Agate goes through every account of the token to find
           the largest. For a widely held token that takes up to a minute.
+        </p>
+
+        <h2 id="holder-check">Holder check</h2>
+        <p>
+          The percentage at the top of a token is a sum. Agate takes the {CHECK_WALLETS} largest wallets among the largest accounts, leaves out pools and other accounts a program controls, and looks at each wallet for
+          five signs. What the wallets without a sign hold, divided by what all of them hold, is the percentage. It is cut, not rounded, and nothing is weighted, so you can add it up again.
+        </p>
+        <ul>
+          <li>
+            <strong>Creator or creator-funded.</strong> The wallet signed the creation of the token, or its first SOL came from a wallet that did.
+          </li>
+          <li>
+            <strong>Bought in the creation block.</strong> Explained under <a href="#creation">Creation block</a>. Launch tools call it the bundle.
+          </li>
+          <li>
+            <strong>Same first funder as another.</strong> Two of the wallets got their first SOL from the same address, or one of them from the other. An address with {HISTORY_PAGE.toLocaleString("en-US")} transactions
+            or more, such as an exchange, pays for strangers and links nobody.
+          </li>
+          <li>
+            <strong>Trades like a bot.</strong> The wallet&apos;s newest {HISTORY_PAGE.toLocaleString("en-US")} transactions fit into one day, and the latest one is a trade it signed itself.
+          </li>
+          <li>
+            <strong>New in the last {FRESH_DAYS} days.</strong> The wallet&apos;s first transaction is younger than that, or it has none.
+          </li>
+        </ul>
+        <p>
+          A wallet with several signs counts once. For a wallet with {HISTORY_PAGE.toLocaleString("en-US")} transactions or more, Agate does not look for the beginning, so it can miss who paid for it. Wallets that could
+          not be read are left out of the sum and named beside it, and with fewer than {CHECK_LEAST} wallets there is no percentage. The first two signs need the creation block, which Agate can read for tokens from
+          pump.fun. What a single wallet holds, what was bought at the launch and what the mint allows stand beside the percentage and are not part of it.
+        </p>
+        <p>
+          <strong>The percentage is not a chance of profit and not advice to buy or sell.</strong> A wallet with a sign can be harmless, a careful insider shows none, and a price can fall with every wallet clean.
         </p>
 
         <h2 id="token-network">A token as a network</h2>
@@ -216,6 +251,7 @@ export default function Page() {
         <ul>
           <li>The share bought is measured against the supply minted in the creation. The share held now is measured against today&apos;s supply, from the token accounts the buyers bought into.</li>
           <li>An address that bought and sold again within the block counts with what it kept. Failed transactions are counted and move nothing.</li>
+          <li>A pool that was filled in the same block is not a buyer and is left out.</li>
           <li>A token that was not launched on pump.fun has no such account, so the panel leaves this part out. A bonding-curve account with more history than Agate reads in one go is reported as not found.</li>
         </ul>
         <p>

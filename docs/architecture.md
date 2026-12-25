@@ -37,6 +37,7 @@ What can stand in a sealed question is the list below. Every one only reads and 
 | `/api/account/[address]` | What an address is and what it holds |
 | `/api/account/[address]/activity` | Its transactions as movements, newest first |
 | `/api/account/[address]/funding` | Where it got its first SOL |
+| `/api/origins?of=` | When up to five wallets were first used, and who paid for their start |
 | `/api/token/[mint]` | A token's supply and the powers its mint allows |
 | `/api/token/[mint]/holders` | The owners of the largest accounts |
 | `/api/token/[mint]/balances` | What the addresses in the picture hold now |

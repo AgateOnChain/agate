@@ -15,7 +15,7 @@ const NAMES = new Set(["structural", "unknown"]);
 
 /**
  * What a token's mint allows, one rule per row. The list states each power and
- * who holds it. It carries no score: whether a power is a problem depends on
+ * who holds it. It draws no conclusion: whether a power is a problem depends on
  * the token, and Agate does not decide that.
  */
 export function TokenRules({ rules, labels = {} }: { rules: MintRule[]; labels?: Record<string, KnownLabel> }) {

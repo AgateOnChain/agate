@@ -57,7 +57,7 @@ export default function Page() {
 
         <h2 id="projects">Projects</h2>
         <p>
-          Agate is not affiliated with, endorsed by or a partner of any token or project it shows. A place on the trending list is market data, not a rating, and says nothing about quality or safety. Agate gives no scores and no verdicts.
+          Agate is not affiliated with, endorsed by or a partner of any token or project it shows. A place on the trending list is market data, not a rating, and says nothing about quality or safety. The holder check on a token counts signs that can be read from the chain. It is not a rating, not a chance of profit and not a recommendation, and it can miss signs or mark harmless wallets.
         </p>
 
         <h2 id="treasury">Treasury pages</h2>

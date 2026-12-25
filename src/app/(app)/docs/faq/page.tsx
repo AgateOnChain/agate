@@ -112,7 +112,8 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "Does Agate rate tokens or warn about scams?",
         a: (
           <p>
-            No. Agate gives no scores and no verdicts. It shows who can create new tokens, freeze accounts or change fees, who the largest holders are and where a wallet&apos;s first SOL came from. What to make of that is
+            It gives no verdict. The holder check is one percentage: how much of what the largest wallets hold sits with wallets that show no warning sign, such as a bundle at the launch or a shared funder. You see every
+            sign it is made of. It does not say whether a token is worth buying. Agate also shows who can create new tokens, freeze accounts or change fees, who the largest holders are and where a wallet&apos;s first SOL came from. What to make of that is
             your call.
           </p>
         ),

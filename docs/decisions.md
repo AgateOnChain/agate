@@ -10,7 +10,9 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Facts, derived figures and statements are kept apart.** Every figure is one of three things: read from the chain, computed by Agate from what it read, or stated by a project. The interface marks which. Who controls an address is never claimed, because a transfer cannot show it.
 
-**No scores.** Agate does not rate tokens, wallets or projects. A score needs a judgement Agate cannot defend from transactions alone, and a wrong one harms a real person or project. The token view lists what a mint allows and who holds each power, and leaves the conclusion to the reader. Several of those powers are kept on purpose, by regulated stablecoins for example.
+**One percentage, and it is a sum.** People want one figure for a token. A score with weights needs a judgement Agate cannot defend, and a chance of profit cannot be read from holders at all. So the holder check counts: the part of the largest wallets' tokens that sits with wallets showing none of five signs. Every sign is something the chain says, nothing is weighted, and the reasons stand beside the figure. What a mint allows stays out of it, because several of those powers are kept on purpose, by regulated stablecoins for example. A large holder stays out of it too: the largest wallets of an established token often belong to exchanges, and Agate has no reliable list of those.
+
+**Finding: a long history is no sign of a good wallet.** The first version took wallets with 1,000 transactions or more for established ones and gave a token 100%. Its largest wallets were trading the token around the clock, a thousand times within a few hours each. That is how the bot sign came about.
 
 **The treasury page belongs to Agate's own token.** It shows a pre-launch state with no figures until the token exists. Supply that was burned or locked is accounted for there and nowhere else. `src/lib/registry/agate.ts` is the one place to fill in after launch.
 

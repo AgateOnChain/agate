@@ -96,6 +96,8 @@ A wallet opens as its roots. Value arrives from the left and leaves to the right
 </p>
 <p align="center"><sub>Who holds a token, and where a wallet's funds go. Both are illustrations from the home page with made-up figures.</sub></p>
 
+Every token opens with a holder check: one percentage for its largest wallets, and the signs behind it. Agate looks for wallets of the creator, buyers from the creation block, wallets with the same first funder, bots and brand-new wallets. Nothing is weighted, so the sum can be checked by hand.
+
 For a token launched on pump.fun, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
 
 ## What Agate knows
@@ -107,7 +109,7 @@ For a token launched on pump.fun, Agate also reads the block it was created in: 
 | Stated by someone else | Trending tokens and price histories come from GeckoTerminal, and the source is named beside them |
 | Not claimed | Who controls an address. A transfer between two wallets does not show that they belong to the same person |
 
-Agate gives no scores, no ratings and no price predictions.
+The holder check is such a sum: the part of the largest wallets' tokens that sits with wallets showing no warning sign. Agate gives no price predictions and no advice to buy or sell.
 
 ## The rest of the site
 

@@ -42,7 +42,8 @@ export interface Concentration {
 }
 
 const ZERO = BigInt(0);
-const PROGRAM_KINDS = new Set<AccountKind>(["pda", "program-account", "program"]);
+/** Accounts only a program can move tokens out of. */
+export const PROGRAM_KINDS = new Set<AccountKind>(["pda", "program-account", "program"]);
 
 export function concentration(rows: LargestAccount[], supply: bigint, owners: Record<string, { kind: AccountKind }>, digits = 2): Concentration {
   const byOwner = new Map<string, HolderGroup>();

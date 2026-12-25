@@ -110,6 +110,15 @@ export function readLaunchBlock(txs: ParsedTx[], mint: string, curve: string): L
 }
 
 /**
+ * The block without the receivers a program controls. A purchase large enough to fill the curve moves the rest
+ * of the supply into a trading pool in the same block, and a pool is not a buyer.
+ */
+export function withoutPools(block: LaunchBlock, programHeld: (address: string) => boolean): LaunchBlock {
+  const buyers = block.buyers.filter((b) => !programHeld(b.address));
+  return { ...block, buyers, bought: buyers.reduce((sum, b) => sum + BigInt(b.bought), ZERO).toString() };
+}
+
+/**
  * What the buyers of the launch block hold now, from the token accounts they
  * received into. A buyer none of whose accounts was answered is left out: its
  * balance is not known, which is not the same as holding nothing.
