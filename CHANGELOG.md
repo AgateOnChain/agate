@@ -7,6 +7,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 ### Added
 
 - The holder check. Every token opens with one percentage: how much of what its largest wallets hold sits with wallets that show no warning sign. The signs behind it stand beside it.
+- The name stands large at the end of every page.
 - Private lookups. The browser seals every question, Agate passes it on without being able to read it, and a partner answers it without being told who asked.
 - The home page opens with a stone that breaks in two and shows who gets which half.
 - "What Agate saw" at the foot of every address and transaction shows the last sealed question, byte for byte.

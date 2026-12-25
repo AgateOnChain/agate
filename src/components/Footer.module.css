@@ -77,6 +77,19 @@
   color: var(--fg-3);
 }
 
+/* The name once more, as the last thing on every page. */
+.name {
+  margin-top: clamp(36px, 5vw, 64px);
+  color: var(--fg);
+}
+
+.name svg {
+  display: block;
+  width: min(100%, 860px);
+  height: auto;
+  margin: 0 auto;
+}
+
 @media (max-width: 860px) {
   .inner {
     grid-template-columns: 1fr;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WORDMARK } from "@/lib/agate/wordmark";
 import { officialPlaces } from "@/lib/registry/official";
 import { Wordmark } from "./Emblem";
 import styles from "./Footer.module.css";
@@ -47,6 +48,9 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
   },
 ];
 
+// From the top of the capital to the lowest point of the g, so nothing but the letters takes room.
+const NAME_BOX = `0 ${-WORDMARK.capHeight} ${WORDMARK.width} ${WORDMARK.capHeight + WORDMARK.descent}`;
+
 /** `compact` is the footer next to the side column: no gap above it, because the content brings its own. */
 export function Footer({ compact = false }: { compact?: boolean }) {
   return (
@@ -86,6 +90,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       <div className={`page ${styles.base}`}>
         <p>Preview build. Read-only: Agate never asks for a signature or a transfer.</p>
         <p>Not affiliated with or endorsed by any project shown.</p>
+      </div>
+      <div className={`page ${styles.name}`} aria-hidden="true">
+        <svg viewBox={NAME_BOX} focusable="false">
+          <path d={WORDMARK.d} fill="currentColor" />
+        </svg>
       </div>
     </footer>
   );
