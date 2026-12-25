@@ -5,8 +5,10 @@ import { OfficialTiles } from "@/components/home/OfficialTiles";
 import { Round, Shares, Stones, Trace, Trades } from "@/components/home/Motifs";
 import { RootField } from "@/components/home/RootField";
 import { RootFigure } from "@/components/home/RootFigure";
+import { SplitStone } from "@/components/home/SplitStone";
 import { TokenFigure } from "@/components/home/TokenFigure";
 import { TrendingRows } from "@/components/projects/TrendingRows";
+import { SealedExample } from "@/components/Sealed";
 import { SearchBox } from "@/components/SearchBox";
 import { LaunchBrief, PlannedFlow } from "@/components/treasury/OwnTreasury";
 import tiles from "@/components/Tiles.module.css";
@@ -72,24 +74,11 @@ export default function Home() {
   return (
     <>
       <div className={styles.top}>
-        <header className={`page ${styles.hero}`}>
-          <h1 className="t-hero">
-            Follow the roots.
-            <br />
-            See where value flows.
-          </h1>
-          <div className={styles.heroSide}>
-            <p>Open any Solana token and see who holds it, who just bought and who just sold. Every trade leads to its transaction.</p>
-            <p className={styles.actions}>
-              <Link className="btn btn-primary" href="/roots">
-                Open a token
-              </Link>
-              <Link className="btn btn-quiet" href="/projects">
-                Trending now
-              </Link>
-            </p>
-          </div>
-        </header>
+        <div className={`page ${styles.hero}`}>
+          <SplitStone>
+            <SearchBox variant="hero" />
+          </SplitStone>
+        </div>
 
         <div className={`page ${styles.bento}`}>
           <section className={`${tiles.tile} ${tiles.brown} ${styles.stone}`}>
@@ -98,9 +87,11 @@ export default function Home() {
             </div>
             <h2>Every token is a cut stone.</h2>
             <p>Pools at the core, the largest holders around them, every buyer and seller at the rim.</p>
-            <div className={styles.search}>
-              <SearchBox variant="hero" />
-            </div>
+            <p className={styles.actions}>
+              <Link className="btn btn-primary" href="/projects">
+                Open one
+              </Link>
+            </p>
           </section>
 
           <section className={`paper ${tiles.tile} ${styles.holders}`}>
@@ -161,6 +152,37 @@ export default function Home() {
           </section>
         </div>
       </div>
+
+      <section className={`page ${styles.section}`} aria-labelledby="private-title">
+        <header className={tiles.head}>
+          <h2 id="private-title" className="t-section">
+            Your searches say more
+            <br />
+            than your wallet does.
+          </h2>
+          <p className={tiles.note}>Whoever looks up the same small wallet every morning probably owns it. That is how a search gives away a name.</p>
+        </header>
+        <div className={styles.private}>
+          <div className={`${tiles.tile} ${tiles.deep} ${styles.sealed}`}>
+            <h3 className="t-product">This is all Agate gets</h3>
+            <p>A question about one wallet, sealed in your browser. The same question never looks the same twice.</p>
+            <SealedExample question="/api/account/11111111111111111111111111111111" />
+          </div>
+          <div className={`paper ${tiles.tile}`}>
+            <h3 className="t-product">Two halves, two servers</h3>
+            <p>Agate knows that someone asked. Its partner knows what was asked. To put the two together, someone would need both.</p>
+          </div>
+          <div className={`${tiles.tile} ${tiles.sand}`}>
+            <h3 className="t-product">It hides your looking, not your trading</h3>
+            <p>Everything a wallet does on Solana stays public. What disappears is the trace of who looked at it.</p>
+            <p className={styles.actions}>
+              <Link className="btn btn-primary" href="/docs/private-lookups">
+                What it does not hide
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className={`page ${styles.section}`} aria-labelledby="token-title">
         <header className={tiles.head}>

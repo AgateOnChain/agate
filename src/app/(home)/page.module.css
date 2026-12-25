@@ -2,6 +2,8 @@
 .top {
   position: relative;
   isolation: isolate;
+  /* The halves of the stone and their words swing past the edge. */
+  overflow-x: clip;
 }
 
 .top::before {
@@ -17,28 +19,13 @@
 }
 
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 28px 56px;
-  padding: clamp(44px, 6.4vw, 92px) 0 clamp(32px, 3.6vw, 52px);
-}
-
-.hero h1 {
-  font-size: clamp(2.625rem, 1.05rem + 4.5vw, 4.75rem);
-}
-
-.heroSide > p:first-child {
-  font-size: var(--size-lead);
-  line-height: 1.45;
-  color: var(--fg-2);
+  padding: clamp(28px, 4.4vh, 56px) 0 clamp(56px, 7vw, 96px);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 22px;
 }
 
 /* --- the tiles under the headline ----------------------------------------- */
@@ -82,8 +69,7 @@
   color: var(--fg-2);
 }
 
-.stone .search {
-  position: relative;
+.stone .actions {
   margin-top: auto;
 }
 
@@ -156,6 +142,34 @@
 
 .more {
   margin-top: 20px;
+}
+
+/* --- private lookups ------------------------------------------------------ */
+
+.private {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-tile);
+}
+
+.private > div {
+  gap: 12px;
+  min-height: 232px;
+}
+
+.private p {
+  max-width: 34em;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.private .sealed {
+  grid-row: span 2;
+}
+
+.sealed > :last-child,
+.private .actions {
+  margin-top: auto;
 }
 
 /* --- three answers, joined by a root -------------------------------------- */
@@ -326,14 +340,9 @@
   }
 }
 
-@media (max-width: 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 640px) {
   .bento,
+  .private,
   .method,
   .answer {
     grid-template-columns: minmax(0, 1fr);
