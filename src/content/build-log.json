@@ -1,44 +1,44 @@
 {
   "readOn": "2026-12-25",
-  "at": "c04c196",
-  "total": 113,
-  "tests": 842,
+  "at": "4098c9e",
+  "total": 120,
+  "tests": 851,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
     "2026-12-24": 33,
-    "2026-12-25": 20
+    "2026-12-25": 27
   },
   "latest": [
     {
-      "hash": "c04c196",
-      "title": "Link the live preview at agateonchain.vercel.app",
-      "at": "2026-12-25T17:42:10+01:00"
+      "hash": "4098c9e",
+      "title": "Read the accounts of a large token with a sixteenth of the computing",
+      "at": "2026-12-25T23:23:11+01:00"
     },
     {
-      "hash": "8c76278",
-      "title": "Let a copy without a partner answer lookups itself and say so",
-      "at": "2026-12-25T17:42:09+01:00"
+      "hash": "11ab495",
+      "title": "Let the partner's host make its own key and keep it",
+      "at": "2026-12-25T23:23:09+01:00"
     },
     {
-      "hash": "6a3a329",
-      "title": "List the game in the menu of the home page",
-      "at": "2026-12-25T17:05:45+01:00"
+      "hash": "c8278c7",
+      "title": "Put the promise, the search, the game and wallets in the first screen",
+      "at": "2026-12-25T23:23:07+01:00"
     },
     {
-      "hash": "98c1d44",
-      "title": "Add four levels and three tracks of our own to the game",
-      "at": "2026-12-25T15:35:11+01:00"
+      "hash": "6608a5e",
+      "title": "Run the partner as a function and say when Agate runs both halves",
+      "at": "2026-12-25T23:23:05+01:00"
     },
     {
-      "hash": "07d7084",
-      "title": "State the rule for figures, and link the game once it is online",
-      "at": "2026-12-25T15:06:00+01:00"
+      "hash": "126b1a2",
+      "title": "Show the game and wallet tracking first on the home page",
+      "at": "2026-12-25T23:23:03+01:00"
     },
     {
-      "hash": "3eca0b0",
-      "title": "Add a game with a public ranking",
-      "at": "2026-12-25T15:04:48+01:00"
+      "hash": "381ed4b",
+      "title": "Add rounds of 48 hours with a prize to the game",
+      "at": "2026-12-25T22:23:08+01:00"
     }
   ]
 }
