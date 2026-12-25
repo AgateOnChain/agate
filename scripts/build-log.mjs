@@ -15,6 +15,12 @@ const LATEST = 6;
 const OWN = "Refresh the build log";
 const run = (command, args) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 1 << 26 });
 
+// A shallow clone holds only the newest commits. Counting those would put a number on the home page that is too small.
+if (run("git", ["rev-parse", "--is-shallow-repository"]).trim() === "true") {
+  console.error("This clone holds only a part of the history. Run `git fetch --unshallow` first.");
+  process.exit(1);
+}
+
 const commits = run("git", ["log", "--format=%h%x09%ad%x09%s", "--date=iso-strict"])
   .trim()
   .split("\n")
