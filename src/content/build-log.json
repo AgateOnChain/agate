@@ -1,15 +1,30 @@
 {
   "readOn": "2026-12-25",
-  "at": "98c1d44",
-  "total": 109,
-  "tests": 835,
+  "at": "c04c196",
+  "total": 113,
+  "tests": 842,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
     "2026-12-24": 33,
-    "2026-12-25": 16
+    "2026-12-25": 20
   },
   "latest": [
+    {
+      "hash": "c04c196",
+      "title": "Link the live preview at agateonchain.vercel.app",
+      "at": "2026-12-25T17:42:10+01:00"
+    },
+    {
+      "hash": "8c76278",
+      "title": "Let a copy without a partner answer lookups itself and say so",
+      "at": "2026-12-25T17:42:09+01:00"
+    },
+    {
+      "hash": "6a3a329",
+      "title": "List the game in the menu of the home page",
+      "at": "2026-12-25T17:05:45+01:00"
+    },
     {
       "hash": "98c1d44",
       "title": "Add four levels and three tracks of our own to the game",
@@ -24,21 +39,6 @@
       "hash": "3eca0b0",
       "title": "Add a game with a public ranking",
       "at": "2026-12-25T15:04:48+01:00"
-    },
-    {
-      "hash": "5177c22",
-      "title": "End every page with the name",
-      "at": "2026-12-25T14:45:50+01:00"
-    },
-    {
-      "hash": "b332942",
-      "title": "Open every token with a holder check",
-      "at": "2026-12-25T14:45:50+01:00"
-    },
-    {
-      "hash": "7f2105b",
-      "title": "Count commits only when the whole history is there",
-      "at": "2026-12-25T11:23:38+01:00"
     }
   ]
 }
