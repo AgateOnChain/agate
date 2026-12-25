@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const CONTENTS: [string, string][] = [
   ["what", "What Agate is"],
   ["use", "Using the site"],
+  ["game", "The game"],
   ["advice", "No advice"],
   ["data", "Accuracy and availability"],
   ["third", "Projects and other sites"],
@@ -66,6 +67,16 @@ export default function Page() {
           <li>Do not use Agate to harass anyone or to expose a person&apos;s identity.</li>
         </ul>
 
+        <h2 id="game">The game</h2>
+        <p>
+          <Link href="/play">The game</Link> is free and needs no wallet and no payment. A name in its ranking must not insult anyone or pretend to be someone else. Play with your own hands: runs made by a program, and names
+          that break these rules, can be taken out of the ranking.
+        </p>
+        <p>
+          A place in the ranking is not a claim to anything. No prize is set. Before there is one, its rules are published: what is won, by whom, until when, who may take part and who pays it. Whether such a prize needs a
+          permit is one of the open points below.
+        </p>
+
         <h2 id="advice">No advice</h2>
         <p>
           Nothing on Agate is financial, investment, legal or tax advice, and nothing is a recommendation to buy, sell or hold anything. Decisions you make are your own. <Link href="/legal/disclaimer">The disclaimer</Link>{" "}
@@ -113,7 +124,7 @@ export default function Page() {
         <h2 id="changes">Changes</h2>
         <p>When these terms change, the new text is published on this page with its date.</p>
 
-        <OpenPoints points={[OPEN_LEGAL_POINTS.operator, OPEN_LEGAL_POINTS.law, "The final wording on liability.", "Whether a minimum age applies.", OPEN_LEGAL_POINTS.review]} />
+        <OpenPoints points={[OPEN_LEGAL_POINTS.operator, OPEN_LEGAL_POINTS.law, "The final wording on liability.", "Whether a minimum age applies.", "The rules of a prize in the game, and whether it needs a permit where players live.", OPEN_LEGAL_POINTS.review]} />
       </div>
     </article>
   );

@@ -1,8 +1,12 @@
 "use client";
 
+import { NAME_MAX } from "@/lib/play/name";
+import { MOST_POINTS, SONG_BOARDS, type SongBoard } from "@/lib/play/score";
+
 /**
- * Everything Agate keeps in the browser lives here, under three keys, and
- * never leaves the device. The storage preferences page lists exactly these.
+ * Everything Agate keeps in the browser lives here, under four keys. The
+ * first three never leave the device. The fourth belongs to the game: what a player hands in to its
+ * ranking is sent, and only that. The storage preferences page lists exactly these.
  *
  * A key exists only while it holds something: an empty list removes its key,
  * and the choice key is written only when remembering searches is switched off.
@@ -12,6 +16,7 @@ export const STORAGE_KEYS = {
   recent: "agate.recent",
   watchlist: "agate.watchlist",
   consent: "agate.storage",
+  play: "agate.play",
 } as const;
 
 /** The most entries each list holds. The oldest entry makes room for a new one. */
@@ -59,7 +64,7 @@ export function storageAvailable(): boolean {
   }
 }
 
-/** Which of the three keys exist right now. */
+/** Which of the four keys exist right now. */
 export function storedKeys(): Record<keyof typeof STORAGE_KEYS, boolean> {
   const has = (key: string) => {
     try {
@@ -68,7 +73,7 @@ export function storedKeys(): Record<keyof typeof STORAGE_KEYS, boolean> {
       return false;
     }
   };
-  return { recent: has(STORAGE_KEYS.recent), watchlist: has(STORAGE_KEYS.watchlist), consent: has(STORAGE_KEYS.consent) };
+  return { recent: has(STORAGE_KEYS.recent), watchlist: has(STORAGE_KEYS.watchlist), consent: has(STORAGE_KEYS.consent), play: has(STORAGE_KEYS.play) };
 }
 
 /** Remembering searches is on unless the user turned it off in the storage preferences. */
@@ -158,6 +163,41 @@ export function clearLists() {
     window.localStorage.removeItem(STORAGE_KEYS.watchlist);
     changed("*");
   } catch {}
+}
+
+/** What the game keeps: the best runs, and for a player in the ranking the name and the key to the entry. */
+export interface SavedGame {
+  /** Points by ranking, such as "ode-easy". */
+  best: Partial<Record<SongBoard, number>>;
+  /** How late the player's speaker is, in milliseconds. */
+  late: number;
+  name?: string;
+  key?: string;
+}
+
+export function getGame(): SavedGame {
+  const raw = read<Record<string, unknown> | null>(STORAGE_KEYS.play, null);
+  const game: SavedGame = { best: {}, late: 0 };
+  if (!raw || typeof raw !== "object") return game;
+  const best = (raw.best ?? {}) as Record<string, unknown>;
+  for (const b of SONG_BOARDS) {
+    const points = best[b];
+    if (typeof points === "number" && points > 0 && points <= MOST_POINTS) game.best[b] = Math.round(points);
+  }
+  if (typeof raw.late === "number" && Math.abs(raw.late) <= 400) game.late = raw.late;
+  if (typeof raw.name === "string" && raw.name && typeof raw.key === "string" && /^[\w-]{32}$/.test(raw.key)) {
+    game.name = raw.name.slice(0, NAME_MAX);
+    game.key = raw.key;
+  }
+  return game;
+}
+
+export function saveGame(change: Partial<SavedGame>) {
+  write(STORAGE_KEYS.play, { ...getGame(), ...change });
+}
+
+export function clearGame() {
+  write(STORAGE_KEYS.play, []);
 }
 
 /** Subscribes to changes made in this tab or another one. */

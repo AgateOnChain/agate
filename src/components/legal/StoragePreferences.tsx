@@ -4,9 +4,11 @@ import Link from "@/components/Link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
+  clearGame,
   clearLists,
   clearRecent,
   clearWatchlist,
+  getGame,
   getRecent,
   getWatchlist,
   onStorage,
@@ -16,6 +18,7 @@ import {
   storageAllowed,
   storageAvailable,
   storedKeys,
+  type SavedGame,
   type SavedItem,
 } from "@/lib/client/storage";
 import { lookHref } from "@/lib/look";
@@ -32,14 +35,15 @@ interface State {
   allowed: boolean;
   recent: SavedItem[];
   watch: SavedItem[];
+  game: SavedGame;
   keys: ReturnType<typeof storedKeys>;
 }
 
-const SERVER: State = { available: true, allowed: true, recent: [], watch: [], keys: { recent: false, watchlist: false, consent: false } };
+const SERVER: State = { available: true, allowed: true, recent: [], watch: [], game: { best: {}, late: 0 }, keys: { recent: false, watchlist: false, consent: false, play: false } };
 let cache: { raw: string; state: State } = { raw: "", state: SERVER };
 
 function snapshot(): State {
-  const state: State = { available: storageAvailable(), allowed: storageAllowed(), recent: getRecent(), watch: getWatchlist(), keys: storedKeys() };
+  const state: State = { available: storageAvailable(), allowed: storageAllowed(), recent: getRecent(), watch: getWatchlist(), game: getGame(), keys: storedKeys() };
   const raw = JSON.stringify(state);
   if (raw !== cache.raw) cache = { raw, state };
   return cache.state;
@@ -68,7 +72,8 @@ export function StoragePreferences() {
     );
   }
 
-  const { allowed, recent, watch, keys } = state;
+  const { allowed, recent, watch, game, keys } = state;
+  const songs = Object.keys(game.best).length;
   const nothing = !keys.recent && !keys.watchlist;
 
   const done = (message: string) => setSaid(message);
@@ -171,6 +176,44 @@ export function StoragePreferences() {
 
         <li>
           <div className={styles.what}>
+            <h3>The game</h3>
+            <p className={`exact ${styles.key}`}>{STORAGE_KEYS.play}</p>
+            <p className={styles.about}>
+              Written once you finish a song. It holds your best runs and how late your speaker is. If you entered the ranking, it also holds your player name and the key that lets this browser change your entry.
+            </p>
+          </div>
+          <div className={styles.now}>
+            {keys.play ? (
+              <p>
+                <span className="num">{count(songs, "best run", "best runs")}</span> stored{game.name ? `, and the key to the entry of ${game.name}` : ""}.
+                {game.name && (
+                  <>
+                    {" "}
+                    Clearing this does not take the entry out of the ranking, and without the key nobody can change it. <Link href="/play#ranking-title">Delete the entry first</Link>
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className={styles.none}>Nothing stored.</p>
+            )}
+          </div>
+          <p className={styles.acts}>
+            <ConfirmButton
+              label="Clear the game"
+              confirmLabel="Yes, clear the game"
+              cancelLabel="Keep it"
+              disabled={!keys.play}
+              after={status}
+              onConfirm={() => {
+                clearGame();
+                done("What the game stored is cleared.");
+              }}
+            />
+          </p>
+        </li>
+
+        <li>
+          <div className={styles.what}>
             <h3>Your choice</h3>
             <p className={`exact ${styles.key}`}>{STORAGE_KEYS.consent}</p>
             <p className={styles.about}>Written only while remembering recent searches is switched off, so that Agate knows not to start again.</p>
@@ -192,7 +235,7 @@ export function StoragePreferences() {
             after={status}
             onConfirm={() => {
               clearLists();
-              done(allowed ? "Both lists cleared. Agate now stores nothing in this browser." : "Both lists cleared. Only your choice not to remember searches is still stored.");
+              done(allowed && !keys.play ? "Both lists cleared. Agate now stores nothing in this browser." : "Both lists cleared.");
             }}
           />
         </p>

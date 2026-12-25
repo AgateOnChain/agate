@@ -6,6 +6,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
+- A game. On the Play page you hit a stone in time to six famous melodies, and it opens layer by layer. A public ranking keeps the best run of every player, with a name and no account. A payout address is optional, and no wallet is ever connected.
 - The holder check. Every token opens with one percentage: how much of what its largest wallets hold sits with wallets that show no warning sign. The signs behind it stand beside it.
 - The name stands large at the end of every page.
 - Private lookups. The browser seals every question, Agate passes it on without being able to read it, and a partner answers it without being told who asked.
@@ -18,6 +19,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - What is looked up stands behind the `#` in the address bar, where no server sees it. Old links still open.
 - Reading Solana moved from the site into the partner, a small server of its own. `npm run dev` starts both.
 - Logs name no address.
+- The storage page lists a fourth entry, for the game.
 - A pool that was filled in the creation block no longer counts as a buyer of it.
 
 ## 24 December 2026

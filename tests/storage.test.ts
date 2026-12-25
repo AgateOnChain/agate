@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addRecent,
+  clearGame,
   clearLists,
   clearRecent,
   clearWatchlist,
+  getGame,
   getRecent,
   getWatchlist,
   onStorage,
   removeWatch,
+  saveGame,
   setStorageAllowed,
   STORAGE_KEYS,
   STORAGE_LIMITS,
@@ -19,7 +22,7 @@ import {
 
 /*
  * The storage preferences page and the privacy text describe what this module
- * does. These tests hold it to that: three keys, their limits, and no key left
+ * does. These tests hold it to that: four keys, their limits, and no key left
  * behind when there is nothing to keep.
  */
 
@@ -62,15 +65,16 @@ describe("browser storage", () => {
     expect(getRecent()).toEqual([]);
     expect(getWatchlist()).toEqual([]);
     expect(storageAllowed()).toBe(true);
-    expect(storedKeys()).toEqual({ recent: false, watchlist: false, consent: false });
+    expect(storedKeys()).toEqual({ recent: false, watchlist: false, consent: false, play: false });
     expect(storageAvailable()).toBe(true);
   });
 
-  it("only ever uses its three keys", () => {
+  it("only ever uses its four keys", () => {
     addRecent({ id: address(1), kind: "address" });
     toggleWatch({ id: address(2), kind: "address" });
     setStorageAllowed(false);
     toggleWatch({ id: address(3), kind: "address" });
+    saveGame({ late: 40 });
     const allowed = Object.values(STORAGE_KEYS) as string[];
     for (const key of store.keys()) expect(allowed).toContain(key);
   });
@@ -165,6 +169,17 @@ describe("browser storage", () => {
     expect(getRecent()).toEqual([]);
   });
 
+  it("keeps what the game needs, checks it on the way out and removes it whole", () => {
+    expect(getGame()).toEqual({ best: {}, late: 0 });
+    saveGame({ best: { "ode-easy": 812_345 }, late: 60 });
+    saveGame({ name: "Mason", key: "k".repeat(32) });
+    expect(getGame()).toEqual({ best: { "ode-easy": 812_345 }, late: 60, name: "Mason", key: "k".repeat(32) });
+    store.setItem(STORAGE_KEYS.play, JSON.stringify({ best: { "ode-easy": 9e9, "king-full": "1", other: 5 }, late: 1e6, name: "Mason", key: "<script>" }));
+    expect(getGame()).toEqual({ best: {}, late: 0 });
+    clearGame();
+    expect(store.keys()).toEqual([]);
+  });
+
   it("tells listeners about every change", () => {
     let calls = 0;
     const stop = onStorage(() => calls++);
@@ -191,6 +206,6 @@ describe("browser storage", () => {
     expect(() => setStorageAllowed(false)).not.toThrow();
     expect(() => clearLists()).not.toThrow();
     expect(getRecent()).toEqual([]);
-    expect(storedKeys()).toEqual({ recent: false, watchlist: false, consent: false });
+    expect(storedKeys()).toEqual({ recent: false, watchlist: false, consent: false, play: false });
   });
 });

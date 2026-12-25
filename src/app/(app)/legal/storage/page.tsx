@@ -15,7 +15,7 @@ export default function Page() {
     <article>
       <header className={reading.top}>
         <h1 className="t-section">Storage preferences</h1>
-        <p className="t-lead">Agate sets no cookies. It keeps up to three entries in this browser&apos;s local storage, and this page shows and clears them.</p>
+        <p className="t-lead">Agate sets no cookies. It keeps up to four entries in this browser&apos;s local storage, and this page shows and clears them.</p>
         <Updated />
       </header>
 
@@ -32,7 +32,12 @@ export default function Page() {
         </h2>
         <div className={sheet.prose}>
           <ul>
-            <li>These entries stay in this browser. They are not sent to Agate&apos;s server, and they do not follow you to another browser or device.</li>
+            <li>
+              Recent searches, the watchlist and your choice stay in this browser. They are not sent to Agate&apos;s server, and they do not follow you to another browser or device.
+            </li>
+            <li>
+              The game&apos;s entry stays here too, until you enter its ranking. Then your name, your runs and your key are sent to it. <Link href="/legal/privacy#game">What the ranking keeps</Link>
+            </li>
             <li>There is nothing to accept or decline. Agate uses no cookies, no analytics and no advertising, so this page has no consent banner to manage.</li>
             <li>Clearing your browser&apos;s site data for Agate removes the same entries.</li>
             <li>

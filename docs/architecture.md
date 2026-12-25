@@ -1,6 +1,6 @@
 # Architecture
 
-Agate is a Next.js application and a small partner server beside it, both without a database. It holds no funds, no accounts and no user data.
+Agate is a Next.js application and a small partner server beside it, both without a database for what they read. It holds no funds and no accounts. The only thing it keeps about anyone is the ranking of its game, for players who enter it.
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,8 @@ flowchart LR
   Partner -- "JSON-RPC, finalized only" --> Rpc
   Partner -- "token address" --> Market
   Site -- "trending list" --> Market
+  Ranking["Redis database<br/>the ranking of the game"]
+  Site -- "names, points, payout addresses" --> Ranking
 ```
 
 The browser talks to Agate and to nothing else. A Content-Security-Policy enforces that, so neither the partner nor the providers nor GeckoTerminal ever see a visitor. Agate in turn cannot read what it passes on. [Private lookups](private-lookups.md) describes that part in full.
@@ -28,7 +30,7 @@ The browser talks to Agate and to nothing else. A Content-Security-Policy enforc
 
 ## The questions
 
-The site itself answers two routes: `/ask` takes a sealed question, and `/api/trending` gives the ten tokens trending over the last hour, which is the same for everyone. Both limit requests per connection.
+The site itself answers `/ask`, which takes a sealed question, `/api/trending`, which gives the ten tokens trending over the last hour and is the same for everyone, and the four routes of the game under `/api/play`. All limit requests per connection.
 
 What can stand in a sealed question is the list below. Every one only reads and checks its input. The partner keeps an answer as long as the reading says, and holds a ceiling per kind of question for everybody together, because it cannot tell visitors apart.
 
@@ -57,6 +59,7 @@ src/lib/graph/      a wallet's network: model, layout, look-alike addresses
 src/lib/token/      a token's network: model, layout, lines, labels, holders, creation block
 src/lib/roots/      the first-funding trace
 src/lib/market/     trending list and price histories: readers, the count of calls, chart arithmetic
+src/lib/play/       the game: songs, points, names. src/lib/server/play/ has its ranking
 src/lib/treasury/   claims, splits, buybacks and burns
 src/lib/registry/   Agate's own token, its wallets, its policy and its official links
 src/lib/agate/      the stone: its shape, its colours and the lettering

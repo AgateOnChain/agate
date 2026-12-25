@@ -281,7 +281,13 @@ describe("the pages of Agate", () => {
     }
   });
 
-  it("ask one open question only, the same for every visitor", () => {
-    expect(src.filter((f) => f.includes("/src/app/") && f.endsWith("route.ts")).map((f) => f.slice(f.indexOf("/src/app/") + 8)).sort()).toEqual(["/api/trending/route.ts", "/ask/route.ts"]);
+  it("ask openly only what is the same for every visitor, and for the game", () => {
+    expect(src.filter((f) => f.includes("/src/app/") && f.endsWith("route.ts")).map((f) => f.slice(f.indexOf("/src/app/") + 8)).sort()).toEqual(["/api/play/board/route.ts", "/api/play/player/route.ts", "/api/play/run/route.ts", "/api/play/score/route.ts", "/api/trending/route.ts", "/ask/route.ts"]);
+  });
+
+  it("never let the game see a lookup", () => {
+    const game = src.filter((f) => /\/play\//.test(f) || f.endsWith("/client/play.ts"));
+    expect(game.length).toBeGreaterThan(15);
+    for (const file of game) expect(readFileSync(file, "utf8"), file).not.toMatch(/getRecent|getWatchlist|askPrivately|getJson|location\.hash|document\.cookie|x-forwarded-for/);
   });
 });

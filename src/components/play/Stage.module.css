@@ -1,0 +1,301 @@
+/* The stage: a tile on the page while a song is chosen, the whole screen while one is played. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 720px;
+  border-radius: var(--r-tile);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pad:focus-visible {
+  outline-offset: -6px;
+}
+
+.stage[data-phase="playing"],
+.stage[data-phase="end"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.stage[data-phase="playing"] .pad {
+  touch-action: none;
+}
+
+.stage[data-phase="playing"] .pad:focus-visible {
+  outline: 0;
+}
+
+/* --- the songs ------------------------------------------------------------ */
+
+.songs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  width: min(42%, 440px);
+  min-height: 720px;
+  padding: clamp(20px, 2.6vw, 36px);
+  pointer-events: none;
+}
+
+.lead {
+  margin-top: 14px;
+  max-width: 27em;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+.levels {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--r-control);
+  background: var(--bg-4);
+  pointer-events: auto;
+}
+
+.levels button {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-weight: 600;
+}
+
+.levels [aria-pressed="true"] {
+  background: var(--fg);
+  color: #fff6ec;
+}
+
+.list {
+  margin: 10px -12px 0;
+}
+
+.list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 16px;
+  width: 100%;
+  padding: 9px 12px 10px;
+  border-radius: var(--r-control);
+  text-align: left;
+  pointer-events: auto;
+}
+
+.list button:hover {
+  background: var(--fg);
+  color: #fff6ec;
+}
+
+.list strong {
+  font-size: 1.375rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.list span {
+  grid-column: 1;
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+.list button:hover span {
+  color: inherit;
+}
+
+.list em {
+  grid-area: 1 / 2 / 3 / 3;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+/* --- while a song is played ----------------------------------------------- */
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(20px + env(safe-area-inset-top)) var(--gutter) 0;
+  pointer-events: none;
+}
+
+.hud button {
+  pointer-events: auto;
+}
+
+.hud strong {
+  display: block;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+}
+
+.hud div span {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+
+/* --- the result ----------------------------------------------------------- */
+
+.end {
+  position: absolute;
+  top: 50%;
+  right: clamp(24px, 5vw, 88px);
+  width: min(42%, 500px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px 4px;
+  transform: translateY(-50%);
+}
+
+.end > p {
+  margin-top: 14px;
+}
+
+.small {
+  font-size: var(--size-support);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.standing {
+  padding: 16px 18px;
+  border-radius: var(--r-panel);
+  background: var(--bg-4);
+}
+
+.standing strong {
+  font-weight: 600;
+}
+
+.name {
+  margin-top: 20px;
+}
+
+.name label {
+  font-weight: 600;
+}
+
+.name > div {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 6px;
+  border-radius: var(--r-panel);
+  background: var(--bg-4);
+}
+
+.name input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff6ec;
+  color: #231d1a;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.stage :global(.btn-primary) {
+  background: var(--fg);
+  color: #fff6ec;
+}
+
+@media (max-width: 860px) {
+  .stage {
+    min-height: 0;
+  }
+
+  /* The stone comes first, the songs follow under it. */
+  .stage[data-phase="songs"] .canvas,
+  .stage[data-phase="songs"] .pad {
+    position: relative;
+    display: block;
+    height: min(88vw, 400px);
+  }
+
+  .stage[data-phase="songs"] .pad {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  .songs {
+    width: auto;
+    min-height: 0;
+    gap: 22px;
+    padding-top: 6px;
+  }
+
+  .end {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 74%;
+    padding: 0 var(--gutter) calc(20px + env(safe-area-inset-bottom));
+    transform: none;
+  }
+
+  .end > p {
+    margin-top: 10px;
+  }
+
+  .actions {
+    margin-top: 16px;
+  }
+
+  .actions > :global(.btn) {
+    flex: 1 1 auto;
+    padding: 0 14px;
+  }
+}

@@ -1,0 +1,224 @@
+.section {
+  padding-top: var(--gap-section);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-bottom: clamp(22px, 2.6vw, 34px);
+}
+
+.pick select {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--gap-tile);
+  align-items: stretch;
+}
+
+.leader {
+  justify-content: flex-end;
+  min-height: 400px;
+}
+
+/* The light of an opened stone stands behind the name in first place. */
+.leader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -34%;
+  right: -16%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3dc 0%, #ffc88a 16%, rgba(255, 160, 84, 0.42) 38%, rgba(255, 150, 60, 0) 68%);
+}
+
+.leaderName {
+  margin-top: 6px;
+  font-size: clamp(2.25rem, 1.3rem + 4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.leaderPoints {
+  margin-top: 14px;
+  color: var(--fg-2);
+}
+
+.rest {
+  min-height: 0;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.rows {
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+}
+
+.rows li > span:first-child {
+  color: var(--fg-3);
+}
+
+.rows strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rows li[data-own] {
+  background: var(--sand);
+  color: #221a15;
+}
+
+.rows li[data-own] > span:first-child {
+  color: inherit;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 120px;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(28px, 4vw, 56px);
+  padding-top: clamp(32px, 4vw, 52px);
+}
+
+.facts h3 {
+  font-size: 1.0625rem;
+}
+
+.facts p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  color: var(--fg-2);
+}
+
+/* --- the player's own entry ----------------------------------------------- */
+
+.entry {
+  margin-top: clamp(36px, 4vw, 56px);
+  padding: clamp(20px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
+.entryTitle {
+  font-size: 1.375rem;
+  letter-spacing: -0.028em;
+}
+
+.forms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px clamp(24px, 3vw, 44px);
+  margin-top: 18px;
+}
+
+.forms label {
+  font-weight: 500;
+}
+
+.forms p {
+  margin-top: 8px;
+  font-size: var(--size-support);
+  color: var(--fg-3);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--r-control);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+.field input::placeholder {
+  color: var(--fg-3);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  font-size: var(--size-support);
+  color: var(--fg-2);
+}
+
+.foot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.delete {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .grid,
+  .facts,
+  .forms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leader {
+    min-height: 300px;
+  }
+}

@@ -41,6 +41,7 @@ Only `NEXT_PUBLIC_PARTNER_KEY` reaches the browser. It locks and cannot open. Ne
 | `npm run test:live` | Checks against Solana mainnet |
 | `npm run typecheck` | Generate the route types, then run TypeScript without emitting |
 | `npm run lint` | ESLint |
+| `npm run ranking` | Who leads the ranking of the game, how evenly they hit and where a prize would go. `npm run ranking -- remove Name` takes a player out |
 | `npm run brand` | Rebuild the brand files and app icons |
 | `npm run build-log` | Read the git history into the file the home page shows it from |
 

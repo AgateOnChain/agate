@@ -18,6 +18,7 @@ const CONTENTS: [string, string][] = [
   ["limit", "The request limit"],
   ["providers", "What is sent to data providers"],
   ["cache", "Answers that are kept"],
+  ["game", "The game and its ranking"],
   ["browser", "What stays in your browser"],
   ["not", "What Agate does not do"],
   ["chain", "Public blockchain data"],
@@ -59,6 +60,9 @@ export default function Page() {
           </li>
           <li>The list of trending tokens is asked for openly. The request is the same for every visitor and says nothing about you.</li>
           <li>Recent searches and your watchlist are kept in your own browser, not on the server.</li>
+          <li>
+            The game is the one place where Agate keeps something about you, and only if you enter its ranking: a name you pick, your points and, if you want one, a payout address. None of it is tied to what you look up.
+          </li>
         </ul>
 
         <h2 id="who">Who is responsible</h2>
@@ -130,15 +134,37 @@ export default function Page() {
           answers to private lookups. The host can keep the list of trending tokens for at most twenty minutes.
         </p>
 
+        <h2 id="game">The game and its ranking</h2>
+        <p>
+          You can play without giving anything. When a song starts, your browser asks Agate for a ticket and says which song and level it is for. The ticket is not stored. If you then pick a name to enter the ranking,
+          Agate keeps this in a database until you delete it:
+        </p>
+        <ul>
+          <li>the name you picked and your best points for each song, which everyone can see,</li>
+          <li>the moments of your hits in your best runs, so that someone can check a run before a prize is paid,</li>
+          <li>a payout address, only if you enter one. It is shown to nobody but the people who run Agate, and to you in short.</li>
+        </ul>
+        <p>
+          Your IP address, the time you played and anything you looked up are not stored with it. To tell that a run is not handed in twice, a mark of it is kept for up to 90 days. The mark does not say who played.
+        </p>
+        <p>
+          A Bitcoin or Solana address shows its whole history to anyone who knows it. With a payout address you tell the people who run Agate which address belongs to your player name, so use one you keep for this.
+        </p>
+        <p>
+          There is no password. Your browser holds the key to your entry, and Agate knows only a fingerprint of that key. <Link href="/play">The game</Link> lets you change the name, remove the address and delete the whole
+          entry at once.{host ? " The database is run by a provider that still has to be named in this text." : ""}
+        </p>
+
         <h2 id="browser">What stays in your browser</h2>
-        <p>Agate uses your browser&apos;s local storage for three things:</p>
+        <p>Agate uses your browser&apos;s local storage for four things:</p>
         <ul>
           <li>the last eight addresses or transactions you opened from the search field,</li>
           <li>your watchlist of up to 100 addresses,</li>
-          <li>your choice whether recent searches are remembered.</li>
+          <li>your choice whether recent searches are remembered,</li>
+          <li>your best runs in the game and, if you entered its ranking, your player name and the key to your entry.</li>
         </ul>
         <p>
-          None of this is sent to the server as a list. What you type into the search field also stays in your browser until you open a result. When you open the watchlist, your browser asks about each address on
+          The first three are not sent to the server as a list. The name and the key go to Agate when you hand in a run or change your entry. What you type into the search field also stays in your browser until you open a result. When you open the watchlist, your browser asks about each address on
           it with a sealed question of its own. <Link href="/legal/storage">Storage preferences</Link> shows what is stored and clears it.
         </p>
         <p>Recent searches are remembered unless you switch that off. Whether this needs your consent in advance is one of the open points below.</p>
@@ -152,7 +178,8 @@ export default function Page() {
           </li>
           <li>No token images and no metadata files. A token&apos;s creator cannot make your browser contact a server of their choice.</li>
           <li>
-            No profiles. Agate does not connect Solana addresses to people, and no record of it says which visitor looked up which address.
+            No profiles. Agate does not connect Solana addresses to people, and no record of it says which visitor looked up which address. The one address it can tie to a name is the payout address a player enters for the
+            game.
           </li>
         </ul>
 
@@ -173,6 +200,9 @@ export default function Page() {
           <li>
             You can clear everything Agate stored in your browser and switch recent searches off in <Link href="/legal/storage">storage preferences</Link>.
           </li>
+          <li>
+            You can delete your entry in the ranking of <Link href="/play">the game</Link>, with everything that belongs to it.
+          </li>
           <li>You can use Agate in a private window. What it stores there is gone when you close the window.</li>
           <li>
             Depending on where you live, the law gives you rights over your personal data, such as access and deletion. Whom to send such a request to is part of the operator details that are not published yet.
@@ -183,7 +213,7 @@ export default function Page() {
           points={[
             OPEN_LEGAL_POINTS.operator,
             "The legal basis for each kind of processing described above.",
-            "How long the host keeps its logs, and the agreements with the host, the partner, the RPC provider and the market data source.",
+            "How long the host keeps its logs, and the agreements with the host, the partner, the RPC provider, the market data source and the database of the game.",
             "Whether data leaves the country or region of the operator, and on what basis.",
             "Whether remembering recent searches by default needs consent in advance.",
             OPEN_LEGAL_POINTS.review,

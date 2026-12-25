@@ -24,7 +24,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "Do I need a wallet or an account?",
         a: (
           <p>
-            No. Agate only reads. It never asks you to connect a wallet, sign a message or send a transfer, and it has no accounts. A page that claims to be Agate and asks for a signature or a seed phrase is not Agate.
+            No. Agate only reads. It never asks you to connect a wallet, sign a message or send a transfer, and it has no accounts. The game&apos;s ranking asks for a name and nothing else. A page that claims to be Agate and asks for a signature or a seed phrase is not Agate.
           </p>
         ),
       },
@@ -169,6 +169,15 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         ),
       },
       {
+        q: "Can I win something in the game?",
+        a: (
+          <p>
+            Not yet. No prize is set. When there is one, <Link href="/play">the Play page</Link> says what it is and how it is won. Taking part costs nothing, and you never have to connect a wallet: a player who wants a prize
+            types in a Bitcoin or Solana address. Nobody from Agate will ask you for a payment, a signature or a recovery phrase to send you one.
+          </p>
+        ),
+      },
+      {
         q: "Does Agate trade or move funds?",
         a: (
           <p>
@@ -190,7 +199,8 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "What does Agate store about me?",
         a: (
           <p>
-            Agate has no accounts, sets no cookies and runs no analytics. Recent searches and your watchlist are kept in your own browser. <Link href="/legal/privacy">The privacy page</Link> says what a request reveals, and <Link href="/legal/storage">the storage page</Link> shows and clears what is in your browser.
+            Nothing, unless you enter the ranking of the game. Then it keeps the name you picked, your points and hits and, if you give one, a payout address, until you delete them. Agate has no accounts, sets no cookies and
+            runs no analytics. Recent searches and your watchlist are kept in your own browser. <Link href="/legal/privacy">The privacy page</Link> says what a request reveals, and <Link href="/legal/storage">the storage page</Link> shows and clears what is in your browser.
           </p>
         ),
       },

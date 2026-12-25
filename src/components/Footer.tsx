@@ -19,6 +19,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
       { href: "/roots", label: "Roots explorer" },
       { href: "/treasury", label: "Treasury" },
       { href: "/projects", label: "Projects" },
+      { href: "/play", label: "Play" },
       { href: "/watchlist", label: "Watchlist" },
     ],
   },

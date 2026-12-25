@@ -61,13 +61,16 @@ function clientKey(request: Request): string {
 
 /**
  * Requests one connection may make per minute. Agate cannot read a question, so every question counts the same.
+ * `play` is for handing in runs of the game and `board` for reading its ranking.
  * The data sources page prints these.
  */
-export const REQUEST_LIMITS = { ask: 180, trending: 20 } as const;
+export const REQUEST_LIMITS = { ask: 180, trending: 20, play: 30, board: 60 } as const;
 
 const limiters = {
   ask: new RateLimiter(REQUEST_LIMITS.ask, 60_000),
   trending: new RateLimiter(REQUEST_LIMITS.trending, 60_000),
+  play: new RateLimiter(REQUEST_LIMITS.play, 60_000),
+  board: new RateLimiter(REQUEST_LIMITS.board, 60_000),
 };
 
 /** Per-client request budget. Returns a 429 response when it is used up. */

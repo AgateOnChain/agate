@@ -54,6 +54,7 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 | --- | --- |
 | See who holds a token and who just traded it | [Roots explorer](https://agate-preview.vercel.app/roots) |
 | Open one of the ten tokens trending this hour | [Projects](https://agate-preview.vercel.app/projects) |
+| Play a song on the stone and enter the ranking | [Play](https://agate-preview.vercel.app/play) |
 | See what is published about $AGATE so far | [Treasury](https://agate-preview.vercel.app/treasury) |
 | Know what Agate sees of a lookup, and what it does not | [`docs/private-lookups.md`](docs/private-lookups.md) |
 | Know how a transaction becomes a line | [Methodology](https://agate-preview.vercel.app/docs/methodology) |
@@ -112,6 +113,8 @@ For a token launched on pump.fun, Agate also reads the block it was created in: 
 The holder check is such a sum: the part of the largest wallets' tokens that sits with wallets showing no warning sign. Agate gives no price predictions and no advice to buy or sell.
 
 ## The rest of the site
+
+The Play page is a game: hit the stone in time, play the melody, and it opens layer by layer. The ranking takes a name and nothing else. The server works out every score from the single hits, and nothing about a player touches a lookup.
 
 The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
 

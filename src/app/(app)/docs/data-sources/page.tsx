@@ -257,7 +257,7 @@ export default function Page() {
 
         <h2 id="limits">Limits</h2>
         <p>
-          One connection can ask {REQUEST_LIMITS.ask} sealed questions and request the trending list {REQUEST_LIMITS.trending} times per minute. Agate cannot tell what a question is about, so all of them count the same.
+          One connection can ask {REQUEST_LIMITS.ask} sealed questions and request the trending list {REQUEST_LIMITS.trending} times per minute. Agate cannot tell what a question is about, so all of them count the same. The game has limits of its own: {REQUEST_LIMITS.play} requests that hand in or change something and {REQUEST_LIMITS.board} looks at the ranking per minute.
           The count is held in the server&apos;s memory only and is removed once its minute has passed.{" "}
           <Link href="/legal/privacy">The privacy page</Link> says what else is and is not kept.
         </p>

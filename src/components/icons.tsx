@@ -130,6 +130,12 @@ export const IconFlame = (p: P) => (
     <path d="M8.2 2c.4 2.3 3.8 3.6 3.8 7.2A4 4 0 0 1 8 13.4a4 4 0 0 1-4-4.1c0-1.6.8-2.6 1.6-3.4.2 1 .7 1.6 1.4 1.9C6.8 5.8 7 3.6 8.2 2Z" />
   </Svg>
 );
+export const IconHammer = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 2.6 13.4 7l-2.1 2.1-4.4-4.4c-.8-.8-1.8-1-3-.8C5.3 2.2 7.4 1.7 9 2.6Z" />
+    <path d="m8.6 6.4-6 6 1 1 6-6" />
+  </Svg>
+);
 export const IconVault = (p: P) => (
   <Svg {...p}>
     <rect x="2.5" y="3" width="11" height="9.5" rx="2" />

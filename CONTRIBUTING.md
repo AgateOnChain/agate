@@ -29,7 +29,7 @@ If a page changed, look at it on a narrow and a wide screen, with the keyboard a
 
 1. **Read only.** No wallet connection, no signature, no code that builds or sends a transaction.
 2. **No claim about ownership.** A transfer between two addresses does not show that they belong to the same person, and no text may suggest it.
-3. **No scores and no predictions.** Agate does not rate tokens, wallets or people.
+3. **No scores and no predictions.** Agate does not rate tokens, wallets or people. The points of the game count hits in a song and nothing else.
 4. **No made-up figures.** When something cannot be read, the page says so. Illustrations are labelled as illustrations.
 5. **Whole base units.** Amounts are `bigint` or decimal strings from the provider to the screen.
 6. **Keys stay on the server.** Nothing in the browser may carry one, and no page loads anything from another origin.

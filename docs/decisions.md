@@ -58,7 +58,7 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Look-alike addresses.** A shortened address shows only its ends. When two addresses in one view agree at both ends, Agate lengthens their short forms and says that the characters match. It says nothing about why.
 
-**No database.** There is an in-memory cache per server process and cache headers for the CDN. Nothing about a visitor is stored on the server beyond a per-connection request counter that lives for a minute.
+**No database for lookups.** There is an in-memory cache per server process and cache headers for the CDN. Nothing about a visitor is stored on the server beyond a per-connection request counter that lives for a minute. The one thing that is kept is the ranking of the game, for players who enter it.
 
 **Provider errors stay in the log.** A provider's own error text can contain a key or an internal address. The visitor gets a message written for them.
 
@@ -142,6 +142,22 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Fields are 16 pixels on touch screens.** A phone zooms into the page when a field with smaller text takes focus, and stays zoomed in afterwards.
 
+## The game
+
+**A player types a payout address and connects no wallet.** A wallet connection was wanted so that prizes could be sent. It would only prove that the address belongs to the player, which a prize does not need, and it would end the promise that Agate never asks for one, on which people tell the real site from a copy. A pasted address does the same job.
+
+**No accounts and no passwords.** The first run that is handed in creates a player: the server makes a random key, the browser keeps it, and the database knows its fingerprint. Whoever has the key can change or delete the entry. Losing the browser's data loses the entry, which is said on the page.
+
+**The server counts, not the browser.** The browser hands in which mark was hit how many milliseconds late. The server works out the points with the same code and refuses runs that cannot have been played: too soon after the ticket, handed in twice, or more even than hands are. It cannot tell a careful program from a person, so the hits of every best run are kept for someone to look at.
+
+**The total counts every song once.** Playing one song a hundred times does not lead the ranking. An easy run counts half.
+
+**The ranking lives in Redis, asked over HTTPS.** It needs sorted lists and a few names, and a request from the server is all it takes, without a driver or an open connection. Without a database the game still works, and the page says that this copy keeps no ranking.
+
+**The songs are older than anyone's rights to them, and nothing is a recording.** Six melodies from 1808 to 1875, written out by hand and played by sounds the browser makes itself.
+
+**The stone of the game is two pictures.** A rough outside and the cut layers under it, about 480 KB together, loaded on that page only. Drawing the rough surface in the browser would keep every visitor's device busy to arrive at the same picture.
+
 ## Security and privacy
 
 **The Content-Security-Policy has no nonces.** Pages are prerendered, so there is no request in which a nonce could be made. The policy allows this origin only and inline scripts, which the framework needs for hydration. No analytics, no third-party hosts.
@@ -156,7 +172,7 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Referrer policy `same-origin`.** Other sites are not told which page of Agate a link was followed from.
 
-**Browser storage is three keys.** `agate.recent`, `agate.watchlist` and `agate.storage`. A key exists only while it holds something, so a browser that has saved nothing holds nothing from Agate. The storage page lists exactly these and can clear them.
+**Browser storage is four keys.** `agate.recent`, `agate.watchlist`, `agate.storage` and, for the game, `agate.play`. A key exists only while it holds something, so a browser that has saved nothing holds nothing from Agate. The storage page lists exactly these and can clear them.
 
 **Legal pages are drafts and say so.** They describe what the software actually does. Operator, address, contact, applicable law and a lawyer's review are open and listed on the pages. No company, address or contact was invented.
 
