@@ -57,12 +57,19 @@ export function memoryStore(now: () => number = Date.now): Store {
     const args = rest.map(String);
     switch (name) {
       case "SET": {
-        // SET key value NX EX seconds
+        // SET key value [NX EX seconds]
         const held = values.get(key);
-        if (held && held.until > now()) return null;
-        values.set(key, { value: args[0], until: now() + Number(args[3]) * 1000 });
+        if (args[1] === "NX" && held && held.until > now()) return null;
+        values.set(key, { value: args[0], until: args[3] ? now() + Number(args[3]) * 1000 : Infinity });
         return "OK";
       }
+      case "GET": {
+        const held = values.get(key);
+        return held && held.until > now() ? held.value : null;
+      }
+      case "EXPIRE":
+        // Nothing here lives long enough for it to matter.
+        return 1;
       case "HSET": {
         const h = of(hashes, key);
         let added = 0;

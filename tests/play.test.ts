@@ -5,6 +5,8 @@ import { chartOf, clearAt, CLOSEST, gradeOf, isBoard, layersOf, LEVELS, lockedBy
 import { lengthOf, secondsAt, SONGS, songOf, type Song } from "@/lib/play/songs";
 import { chainOf } from "@/lib/server/play/address";
 import { changePlayer, deletePlayer, handIn, PlayError, readBoard } from "@/lib/server/play/ranking";
+import { roundNow } from "@/lib/server/play/rounds";
+import { contestFrom, isPrize, roundAt } from "@/lib/play/rounds";
 import { checkRun, readTicket, ticketFor } from "@/lib/server/play/run";
 import { memoryStore, type Store } from "@/lib/server/play/store";
 
@@ -267,5 +269,64 @@ describe("the ranking", () => {
     const left = await db.run(["HGET", "play:taken", "mason"]);
     expect(left).toEqual([null]);
     await expect(changePlayer(db, { key })).rejects.toThrow(/no entry/);
+  });
+});
+
+describe("a contest", () => {
+  const hour = 3_600_000;
+  const start = 1_800_000_000_000;
+  const contest = (prize: string) => JSON.stringify({ start, prize });
+  let db: Store;
+  beforeEach(() => {
+    db = memoryStore();
+  });
+  const play = (level: Level, who: { name?: string; key?: string }, at: number) => {
+    const s = song("ode");
+    const began = Math.floor(at - lengthOf(chartOf(s, level).song) * 1000 - 700);
+    return handIn(db, { run: ticketFor(`ode-${level}`, db.secret, began), hits: human(s, level), ...who }, at);
+  };
+
+  it("counts rounds of 48 hours from its start", () => {
+    const c = contestFrom(contest("0.2 SOL"))!;
+    expect(roundAt(c, start - 1)).toBeNull();
+    expect(roundAt(c, start)).toEqual({ number: 1, ends: start + 48 * hour });
+    expect(roundAt(c, start + 48 * hour)).toMatchObject({ number: 2 });
+    for (const bad of [null, "", "x", "{}", contest("lots"), JSON.stringify({ start: "1", prize: "1 SOL" })]) expect(contestFrom(bad)).toBeNull();
+    expect(["0.2 SOL", "1 BTC", "0.2", "-1 SOL", "0.2 USD", "<b> SOL"].map(isPrize)).toEqual([true, true, false, false, false, false]);
+  });
+
+  it("changes nothing while there is none", async () => {
+    const { round } = await play("easy", { name: "Mason" }, start);
+    expect(round).toBeUndefined();
+    expect(await readBoard(db, "round", start)).toMatchObject({ board: "all", players: 1 });
+    expect(await readBoard(db, "round", start)).not.toHaveProperty("round");
+  });
+
+  it("starts every round from zero, keeps its prize and names who won", async () => {
+    await db.run(["SET", "play:contest", contest("0.2 SOL")]);
+    const first = await play("hard", { name: "Mason" }, start + hour);
+    await play("easy", { name: "Quarry" }, start + 2 * hour);
+    expect(first.round).toEqual({ place: 1, points: first.points });
+    await db.run(["SET", "play:contest", contest("0.5 SOL")]);
+    expect(await readBoard(db, "round", start + 3 * hour)).toMatchObject({ board: "round", players: 2, round: { number: 1, prize: "0.2 SOL", winners: [] } });
+
+    const later = start + 49 * hour;
+    expect(await readBoard(db, "round", later)).toMatchObject({ players: 0, round: { number: 2, prize: "0.5 SOL", winners: [{ number: 1, name: "Mason", points: first.points, prize: "0.2 SOL", paid: false }] } });
+    const weak = await play("easy", { key: first.key }, later);
+    expect(weak.round).toEqual({ place: 1, points: weak.points });
+    expect(weak.total.points).toBe(first.points);
+    await db.run(["HSET", "play:paid", 1, "1"]);
+    expect((await readBoard(db, "round", later)).round?.winners[0].paid).toBe(true);
+  });
+
+  it("keeps the better run of a round and forgets a player who asks for it", async () => {
+    await db.run(["SET", "play:contest", contest("0.2 SOL")]);
+    const good = await play("hard", { name: "Mason" }, start + hour);
+    expect((await play("easy", { key: good.key }, start + 2 * hour)).round?.points).toBe(good.points);
+    const later = start + 50 * hour;
+    await deletePlayer(db, good.key, later);
+    expect((await readBoard(db, "round", later)).round?.winners).toEqual([]);
+    expect(await readBoard(db, "round", start + 3 * hour)).toMatchObject({ players: 0 });
+    expect((await roundNow(db, later))?.number).toBe(2);
   });
 });

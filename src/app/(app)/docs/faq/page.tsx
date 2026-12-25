@@ -178,7 +178,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "Can I win something in the game?",
         a: (
           <p>
-            Not yet. No prize is set. When there is one, <Link href="/play">the Play page</Link> says what it is and how it is won. Taking part costs nothing, and you never have to connect a wallet: a player who wants a prize
+            Only while <Link href="/play">the Play page</Link> names a prize. It says what it is, how it is won and until when. Taking part costs nothing, and you never have to connect a wallet: a player who wants a prize
             types in a Bitcoin or Solana address. Nobody from Agate will ask you for a payment, a signature or a recovery phrase to send you one.
           </p>
         ),

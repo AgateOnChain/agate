@@ -6,6 +6,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
+- Rounds with a prize. While a contest is on, the ranking of the game starts from zero every 48 hours, and the Play page names the prize, the end of the round and the last winners.
 - A game. On the Play page you hit a stone in time to nine songs, three tracks of our own and six famous melodies, and it opens layer by layer. Every song has four levels, faster and denser from Easy to Expert, and a harder one pays more points. A public ranking keeps the best run of every player, with a name and no account. A payout address is optional, and no wallet is ever connected.
 - The holder check. Every token opens with one percentage: how much of what its largest wallets hold sits with wallets that show no warning sign. The signs behind it stand beside it.
 - The name stands large at the end of every page.

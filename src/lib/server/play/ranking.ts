@@ -5,6 +5,7 @@ import { checkName, foldName } from "@/lib/play/name";
 import { resultOf, totalOf, type Board, type Hit, type Level } from "@/lib/play/score";
 import { SONGS, type SongId } from "@/lib/play/songs";
 import { chainOf } from "./address";
+import { aboutRound, countInRound, removalFromRounds, roundKey, roundNow } from "./rounds";
 import { checkRun, fingerprint, readTicket } from "./run";
 import type { Command, Store } from "./store";
 
@@ -18,9 +19,9 @@ import type { Command, Store } from "./store";
  *   play:hits:<song>    the level and hits of each player's best run, for someone to look at before a prize is paid
  *   play:used:<...>     tickets and runs that were already counted, forgotten after a while
  *
- * No connection address, no time and nothing about a lookup is written here.
+ * A contest keeps more, see rounds.ts. No connection address, no time and nothing about a lookup is written here.
  */
-const boardKey = (b: Board) => `play:board:${b}`;
+const boardKey = (b: Exclude<Board, "round">) => `play:board:${b}`;
 export const hitsKey = (s: SongId) => `play:hits:${s}`;
 /** What is kept of a best run. */
 export interface KeptRun {
@@ -48,12 +49,20 @@ export class PlayError extends Error {
 const playerOf = (key: string) => createHash("sha256").update(key).digest("hex").slice(0, 24);
 const isKey = (x: unknown): x is string => typeof x === "string" && /^[\w-]{32}$/.test(x);
 
-export async function readBoard(store: Store, board: Board): Promise<BoardResponse> {
-  const [list, players] = (await store.run(["ZRANGE", boardKey(board), 0, PLACES - 1, "REV", "WITHSCORES"], ["ZCARD", boardKey(board)])) as [string[], number];
+/** Asked for the round when none is on, it answers with the ranking of all songs. */
+export async function readBoard(store: Store, asked: Board, now = Date.now()): Promise<BoardResponse> {
+  const round = asked === "round" ? await roundNow(store, now) : null;
+  const board = asked === "round" && !round ? "all" : asked;
+  const list = await readList(store, round ? roundKey(round.number) : boardKey(board as Exclude<Board, "round">));
+  return { open: true, board, ...list, ...(round ? { round: await aboutRound(store, round) } : {}) };
+}
+
+async function readList(store: Store, key: string): Promise<Pick<BoardResponse, "players" | "rows">> {
+  const [list, players] = (await store.run(["ZRANGE", key, 0, PLACES - 1, "REV", "WITHSCORES"], ["ZCARD", key])) as [string[], number];
   const ids = list.filter((_, i) => i % 2 === 0);
   const [names] = ids.length ? ((await store.run(["HMGET", NAMES, ...ids])) as [(string | null)[]]) : [[]];
   const rows = ids.flatMap((_, i) => (names[i] ? [{ name: names[i], points: Number(list[i * 2 + 1]) }] : []));
-  return { open: true, board, players, rows };
+  return { players, rows };
 }
 
 /** Takes a name for a player and lets go of the one they had. */
@@ -75,7 +84,7 @@ export async function handIn(store: Store, input: { run?: unknown; hits?: unknow
   const run = checkRun(ticket, input.hits, now);
   if ("problem" in run) throw new PlayError(run.problem);
   const { stage, level } = ticket;
-  const board = ticket.song.id;
+  const board = ticket.song.id as SongId;
 
   // The name comes first: with a taken one the run is still good for another try.
   const known = isKey(input.key) ? input.key : null;
@@ -96,10 +105,12 @@ export async function handIn(store: Store, input: { run?: unknown; hits?: unknow
   const scores = await store.run(...SONGS.map((s): Command => ["ZSCORE", boardKey(s.id), player]));
   const total = totalOf(scores.map((s) => Number(s ?? 0)));
   await store.run(["ZADD", boardKey("all"), "GT", total, player]);
-  return { name, ...(known ? {} : { key }), points, best: await placeOf(store, board, player), total: await placeOf(store, "all", player) };
+  const round = await roundNow(store, now);
+  const inRound = round && (await countInRound(store, round, player, board, { level, hits: run.hits, points }));
+  return { name, ...(known ? {} : { key }), points, best: await placeOf(store, board, player), total: await placeOf(store, "all", player), ...(inRound ? { round: inRound } : {}) };
 }
 
-async function placeOf(store: Store, board: Board, player: string): Promise<Place> {
+async function placeOf(store: Store, board: Exclude<Board, "round">, player: string): Promise<Place> {
   const [points, rank] = await store.run(["ZSCORE", boardKey(board), player], ["ZREVRANK", boardKey(board), player]);
   return { points: Number(points ?? 0), place: Number(rank ?? 0) + 1 };
 }
@@ -129,9 +140,9 @@ export async function changePlayer(store: Store, input: { key?: unknown; name?: 
 }
 
 /** Removes everything a player left. */
-export async function deletePlayer(store: Store, key: unknown): Promise<void> {
+export async function deletePlayer(store: Store, key: unknown, now = Date.now()): Promise<void> {
   const { player, name } = await known(store, key);
-  await store.run(...removal(player, name));
+  await store.run(...removal(player, name), ...removalFromRounds(player, await roundNow(store, now)));
 }
 
 export const removal = (player: string, name: string): Command[] => [

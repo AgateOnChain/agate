@@ -406,11 +406,11 @@ function Standing({ sent, hasHits, known, onName, onRetry }: { sent: Sent; hasHi
   const [name, setName] = useState("");
   if (!hasHits) return null;
   if (sent.state === "done") {
-    const { best, total, points } = sent.answer;
+    const { best, total, round, points } = sent.answer;
     return (
       <p className={styles.standing}>
         <strong>{best.place === 1 ? "First place on this song." : `Place ${count(best.place)} on this song${points < best.points ? `, with your best of ${count(best.points)}` : ""}.`}</strong>{" "}
-        {total.place === 1 ? "You lead the ranking of all songs." : `Place ${count(total.place)} over all songs.`}
+        {round ? (round.place === 1 ? "You lead this round." : `Place ${count(round.place)} in this round.`) : total.place === 1 ? "You lead the ranking of all songs." : `Place ${count(total.place)} over all songs.`}
       </p>
     );
   }

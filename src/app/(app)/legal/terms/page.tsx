@@ -73,7 +73,7 @@ export default function Page() {
           that break these rules, can be taken out of the ranking.
         </p>
         <p>
-          A place in the ranking is not a claim to anything. No prize is set. Before there is one, its rules are published: what is won, by whom, until when, who may take part and who pays it. Whether such a prize needs a
+          A place in the ranking is not a claim to anything. There is a prize only while <Link href="/play">the Play page</Link> names one, and its rules stand there: what is won, by whom and until when. Whether such a prize needs a
           permit is one of the open points below.
         </p>
 

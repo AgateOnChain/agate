@@ -175,9 +175,9 @@ export function stageOf(song: unknown, level: unknown): { song: Song; level: Lev
 
 // --- the rankings ---------------------------------------------------------
 
-/** One ranking per song, whatever the level, and one of everything together. */
-export type Board = SongId | "all";
-export const isBoard = (x: unknown): x is Board => x === "all" || Boolean(songOf(x));
+/** One ranking per song, whatever the level, one of everything together, and one of the round that is on. */
+export type Board = SongId | "all" | "round";
+export const isBoard = (x: unknown): x is Board => x === "all" || x === "round" || Boolean(songOf(x));
 
 /** The total is the best run of every song. */
 export const totalOf = (best: Iterable<number>) => [...best].reduce((a, b) => a + b, 0);

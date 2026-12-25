@@ -164,6 +164,7 @@ export default function Page() {
         <ul>
           <li>the name you picked and your best points for each song, which everyone can see,</li>
           <li>the moments of your hits in your best runs, so that someone can check a run before a prize is paid,</li>
+          <li>while there is a prize, also your points and hits in each round. They are deleted two weeks after the last run in that round,</li>
           <li>a payout address, only if you enter one. It is shown to nobody but the people who run Agate, and to you in short.</li>
         </ul>
         <p>

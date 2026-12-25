@@ -154,6 +154,8 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **A harder level pays more.** Easy pays up to 250,000 points, Normal 500,000, Hard 750,000 and Expert 1,000,000. The song gets faster, long notes are hit twice, and a hit may be less far off. Hard and Expert open once the level before is cleared with 60 percent of its points. The browser keeps that, not the server: whoever skips a level gains nothing by it, because only the hits of the run count.
 
+**A contest is a row of rounds of 48 hours.** Each starts from zero, so that a newcomer can win and one perfect run does not hold first place forever. The prize of a round is fixed when it begins, even if the next one is worth more or less. It is set in the database and not in the code, so a contest starts and ends without a release. Someone looks at the runs before a prize is sent.
+
 **The ranking lives in Redis, asked over HTTPS.** It needs sorted lists and a few names, and a request from the server is all it takes, without a driver or an open connection. Without a database the game still works, and the page says that this copy keeps no ranking.
 
 **The songs are Agate's own or older than anyone's rights to them, and nothing is a recording.** Current hits were wanted. Playing one again from its notes still needs a licence from its publisher, so there are three tracks written for the game instead, and six melodies from 1808 to 1875. All are played by sounds the browser makes itself.

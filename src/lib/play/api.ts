@@ -9,6 +9,17 @@ export interface BoardResponse {
   /** How many players are on this board. */
   players: number;
   rows: { name: string; points: number }[];
+  /** Only with the ranking of a round. */
+  round?: RoundInfo;
+}
+
+export interface RoundInfo {
+  number: number;
+  /** Milliseconds since 1970. */
+  ends: number;
+  prize: string;
+  /** Who led the rounds before when they ended, the latest first. */
+  winners: { number: number; name: string; points: number; prize: string; paid: boolean }[];
 }
 
 export interface Place {
@@ -25,6 +36,8 @@ export interface ScoreResponse {
   points: number;
   best: Place;
   total: Place;
+  /** In the round that is on. */
+  round?: Place;
 }
 
 export interface PlayerResponse {

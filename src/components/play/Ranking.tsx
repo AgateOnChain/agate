@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { changePlayer, deletePlayer, messageOf, readBoard } from "@/lib/client/play";
 import { clearGame, saveGame } from "@/lib/client/storage";
-import type { BoardResponse, PlayerResponse } from "@/lib/play/api";
+import type { BoardResponse, PlayerResponse, RoundInfo } from "@/lib/play/api";
+import { ROUND_HOURS } from "@/lib/play/rounds";
 import { LEVELS, RULES, type Board } from "@/lib/play/score";
 import { SONGS } from "@/lib/play/songs";
 import tiles from "@/components/Tiles.module.css";
@@ -13,21 +14,31 @@ import styles from "./Ranking.module.css";
 import { useGame } from "./useGame";
 
 const count = (n: number) => n.toLocaleString("en-US");
-const title = (board: Board) => SONGS.find((s) => s.id === board)?.name ?? "All songs";
+const title = (board: Board) => SONGS.find((s) => s.id === board)?.name ?? (board === "round" ? "This round" : "All songs");
+/** The end of a round on the visitor's own clock. */
+const moment = (ms: number) => new Date(ms).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" });
 
 type Read = { board: Board; answer?: BoardResponse; problem?: string };
 
 /** The public ranking: the leader large, everyone else in rows, and the player's own entry. */
 export function Ranking({ counted }: { counted: number }) {
   const game = useGame();
-  const [board, setBoard] = useState<Board>("all");
+  const [board, setBoard] = useState<Board>("round");
   const [read, setRead] = useState<Read | null>(null);
   const [changes, setChanges] = useState(0);
+  // Known from the first answer on, so that the round stays in the list while another ranking is looked at.
+  const [round, setRound] = useState<RoundInfo | null>(null);
 
   useEffect(() => {
     let current = true;
     readBoard(board).then(
-      (answer) => current && setRead({ board, answer }),
+      (answer) => {
+        if (!current) return;
+        // Without a contest the answer to "round" is the ranking of all songs.
+        if (answer.board !== board) setBoard(answer.board);
+        if (answer.round) setRound(answer.round);
+        setRead({ board: answer.board, answer });
+      },
       (err) => current && setRead({ board, problem: messageOf(err) }),
     );
     return () => {
@@ -48,7 +59,7 @@ export function Ranking({ counted }: { counted: number }) {
         <label className={styles.pick}>
           <span className="visually-hidden">Which ranking</span>
           <select value={board} onChange={(e) => setBoard(e.target.value as Board)}>
-            {(["all", ...SONGS.map((s) => s.id)] as Board[]).map((b) => (
+            {([...(round || board === "round" ? ["round"] : []), "all", ...SONGS.map((s) => s.id)] as Board[]).map((b) => (
               <option key={b} value={b}>
                 {title(b)}
               </option>
@@ -61,7 +72,7 @@ export function Ranking({ counted }: { counted: number }) {
         <div className={`${tiles.tile} ${tiles.brown} ${styles.leader}`} aria-live="polite">
           {first ? (
             <>
-              <p>{board === "all" ? "Leads the ranking" : `Leads on ${title(board)}`}</p>
+              <p>{board === "round" ? "Leads this round" : board === "all" ? "Leads the ranking" : `Leads on ${title(board)}`}</p>
               <strong className={styles.leaderName}>{first.name}</strong>
               <p className={styles.leaderPoints}>
                 <span className="num">{count(first.points)}</span> points{answer && answer.players > 1 ? `, first of ${count(answer.players)} players` : ""}
@@ -74,6 +85,11 @@ export function Ranking({ counted }: { counted: number }) {
                 {now?.problem ?? (answer ? (answer.open ? "Play a song, pick a name, and yours stands here." : "This copy of Agate keeps no ranking. Your best runs stay in this browser.") : "Reading the ranking.")}
               </p>
             </>
+          )}
+          {answer?.round && (
+            <p className={styles.prize}>
+              <strong className="num">{answer.round.prize}</strong> for first place on {moment(answer.round.ends)}
+            </p>
           )}
         </div>
 
@@ -107,9 +123,34 @@ export function Ranking({ counted }: { counted: number }) {
         </div>
         <div>
           <h3>Prizes</h3>
-          <p>No prize is set yet. When there is one, this page says what it is and how it is won. Agate never asks you to connect a wallet, sign anything or pay to play.</p>
+          {round ? (
+            <p>
+              Every {ROUND_HOURS} hours a round starts from zero, and whoever leads at its end wins. The amount follows the fees that came in and is fixed when a round begins. Save a {round.prize.endsWith("BTC") ? "Bitcoin" : "Solana"} address in
+              your entry, and the prize is sent there after a look at your runs. Every person has one entry and plays by hand. If a program played, the next player wins. Agate never asks you to connect a wallet, sign anything or pay to play.
+            </p>
+          ) : (
+            <p>No prize is set yet. When there is one, this page says what it is and how it is won. Agate never asks you to connect a wallet, sign anything or pay to play.</p>
+          )}
         </div>
       </div>
+
+      {round && round.winners.length > 0 && (
+        <div className={styles.winners}>
+          <h3>Last winners</h3>
+          <ol>
+            {round.winners.map((w) => (
+              <li key={w.number}>
+                <span>Round {w.number}</span>
+                <strong>{w.name}</strong>
+                <span className="num">{count(w.points)} points</span>
+                <span className="num">
+                  {w.prize}, {w.paid ? "sent" : "being checked"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       {game.key && answer?.open && <OwnEntry key={game.key} player={game.key} onChanged={() => setChanges((n) => n + 1)} />}
     </section>
