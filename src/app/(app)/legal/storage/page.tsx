@@ -36,7 +36,7 @@ export default function Page() {
             <li>There is nothing to accept or decline. Agate uses no cookies, no analytics and no advertising, so this page has no consent banner to manage.</li>
             <li>Clearing your browser&apos;s site data for Agate removes the same entries.</li>
             <li>
-              <Link href="/legal/privacy">The privacy page</Link> describes what a request reveals to the server, which no browser setting on this page changes.
+              <Link href="/legal/privacy">The privacy page</Link> describes what a request reveals, which no setting on this page changes.
             </li>
           </ul>
         </div>

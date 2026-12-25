@@ -33,11 +33,20 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         a: <p>Any Solana address, any token by its mint address and any transaction signature. Agate reads Solana mainnet. It does not read Devnet or other chains.</p>,
       },
       {
+        q: "Can Agate see what I look up?",
+        a: (
+          <p>
+            No. Your browser encrypts the question for a partner. Agate sees that someone asked and passes the sealed question on. The partner sees the question and is not told who asked.{" "}
+            <Link href="/docs/private-lookups">Private lookups</Link> explains how that works and what it does not hide.
+          </p>
+        ),
+      },
+      {
         q: "Why is a page slow, or says that requests are limited?",
         a: (
           <p>
             Agate reads live from RPC providers, and providers limit how many requests they answer. When that happens the page says so and offers to try again. It does not fill the gap with older or invented figures.{" "}
-            <Link href="/docs/data-sources#providers">The data sources page</Link> shows which providers this deployment uses.
+            <Link href="/docs/data-sources#providers">The data sources page</Link> shows which providers are asked.
           </p>
         ),
       },
@@ -180,8 +189,7 @@ const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] 
         q: "What does Agate store about me?",
         a: (
           <p>
-            Agate has no accounts, sets no cookies and runs no analytics. Recent searches and your watchlist are kept in your own browser. <Link href="/legal/privacy">The privacy page</Link> says what a request reveals to
-            the server, and <Link href="/legal/storage">the storage page</Link> shows and clears what is in your browser.
+            Agate has no accounts, sets no cookies and runs no analytics. Recent searches and your watchlist are kept in your own browser. <Link href="/legal/privacy">The privacy page</Link> says what a request reveals, and <Link href="/legal/storage">the storage page</Link> shows and clears what is in your browser.
           </p>
         ),
       },

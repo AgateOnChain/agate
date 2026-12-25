@@ -5,15 +5,7 @@
  */
 
 /** The day the legal texts were last changed. Change it together with the text. */
-export const LEGAL_UPDATED = "22 December 2026";
-
-/** How the names of the RPC providers are written out on the pages. */
-export const PROVIDER_LABEL: Record<string, string> = {
-  helius: "Helius, with a key that stays on the server",
-  custom: "A custom RPC endpoint configured on the server",
-  "solana-public": "api.mainnet-beta.solana.com, a public endpoint",
-  publicnode: "solana-rpc.publicnode.com, a public endpoint",
-};
+export const LEGAL_UPDATED = "25 December 2026";
 
 /**
  * Who hosts this copy of the site, when the platform says so itself.
@@ -22,6 +14,14 @@ export const PROVIDER_LABEL: Record<string, string> = {
  */
 export function hostingProvider(): string | null {
   return process.env.VERCEL === "1" ? "Vercel" : null;
+}
+
+/**
+ * Who runs the partner that answers private lookups for this copy, written out by whoever set it up.
+ * Null while nobody has said so, and the pages then say that instead of naming one.
+ */
+export function partnerOperator(): string | null {
+  return process.env.AGATE_PARTNER_OPERATOR?.trim() || null;
 }
 
 /**
@@ -47,7 +47,7 @@ export function siteOrigin(): string {
 
 /** One sentence on what Agate is, for search results and link previews. */
 export const SITE_DESCRIPTION =
-  "Explore wallet connections, trace token movements and verify treasury activity across Solana. Agate shows observed transfers with their evidence, read-only.";
+  "Look up any Solana wallet or token without anyone learning that it was you. Agate shows who holds it, who traded it and where value went, with the evidence for every line.";
 
 /**
  * What still has to be settled before the legal texts can apply. The founder decides these,

@@ -2,6 +2,21 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 25 December 2026
+
+### Added
+
+- Private lookups. The browser seals every question, Agate passes it on without being able to read it, and a partner answers it without being told who asked.
+- The home page opens with a stone that breaks in two and shows who gets which half.
+- "What Agate saw" at the foot of every address and transaction shows the last sealed question, byte for byte.
+- A page about private lookups: who sees what, what stays visible and how to check it.
+
+### Changed
+
+- What is looked up stands behind the `#` in the address bar, where no server sees it. Old links still open.
+- Reading Solana moved from the site into the partner, a small server of its own. `npm run dev` starts both.
+- Logs name no address.
+
 ## 24 December 2026
 
 ### Added

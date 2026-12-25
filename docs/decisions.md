@@ -1,10 +1,12 @@
 # Decisions and findings
 
-Why Agate works the way it does, and what was found along the way. Everything here was true on 24 December 2026.
+Why Agate works the way it does, and what was found along the way. Everything here was true on 25 December 2026.
 
 ## Product
 
 **Agate only reads.** It never connects a wallet, never asks for a signature and contains no code that builds or sends a transaction. An explorer that needs none of that should not ask for it, and it keeps the product clear of anything that could move a market.
+
+**Nobody learns who looked at what.** An explorer sees who asks and what is asked, and the two together can name the owner of a wallet. A promise not to look would be worth little after a break-in, so the site is built not to know: it passes on sealed questions, and another server answers them. This is what sets Agate apart, and it comes before speed. A copy without a partner answers no lookup instead of asking in the open.
 
 **Facts, derived figures and statements are kept apart.** Every figure is one of three things: read from the chain, computed by Agate from what it read, or stated by a project. The interface marks which. Who controls an address is never claimed, because a transfer cannot show it.
 
@@ -142,7 +144,15 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **The Content-Security-Policy has no nonces.** Pages are prerendered, so there is no request in which a nonce could be made. The policy allows this origin only and inline scripts, which the framework needs for hydration. No analytics, no third-party hosts.
 
-**Referrer policy `same-origin`.** A page address can contain the Solana address someone looked up. Other sites are not told.
+**Oblivious HTTP, not a scheme of our own.** The standard fits exactly: one server that knows the sender, another that knows the content. Its envelope and its algorithms are taken as they are. P-256 was chosen over X25519 because older browsers have it built in as well, so the page brings no cryptography of its own.
+
+**What is looked up stands behind the `#`.** Sealing the question is worth nothing while the page's own address names the wallet. A browser never sends the part behind the `#`, so the server is asked for the same page every time. The price is that such a page cannot be prepared on the server and that a link preview cannot name the wallet.
+
+**The partner counts by kind of question, Agate by connection.** Neither can do the other's part: the partner is not told who asks, and Agate cannot see what is asked. A question that costs a provider a lot, such as the largest accounts of a token, has a lower ceiling for everybody together.
+
+**Sizes come in steps.** An answer about a busy wallet is longer than one about an empty one, and the length of an encrypted message is not hidden. Everything is therefore filled up to the next of a few sizes.
+
+**Referrer policy `same-origin`.** Other sites are not told which page of Agate a link was followed from.
 
 **Browser storage is three keys.** `agate.recent`, `agate.watchlist` and `agate.storage`. A key exists only while it holds something, so a browser that has saved nothing holds nothing from Agate. The storage page lists exactly these and can clear them.
 

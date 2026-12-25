@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const PAGES: { href: string; name: string; text: string }[] = [
   { href: "/legal/terms", name: "Terms of use", text: "What you may do with the site and what it does not promise." },
-  { href: "/legal/privacy", name: "Privacy", text: "What reaches the server, what goes to data providers and what Agate does not collect." },
+  { href: "/legal/privacy", name: "Privacy", text: "What reaches Agate, what its partner learns and what Agate does not collect." },
   { href: "/legal/storage", name: "Storage preferences", text: "See and clear what Agate keeps in this browser, and switch recent searches off." },
   { href: "/legal/disclaimer", name: "Disclaimer", text: "No financial advice, no claims about ownership, no guarantee of completeness." },
 ];

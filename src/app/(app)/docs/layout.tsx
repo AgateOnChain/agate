@@ -4,6 +4,7 @@ import { SideNav, SideNavList, type SideLink } from "@/components/SideNav";
 
 const LINKS: SideLink[] = [
   { href: "/docs", label: "Overview" },
+  { href: "/docs/private-lookups", label: "Private lookups" },
   { href: "/docs/methodology", label: "Methodology" },
   { href: "/docs/data-sources", label: "Data sources" },
   { href: "/docs/faq", label: "FAQ" },

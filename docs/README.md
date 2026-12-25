@@ -12,7 +12,8 @@ These pages are on the site:
 
 ## Understand it
 
-- [Architecture](architecture.md): the browser, the API, the providers, and the rules every figure follows
+- [Private lookups](private-lookups.md): how Agate answers without learning what was looked up, what that does not hide, and how to run a partner
+- [Architecture](architecture.md): the browser, Agate, the partner, the providers, and the rules every figure follows
 - [Decisions and findings](decisions.md): why Agate works the way it does, and what was measured along the way
 - [Security](../SECURITY.md): what counts as a security problem here and how to report one
 

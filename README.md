@@ -1,7 +1,7 @@
 <h1 align="center">Agate</h1>
 
-<p align="center"><b>Follow the roots. See where value flows.</b><br>
-See who holds a Solana token, who just bought and who just sold. Every trade leads to its transaction.</p>
+<p align="center"><b>Look up any wallet. Nobody knows it was you.</b><br>
+A Solana explorer that shows who holds a token, who just traded it and where value went, and that never learns what you looked up.</p>
 
 <p align="center">
   <a href="https://agate-preview.vercel.app"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
@@ -13,6 +13,7 @@ See who holds a Solana token, who just bought and who just sold. Every trade lea
 
 <p align="center">
   <a href="https://agate-preview.vercel.app/roots"><b>Open the explorer</b></a> ·
+  <a href="#nobody-knows-it-was-you">Private lookups</a> ·
   <a href="#how-to-read-the-stone">How to read the stone</a> ·
   <a href="#what-agate-knows">What Agate knows</a> ·
   <a href="#run-it">Run it</a> ·
@@ -21,10 +22,31 @@ See who holds a Solana token, who just bought and who just sold. Every trade lea
 </p>
 
 <p align="center">
-  <img src="docs/images/cover.jpg" width="100%" alt="Agate: See who holds it. See who bought. See who sold. Next to the words, a made-up token drawn as a cut stone with its pools, holders, buyers and sellers.">
+  <img src="docs/images/private.jpg" width="100%" alt="The home page: Look up any wallet. Nobody knows it was you. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
 </p>
 
-> **Status: early preview.** $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agate-preview.vercel.app/treasury) first.
+> **Status: early preview.** Private lookups are in this repository since 25 December 2026. The live preview is updated by hand and does not have them yet. $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agate-preview.vercel.app/treasury) first.
+
+## Nobody knows it was you
+
+An explorer learns two things at once: who asks, by the IP address, and what is asked, by the wallet. Whoever looks up the same small wallet every morning probably owns it.
+
+Agate takes the two apart. Your browser seals the question for a partner. Agate passes it on without being able to open it, and the partner answers without being told who asked.
+
+| | Agate | The partner |
+| --- | --- | --- |
+| Your IP address and browser | sees it | does not |
+| The wallet, token or transaction you look up | does not | sees it |
+
+It is an open standard, [Oblivious HTTP](https://www.rfc-editor.org/rfc/rfc9458), and no cryptography is written here. What you look up is not in the address of the page either: it stands behind the `#`, which browsers never send. Open the network view of your browser and search for the wallet. It is in none of the requests.
+
+It hides your looking, not your trading. [`docs/private-lookups.md`](docs/private-lookups.md) says who sees what, what stays visible and which test holds each rule.
+
+## What it draws
+
+<p align="center">
+  <img src="docs/images/cover.jpg" width="100%" alt="Agate: See who holds it. See who bought. See who sold. Next to the words, a made-up token drawn as a cut stone with its pools, holders, buyers and sellers.">
+</p>
 
 Agate draws a token as a cut stone. The pools lie around the core, the largest holders around the pools, and everyone who just traded sits at the rim, each with what it holds. Paste a wallet instead, and Agate draws where its funds came from and where they went.
 
@@ -33,6 +55,7 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 | See who holds a token and who just traded it | [Roots explorer](https://agate-preview.vercel.app/roots) |
 | Open one of the ten tokens trending this hour | [Projects](https://agate-preview.vercel.app/projects) |
 | See what is published about $AGATE so far | [Treasury](https://agate-preview.vercel.app/treasury) |
+| Know what Agate sees of a lookup, and what it does not | [`docs/private-lookups.md`](docs/private-lookups.md) |
 | Know how a transaction becomes a line | [Methodology](https://agate-preview.vercel.app/docs/methodology) |
 | Know where the data comes from | [Data sources](https://agate-preview.vercel.app/docs/data-sources) |
 | Understand how the pieces fit | [`docs/architecture.md`](docs/architecture.md) |
@@ -91,7 +114,7 @@ Agate gives no scores, no ratings and no price predictions.
 The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
 
 <p align="center">
-  <img src="docs/images/home.jpg" width="49%" alt="The home page: Follow the roots. See where value flows. Below it, tiles with a cut stone and a search field, the 40 largest accounts and the 20 seconds between two looks at the chain.">
+  <img src="docs/images/home.jpg" width="49%" alt="Tiles on the home page: a cut stone, the 40 largest accounts of a token and the 20 seconds between two looks at the chain.">
   <img src="docs/images/treasury.jpg" width="49%" alt="The treasury page before launch: the route creator fees will take, drawn as dotted lines because nothing has moved yet.">
 </p>
 <p align="center"><sub>The home page, and the treasury page before the launch.</sub></p>
@@ -100,7 +123,8 @@ The treasury page belongs to Agate's own token. Once $AGATE exists, it lists eve
 
 - Solana mainnet only.
 - A page shows what has been read so far. History is read newest first, and every view says how far back it reaches.
-- Without a provider key, Agate reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
+- Private lookups hide what you asked, not when. While one party runs both Agate and its partner, that party could compare the times.
+- Without a provider key, the partner reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
 - The creation block is read for tokens launched on pump.fun only.
 - Prices and the trending list are read without a key, which allows about five calls a minute. A public launch needs a key for them, and that is not built yet.
 - The preview is updated by hand and can be behind this repository.
@@ -109,13 +133,14 @@ The treasury page belongs to Agate's own token. Once $AGATE exists, it lists eve
 ## What's in here
 
 ```
-src/app/          pages and the read-only API
+src/app/          pages, and the route that passes sealed questions on
+src/partner/      the partner: opens a question, reads Solana, seals the answer
 src/components/   the interface, one folder per feature
 src/lib/          reading the chain, networks, holders, prices, treasury
 tests/            unit and property tests on recorded real transactions
 docs/             architecture, development, decisions, pictures
 public/brand/     logo, banner and profile picture
-scripts/          brand files and the build log on the home page
+scripts/          starting both halves, the key, brand files and the build log
 CHANGELOG.md      what changed, day by day
 ```
 
@@ -130,7 +155,7 @@ npm install
 npm run dev
 ```
 
-The last command prints the address the site runs at. It works without any configuration. With a Helius key in `.env.local` it no longer depends on the public endpoints. See [`.env.example`](.env.example) and [`docs/development.md`](docs/development.md).
+The last command makes a key, starts the partner and the site, and prints the address the site runs at. It works without any configuration. With a Helius key in `.env.partner` it no longer depends on the public endpoints. See [`.env.example`](.env.example) and [`docs/development.md`](docs/development.md).
 
 The checks that run on every push:
 

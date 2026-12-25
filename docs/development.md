@@ -6,33 +6,37 @@ You need Node.js 22, version 22.18 or later, because the brand script runs TypeS
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-The development server prints the address it runs at. Open it and paste a token's address or a wallet.
+Agate has two halves: the site, and the partner that answers what is looked up. `npm run dev` starts both. The first time it also makes the partner's key, which goes into `.env.partner` and `.env.local`. The development server prints the address it runs at. Open it and paste a token's address or a wallet.
 
 ## Settings
 
 Agate runs without any of these. The public Solana endpoints it then uses are slow and rate-limited, they do not keep full history, and they refuse some requests. For anything beyond trying it out, set a provider.
 
-| Variable | Purpose |
-| --- | --- |
-| `HELIUS_API_KEY` | Helius API key. Used first when set |
-| `SOLANA_RPC_URL` | Any other Solana mainnet JSON-RPC URL |
-| `AGATE_DISABLE_PUBLIC_RPC` | Set to `1` to stop falling back to public endpoints |
-| `AGATE_SITE_URL` | Public address of the site once it has its own domain |
-| `AGATE_ALLOW_INDEXING` | Set to `1` to let search engines list the site. Without it every answer asks them not to |
+| Variable | Half | Purpose |
+| --- | --- | --- |
+| `HELIUS_API_KEY` | partner | Helius API key. Used first when set |
+| `SOLANA_RPC_URL` | partner | Any other Solana mainnet JSON-RPC URL |
+| `AGATE_DISABLE_PUBLIC_RPC` | partner | Set to `1` to stop falling back to public endpoints |
+| `AGATE_SITE_URL` | site | Public address of the site once it has its own domain |
+| `AGATE_ALLOW_INDEXING` | site | Set to `1` to let search engines list the site. Without it every answer asks them not to |
 
-They are read on the server only. Never prefix them with `NEXT_PUBLIC_`, and never commit `.env.local`.
+The settings that join the two halves are listed under [private lookups](private-lookups.md#running-a-partner). `npm run partner:key` writes them for a copy on your own machine.
+
+Only `NEXT_PUBLIC_PARTNER_KEY` reaches the browser. It locks and cannot open. Never give another setting that prefix, and never commit `.env.local` or `.env.partner`.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
+| `npm run dev` | Development server and partner |
+| `npm run build` | Production build of the site |
+| `npm run start` | Serve the production build, with the partner beside it |
+| `npm run partner:key` | Make a new key for the partner. Build the site again afterwards |
+| `npm run partner:build` | Bundle the partner into `dist/partner.mjs` |
+| `npm run partner` | Bundle the partner and start it alone |
 | `npm test` | Unit and property tests, no network needed |
 | `npm run test:live` | Checks against Solana mainnet |
 | `npm run typecheck` | Generate the route types, then run TypeScript without emitting |
@@ -45,6 +49,7 @@ They are read on the server only. Never prefix them with `NEXT_PUBLIC_`, and nev
 - `npm test` needs no network. Parsing, treasury and network tests read recorded mainnet transactions from `tests/fixtures/`. The market tests read made-up answers in the source's shape, because the source's terms do not allow keeping its data.
 - Arithmetic and layout rules are held by property tests.
 - The provider layer runs against stand-ins that limit, fail, hang, answer nothing or keep only part of the history.
+- `tests/private.test.ts` sends lookups the whole way from the browser's code to the partner's and writes down what each side gets to see.
 - `npm run test:live` checks the built-in names against the chain and is not part of the default run.
 
 On GitHub, [`checks.yml`](../.github/workflows/checks.yml) runs the type check, the lint, the tests and a production build on every push to `main` and on every pull request. None of them needs a key.
@@ -55,6 +60,6 @@ The home page shows the project's own commits. `npm run build-log` runs the test
 
 ## Hosting
 
-`npm run build`, then `npm run start`. The preview is a Vercel project that is deployed by hand and is not connected to this repository. Put the settings into the host's own settings page.
+The two halves belong on two hosts. The site is an ordinary Next.js build, `npm run build` and `npx next start`. The partner is the file `dist/partner.mjs`. Put the settings into each host's own settings page. The preview is a Vercel project that is deployed by hand and is not connected to this repository.
 
 Run Agate behind a proxy that sets the visitor's address itself. The request limit relies on it, as [SECURITY.md](../SECURITY.md) explains.

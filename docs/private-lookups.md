@@ -1,0 +1,80 @@
+# Private lookups
+
+An explorer normally learns two things at once: who asks, by the IP address, and what is asked, by the wallet. Together they say which wallets a person cares about, and often which one is theirs. Agate takes the two apart.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as Agate
+  participant P as Partner
+  participant S as Solana RPC
+  Note over B: seals the question for the partner
+  B->>A: sealed question
+  Note over A: sees who asks, cannot open it
+  A->>P: sealed question, nothing about the visitor
+  Note over P: opens it, does not know who asked
+  P->>S: address or signature
+  S-->>P: chain data
+  P-->>A: sealed answer
+  A-->>B: sealed answer
+  Note over B: opens the answer
+```
+
+This is Oblivious HTTP, [RFC 9458](https://www.rfc-editor.org/rfc/rfc9458), with Agate as the relay and the partner as the gateway. No cryptography is written here: the envelope comes from [`ohttp-ts`](https://github.com/thibmeu/ohttp-ts), the algorithms (P-256, HKDF-SHA256, AES-128-GCM) from the browser itself.
+
+## Who sees what
+
+| | Agate | Partner | RPC provider |
+| --- | --- | --- | --- |
+| IP address, browser | yes | no | no |
+| Address or signature looked up | no | yes | yes |
+| The answer | no | yes | yes |
+| That someone asked, and when | yes | yes | yes |
+
+## How it is kept that way
+
+| Rule | Where | Held by |
+| --- | --- | --- |
+| Every question except the trending list is sealed before it leaves the browser. | `src/lib/client/api.ts`, `src/lib/client/private.ts` | `tests/private.test.ts` |
+| The page's own address keeps what is looked up behind the `#`, which browsers do not send. No route of the site has a place for an address. | `src/lib/look.ts`, `src/lib/client/look.ts` | `tests/private.test.ts` |
+| Agate passes on the sealed bytes and one header. No IP address, browser, cookie or referrer goes with them. | `src/app/ask/route.ts` | `tests/private.test.ts` |
+| Questions are filled up to 512, 2,048 or 8,192 bytes. Answers are compressed and filled up to one of five sizes. | `src/lib/private/frame.ts` | `tests/private.test.ts` |
+| Addresses are taken out of everything the server or the partner writes into a log. | `src/lib/server/log.ts` | `tests/private.test.ts` |
+| Without a partner Agate answers no lookup. It never falls back to asking in the open. | `src/lib/client/private.ts`, `src/app/ask/route.ts` | `tests/private.test.ts` |
+
+## What it does not hide
+
+- **What a wallet does.** Solana is public. Only the looking is hidden.
+- **The time.** Agate and the partner both see when something was asked. Whoever holds the records of both can compare them. The partner should therefore be run by someone other than Agate. While one party runs both, the split protects against a break-in or a leaked log on one side, not against that party.
+- **The kind of page, the number of questions and the rough size of the answers.** Agate sees these.
+- **Links to other explorers.** They are ordinary links.
+- **Links from before 25 December 2026.** They carry the address in the path. The server forwards them to the new page and sees the address when it does.
+- **The page itself.** The browser runs the code Agate delivers. A changed page could give a lookup away.
+- **Recorded traffic, if the partner's key is ever stolen.** The key pair is used until it is replaced. `npm run partner:key` makes a new one.
+
+## The key
+
+`npm run partner:key` makes 32 random bytes and works the key pair out from them. The secret goes into `.env.partner`, the public half into `.env.local`, from where it is built into the site. The partner answers `GET /` with its public key and a short fingerprint, and the site prints the same fingerprint on its page about private lookups, so anyone can compare the two.
+
+A page that was built for an older key is told to reload.
+
+## Running a partner
+
+The partner is one file without dependencies, for any host that runs Node.js 22:
+
+```bash
+npm run partner:build
+PARTNER_SEED=… PARTNER_TOKEN=… node dist/partner.mjs
+```
+
+| Variable | Set on | Purpose |
+| --- | --- | --- |
+| `PARTNER_SEED` | partner | The secret. 32 bytes in base64 |
+| `PARTNER_KEY_ID` | partner | 1 to 255, raised with every new key |
+| `PARTNER_TOKEN` | both | Lets only this copy of Agate ask |
+| `HELIUS_API_KEY`, `SOLANA_RPC_URL`, `AGATE_DISABLE_PUBLIC_RPC` | partner | How it reads Solana |
+| `PARTNER_URL` | site | Where the partner is |
+| `NEXT_PUBLIC_PARTNER_KEY` | site, when it is built | The public half of the key |
+| `AGATE_PARTNER_OPERATOR` | site, when it is built | Who runs the partner, as the pages name them |
+
+Use a host other than the site's, and switch off request logs on both where the host allows it. The code writes none.

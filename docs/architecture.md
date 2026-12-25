@@ -1,33 +1,38 @@
 # Architecture
 
-Agate is one Next.js application without a database. It holds no funds, no accounts and no user data.
+Agate is a Next.js application and a small partner server beside it, both without a database. It holds no funds, no accounts and no user data.
 
 ```mermaid
 flowchart LR
   Browser["Browser<br/>pages, networks, watchlist"]
-  Api["Agate's API<br/>checks input, limits requests, caches"]
+  Site["Agate<br/>pages, passes sealed questions on, limits requests"]
+  Partner["Partner<br/>opens questions, checks input, caches"]
   Rpc["Solana RPC providers<br/>Helius, a custom URL, public endpoints"]
   Market["GeckoTerminal<br/>trending tokens, price histories"]
-  Browser -- "address or signature" --> Api
-  Api -- "JSON-RPC, finalized only" --> Rpc
-  Api -- "token address" --> Market
+  Browser -- "sealed question" --> Site
+  Site -- "sealed question, nothing about the visitor" --> Partner
+  Partner -- "JSON-RPC, finalized only" --> Rpc
+  Partner -- "token address" --> Market
+  Site -- "trending list" --> Market
 ```
 
-The browser talks to Agate's own API and to nothing else. A Content-Security-Policy enforces that, so neither the providers nor GeckoTerminal ever see a visitor.
+The browser talks to Agate and to nothing else. A Content-Security-Policy enforces that, so neither the partner nor the providers nor GeckoTerminal ever see a visitor. Agate in turn cannot read what it passes on. [Private lookups](private-lookups.md) describes that part in full.
 
 ## From an address to a picture
 
-1. The API checks the address before any request leaves the server.
-2. It asks the providers in order: Helius when a key is set, then a custom RPC URL, then two public endpoints.
+1. The browser seals the question and sends it to `/ask`. Agate counts it and passes it to the partner.
+2. The partner opens it, checks the address and asks the providers in order: Helius when a key is set, then a custom RPC URL, then two public endpoints.
 3. Each finalized transaction is turned into movements between owners (`src/lib/solana/parse.ts`).
 4. For a token, the largest accounts and their owners are read as well, and every address in the picture is asked what it holds now.
 5. The browser builds the network from those movements, places it on the stone and draws it. While the page is open it asks for newer transactions every 20 seconds.
 
-## The API
+## The questions
 
-Every route is read-only, checks its input, limits requests per connection and says how long its answer may be cached.
+The site itself answers two routes: `/ask` takes a sealed question, and `/api/trending` gives the ten tokens trending over the last hour, which is the same for everyone. Both limit requests per connection.
 
-| Route | Answers |
+What can stand in a sealed question is the list below. Every one only reads and checks its input. The partner keeps an answer as long as the reading says, and holds a ceiling per kind of question for everybody together, because it cannot tell visitors apart.
+
+| Question | Answers |
 | --- | --- |
 | `/api/account/[address]` | What an address is and what it holds |
 | `/api/account/[address]/activity` | Its transactions as movements, newest first |
@@ -38,13 +43,14 @@ Every route is read-only, checks its input, limits requests per connection and s
 | `/api/token/[mint]/launch` | The block a pump.fun token was created in |
 | `/api/token/[mint]/price` | A price history from GeckoTerminal |
 | `/api/tx/[sig]` | One transaction as movements |
-| `/api/trending` | The ten tokens trending over the last hour, from GeckoTerminal |
 
 ## Where things are
 
 ```
-src/app/            pages and the read-only API
+src/app/            pages, the route for sealed questions and the trending list
+src/partner/        the partner: its server, the envelope and one file per question
 src/components/     interface, one folder per feature
+src/lib/private/    what browser and partner share: sizes, algorithms, the key's fingerprint
 src/lib/solana/     RPC providers, transaction parsing, labels, formatting
 src/lib/graph/      a wallet's network: model, layout, look-alike addresses
 src/lib/token/      a token's network: model, layout, lines, labels, holders, creation block
@@ -69,10 +75,10 @@ src/content/        the build log that history is written to
 
 ## Market data
 
-Trending tokens and price histories are the two things not read from the chain. They come from GeckoTerminal's public API. The server checks every field and keeps each answer for five minutes, so all visitors share one reading. Without a key the API allows about five calls a minute. The server counts every call and stops at five, three of them at most for price histories, and a visitor who meets a used-up minute is told how long to wait.
+Trending tokens and price histories are the two things not read from the chain. They come from GeckoTerminal's public API. Every field is checked and each answer is kept for five minutes, so all visitors share one reading. The site reads the list and the partner the price histories. Without a key the API allows about five calls a minute. The server counts every call and stops at five, three of them at most for price histories, and a visitor who meets a used-up minute is told how long to wait.
 
 The count is kept per server process, so a host that runs several can still reach the limit. A public launch needs a CoinGecko key sent from the server, which is not built yet.
 
 ## Privacy
 
-No cookies, no analytics, no third-party scripts, fonts or images. Recent searches and the watchlist stay in the browser's local storage. For a price history, GeckoTerminal is told the token's address and nothing about the visitor.
+No cookies, no analytics, no third-party scripts, fonts or images. Recent searches and the watchlist stay in the browser's local storage. What someone looks up is sealed in the browser and stays unknown to Agate: see [private lookups](private-lookups.md). For a price history, GeckoTerminal is told the token's address and nothing about the visitor.
