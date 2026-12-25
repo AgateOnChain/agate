@@ -6,9 +6,9 @@ Agate reads public Solana data and draws who holds a token, who traded it and wh
 
 These pages are on the site:
 
-- [Methodology](https://agate-preview.vercel.app/docs/methodology): how a transaction becomes a line in the network, and what Agate will not conclude from it
-- [Data sources](https://agate-preview.vercel.app/docs/data-sources): which servers the data comes from, how fresh it is and which limits apply
-- [FAQ](https://agate-preview.vercel.app/docs/faq): wallets, missing transfers, prices and the token
+- [Methodology](https://agateonchain.vercel.app/docs/methodology): how a transaction becomes a line in the network, and what Agate will not conclude from it
+- [Data sources](https://agateonchain.vercel.app/docs/data-sources): which servers the data comes from, how fresh it is and which limits apply
+- [FAQ](https://agateonchain.vercel.app/docs/faq): wallets, missing transfers, prices and the token
 
 ## Understand it
 
