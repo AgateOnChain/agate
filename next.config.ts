@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The development server would write a file of its own into the repository.
+  agentRules: false,
   // Links from before private lookups had the address in the path. They still open.
   async redirects() {
     return [
