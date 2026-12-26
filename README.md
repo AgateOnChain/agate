@@ -4,7 +4,7 @@
 A Solana explorer that shows who holds a token, who just traded it and where value went, with the two halves of every search kept on two servers.</p>
 
 <p align="center">
-  <a href="https://agateonchain.vercel.app"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
+  <a href="https://useagate.com"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
   <img alt="Network: Solana mainnet" src="https://img.shields.io/badge/network-Solana%20mainnet-8a573b?style=flat-square&labelColor=2a2421">
   <img alt="Access: read-only" src="https://img.shields.io/badge/access-read--only-8a573b?style=flat-square&labelColor=2a2421">
   <img alt="$AGATE: not launched" src="https://img.shields.io/badge/%24AGATE-not%20launched-6b655f?style=flat-square&labelColor=2a2421">
@@ -12,7 +12,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
 </p>
 
 <p align="center">
-  <a href="https://agateonchain.vercel.app/roots"><b>Open the explorer</b></a> ·
+  <a href="https://useagate.com/roots"><b>Open the explorer</b></a> ·
   <a href="#no-server-knows-it-was-you">Private lookups</a> ·
   <a href="#how-to-read-the-stone">How to read the stone</a> ·
   <a href="#what-agate-knows">What Agate knows</a> ·
@@ -25,7 +25,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
   <img src="docs/images/private.jpg" width="100%" alt="A section of the home page: Your searches say more than your wallet does. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
 </p>
 
-> **Status: early preview.** The live preview uses private lookups since 25 December 2026. Its partner runs on a second host and is, for now, run by Agate as well. The site [says](https://agateonchain.vercel.app/docs/private-lookups) what that protects from and what it does not. $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://agateonchain.vercel.app/treasury) first.
+> **Status: early preview.** The live preview uses private lookups since 25 December 2026. Its partner runs on a second host and is, for now, run by Agate as well. The site [says](https://useagate.com/docs/private-lookups) what that protects from and what it does not. $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://useagate.com/treasury) first.
 
 ## No server knows it was you
 
@@ -52,13 +52,13 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 
 | You want to | Go to |
 | --- | --- |
-| See who holds a token and who just traded it | [Roots explorer](https://agateonchain.vercel.app/roots) |
-| Open one of the ten tokens trending this hour | [Projects](https://agateonchain.vercel.app/projects) |
-| Play a song on the stone and enter the ranking | [Play](https://agateonchain.vercel.app/play) |
-| See what is published about $AGATE so far | [Treasury](https://agateonchain.vercel.app/treasury) |
+| See who holds a token and who just traded it | [Roots explorer](https://useagate.com/roots) |
+| Open one of the ten tokens trending this hour | [Projects](https://useagate.com/projects) |
+| Play a song on the stone and enter the ranking | [Play](https://useagate.com/play) |
+| See what is published about $AGATE so far | [Treasury](https://useagate.com/treasury) |
 | Know what Agate sees of a lookup, and what it does not | [`docs/private-lookups.md`](docs/private-lookups.md) |
-| Know how a transaction becomes a line | [Methodology](https://agateonchain.vercel.app/docs/methodology) |
-| Know where the data comes from | [Data sources](https://agateonchain.vercel.app/docs/data-sources) |
+| Know how a transaction becomes a line | [Methodology](https://useagate.com/docs/methodology) |
+| Know where the data comes from | [Data sources](https://useagate.com/docs/data-sources) |
 | Understand how the pieces fit | [`docs/architecture.md`](docs/architecture.md) |
 | Read why it was built this way | [`docs/decisions.md`](docs/decisions.md) |
 | Report a vulnerability or a wrong figure | [`SECURITY.md`](SECURITY.md) |
@@ -68,7 +68,7 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 
 There is nothing to connect and nothing to sign.
 
-1. Open the [explorer](https://agateonchain.vercel.app/roots) and paste a token's address, a wallet or a transaction signature.
+1. Open the [explorer](https://useagate.com/roots) and paste a token's address, a wallet or a transaction signature.
 2. Select the token in the middle to see who holds how much. Select an address or a line to see the transfers behind it, each with its signature.
 3. Press *Replay the transfers* to watch them in the order they happened.
 4. Leave the page open. Agate looks at the chain every 20 seconds, and new trades appear by themselves.
@@ -76,7 +76,7 @@ There is nothing to connect and nothing to sign.
 <p align="center">
   <img src="docs/images/token.jpg" width="100%" alt="The explorer with a real token open: the network drawn on the stone, and beside it the number of buyers and sellers, the largest owners with their shares and the latest trades.">
 </p>
-<p align="center"><sub>A real token in the explorer, read from Solana mainnet on 24 December 2026. It is an example and has no connection to Agate. <a href="https://agateonchain.vercel.app/roots/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS">Open it</a>.</sub></p>
+<p align="center"><sub>A real token in the explorer, read from Solana mainnet on 24 December 2026. It is an example and has no connection to Agate. <a href="https://useagate.com/roots/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS">Open it</a>.</sub></p>
 
 ## How to read the stone
 
