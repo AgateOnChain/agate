@@ -116,6 +116,8 @@ export interface AccountSummary {
   tokenAccount?: { mint: string; owner: string; amount: string; decimals: number };
   /** For mints. */
   mint?: MintInfo;
+  /** For the account bond.rip keeps of a launch: the mint, and the account of its bonding curve. */
+  bond?: { mint: string; pool: string };
   label?: KnownLabel;
 }
 
@@ -176,7 +178,7 @@ export type LabelKind =
   | "treasury"
   | "burn"
   | "exchange"
-  /** An account a program derives for a wallet, recognised by repeating the derivation. */
+  /** An account a program derives, for one wallet or once for all, recognised by repeating the derivation. */
   | "vault"
   | "system";
 

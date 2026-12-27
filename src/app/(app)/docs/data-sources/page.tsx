@@ -290,7 +290,7 @@ export default function Page() {
         <p>Agate does not load token images or the metadata files a token links to. Opening a page therefore never contacts a server chosen by a token&apos;s creator.</p>
 
         <h2 id="labels">Names kept in the code</h2>
-        <p>These are all the programs and mints Agate names on its own. Each name comes from the documentation given next to it. Any other address is shown as an address.</p>
+        <p>These are all the programs, mints and shared accounts Agate names on its own. Each name comes from the source given next to it. Any other address is shown as an address.</p>
         <div className={sheet.table} role="region" aria-label="Names kept in the code" tabIndex={0}>
           <table>
             <thead>

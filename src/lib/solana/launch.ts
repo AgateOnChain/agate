@@ -3,32 +3,35 @@ import { TtlCache } from "@/lib/cache";
 import { BALANCE_ACCOUNTS_MAX, readBalances } from "@/lib/token/balances";
 import { PROGRAM_KINDS } from "@/lib/token/holders";
 import { firstBlock, heldNow, readLaunchBlock, withoutPools, type LaunchBlock } from "@/lib/token/launch";
-import { bondingCurveOf, PUMP_PROGRAM } from "./derived";
 import { getAccounts, getSignatures, getTx, NotFoundError, type SignatureRow } from "./fetch";
 import { DEX_PROGRAMS } from "./labels";
 import { hasKeyedProvider, mapLimit, RpcError } from "./rpc";
 import type { AccountSummary, ParsedTx } from "./types";
+import { curveAt, LAUNCHLAB_PROGRAM, launchCandidates, PUMP_PROGRAM, type Candidates, type Curve } from "./venues";
 
 /**
  * The block a token was created in, read from chain.
  *
- * Works for tokens launched on pump.fun: their supply is minted into an account
- * the program derives from the mint, so that account's oldest transactions are
- * the creation and the first purchases. A node lists an account's transactions
- * newest first, which means reading the list to its end. That is bounded.
+ * Works for tokens launched on a bonding curve Agate knows: pump.fun, Raydium
+ * LaunchLab, and whatever curve bond.rip used. The supply is minted into the curve,
+ * so the oldest transactions of the curve's account are the creation and the first
+ * purchases. A node lists an account's transactions newest first, which means
+ * reading the list to its end. That is bounded.
  */
 
 export interface LaunchReading {
   mint: string;
   /**
    * "found": the creation block was read.
-   * "no-curve": no pump.fun bonding-curve account exists for this mint.
+   * "no-curve": none of the launch programs Agate knows has an account for this mint.
    * "too-much-history": the curve's list of transactions is longer than the budget.
    * "no-creation": the oldest block of the curve does not mint this token.
    */
   status: "found" | "no-curve" | "too-much-history" | "no-creation";
-  /** The address pump.fun derives for this mint. */
-  curve: string;
+  /** Where the token was launched, such as "bond.rip". Null when no curve was found. */
+  venue: string | null;
+  /** The account of the bonding curve. Null when none was found. */
+  curve: string | null;
   /** Signatures of the curve account that were read to reach its oldest block. */
   signaturesRead: number;
   block: LaunchBlock | null;
@@ -68,12 +71,12 @@ export interface LaunchMemo {
   set(mint: string, found: FoundBlock): void;
 }
 
-async function findBlock(mint: string, curve: string, source: LaunchSource, limits: LaunchLimits): Promise<FoundBlock> {
+async function findBlock(mint: string, curve: Curve, source: LaunchSource, limits: LaunchLimits): Promise<FoundBlock> {
   const rows: SignatureRow[] = [];
   let before: string | undefined;
   let complete = false;
   for (let page = 0; page < limits.pages; page += 1) {
-    const got = await source.signatures(curve, limits.pageSize, before);
+    const got = await source.signatures(curve.account, limits.pageSize, before);
     rows.push(...got);
     if (got.length < limits.pageSize) {
       complete = true;
@@ -88,10 +91,10 @@ async function findBlock(mint: string, curve: string, source: LaunchSource, limi
   const succeeded = block.filter((r) => !r.failed);
   const wanted = succeeded.slice(0, limits.txs);
   const txs = await mapLimit(wanted, 6, (r) => source.tx(r.signature));
-  const read = readLaunchBlock(txs, mint, curve);
+  const read = readLaunchBlock(txs, mint, curve.holder);
   if (!read) return { ...none, status: "no-creation" };
   // Only a block that also touched an exchange can have filled a pool, so only then is it worth asking who the receivers are.
-  const pooled = txs.some((tx) => tx.programs.some((p) => p !== PUMP_PROGRAM && DEX_PROGRAMS.has(p)));
+  const pooled = txs.some((tx) => tx.programs.some((p) => p !== curve.program && DEX_PROGRAMS.has(p)));
   const receivers = pooled ? await source.accounts(read.buyers.map((b) => b.address)) : {};
   const bought = withoutPools(read, (address) => PROGRAM_KINDS.has(receivers[address]?.kind));
   return {
@@ -103,16 +106,31 @@ async function findBlock(mint: string, curve: string, source: LaunchSource, limi
   };
 }
 
+/** Which of the accounts a launch could have is there and belongs to the program it was derived from. */
+async function findCurve(mint: string, at: Candidates, accounts: Record<string, AccountSummary>, source: LaunchSource): Promise<Curve | null> {
+  const bond = accounts[at.bond]?.bond;
+  if (bond?.mint === mint) {
+    // bond.rip names the account of the curve. For most tokens it is the pool that was asked for already.
+    const pool = accounts[bond.pool] ?? (await source.accounts([bond.pool]))[bond.pool];
+    return curveAt(bond.pool, pool?.ownerProgram, "bond.rip");
+  }
+  // Anyone can send SOL to a derived address. Only an account the program itself owns is a bonding curve.
+  for (const [program, account] of [[PUMP_PROGRAM, at.pump], ...at.launchLab.map((pool) => [LAUNCHLAB_PROGRAM, pool])]) {
+    if (accounts[account]?.ownerProgram === program) return curveAt(account, program);
+  }
+  return null;
+}
+
 export async function readLaunch(mint: string, source: LaunchSource, limits: LaunchLimits, memo?: LaunchMemo): Promise<LaunchReading> {
-  const curve = await bondingCurveOf(mint);
-  if (!curve) throw new NotFoundError("This is not a valid Solana address.");
-  const first = await source.accounts([mint, curve]);
+  const at = await launchCandidates(mint);
+  if (!at) throw new NotFoundError("This is not a valid Solana address.");
+  const first = await source.accounts([mint, at.pump, at.bond, ...at.launchLab]);
   const info = first[mint]?.kind === "mint" ? first[mint].mint : undefined;
   if (!info) throw new NotFoundError("This address is not a token mint.");
 
-  const base = { mint, curve, supply: info.supply, decimals: info.decimals, held: {}, heldTotal: null, heldRead: 0 };
-  // Anyone can send SOL to the derived address. Only an account the program itself owns is a bonding curve.
-  if (first[curve]?.ownerProgram !== PUMP_PROGRAM) return { ...base, status: "no-curve", signaturesRead: 0, block: null, capped: false };
+  const curve = await findCurve(mint, at, first, source);
+  const base = { mint, venue: curve?.venue ?? null, curve: curve?.account ?? null, supply: info.supply, decimals: info.decimals, held: {}, heldTotal: null, heldRead: 0 };
+  if (!curve) return { ...base, status: "no-curve", signaturesRead: 0, block: null, capped: false };
 
   let found = memo?.get(mint);
   if (!found) {

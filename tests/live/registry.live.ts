@@ -7,7 +7,7 @@ import { PROJECTS } from "@/lib/registry/projects";
  * Every name Agate prints for an address, checked against Solana mainnet.
  *
  * A label that names a program must sit on an executable account and a label that names a mint
- * on a mint, so a mistyped address cannot ship as a name. Once Agate's own token exists, its mint
+ * on a mint, and one that names a derived address on an address without a key, so a mistyped address cannot ship as a name. Once Agate's own token exists, its mint
  * must be a mint with the decimals, token program and symbol the registry states, and each wallet
  * published for it must be an account that holds funds, not a program or a mint.
  *
@@ -16,12 +16,12 @@ import { PROJECTS } from "@/lib/registry/projects";
  */
 
 describe("built-in labels", () => {
-  it("name programs on executable accounts and mints on mints", async () => {
+  it("name programs on executable accounts, mints on mints and derived addresses on addresses without a key", async () => {
     const labels = allBuiltInLabels();
     const accounts = await getAccounts(Object.keys(labels));
     const wrong: string[] = [];
     for (const [address, label] of Object.entries(labels)) {
-      const expected = label.kind === "mint" ? "mint" : "program";
+      const expected = label.kind === "mint" ? "mint" : label.kind === "vault" ? "pda" : "program";
       const found = accounts[address]?.kind;
       if (found !== expected) wrong.push(`${label.name} (${address}): expected ${expected}, found ${found}`);
     }

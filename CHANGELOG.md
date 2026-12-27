@@ -7,6 +7,8 @@ What changed for people who use Agate or work on it. There is no numbered releas
 ### Added
 
 - A demo page with a short recording: a token, its transfers and who holds it.
+- Tokens from Raydium LaunchLab and bond.rip show who bought in the block they were created in, like those from pump.fun. The holder check uses it too.
+- The shared accounts of Raydium, Meteora and bond.rip have names instead of bare addresses.
 
 ### Changed
 

@@ -58,7 +58,7 @@ export function LaunchSummary({ state, onOpen }: { state: LaunchState; onOpen: (
   const { launch, error, reading } = state;
   const reason = whyNot(state);
   if (!launch && !error && !reading) return null;
-  // A token that was not launched on pump.fun has no such block, so there is nothing to show.
+  // A token that was not launched on a curve Agate knows has no such block to read, so there is nothing to show.
   if (launch?.status === "no-curve") return null;
   return (
     <div className={ex.block}>
@@ -95,7 +95,7 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
   const reason = whyNot(state);
   const block = launch?.block;
   if (!launch && !error && !reading) return null;
-  // A token that was not launched on pump.fun has no such block, so there is nothing to show.
+  // A token that was not launched on a curve Agate knows has no such block to read, so there is nothing to show.
   if (launch?.status === "no-curve") return null;
   return (
     <div className={ex.block} id={LAUNCH_SECTION_ID}>
@@ -118,7 +118,7 @@ export function LaunchSection({ state, view, onSelect }: { state: LaunchState; v
         <>
           <Figures state={state} />
           <p className="t-support">
-            {view.symbol} was created on <span className="num">{utcStamp(block.blockTime)}</span> in{" "}
+            {view.symbol} was launched on {launch.venue} on <span className="num">{utcStamp(block.blockTime)}</span> in{" "}
             <Link className="link" href={txHref(block.creation)}>
               this transaction
             </Link>

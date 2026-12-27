@@ -99,7 +99,7 @@ A wallet opens as its roots. Value arrives from the left and leaves to the right
 
 Every token opens with a holder check: one percentage for its largest wallets, and the signs behind it. Agate looks for wallets of the creator, buyers from the creation block, wallets with the same first funder, bots and brand-new wallets. Nothing is weighted, so the sum can be checked by hand.
 
-For a token launched on pump.fun, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
+For a token launched on pump.fun, Raydium LaunchLab or bond.rip, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
 
 ## What Agate knows
 
@@ -130,7 +130,7 @@ The treasury page belongs to Agate's own token. Once $AGATE exists, it lists eve
 - A page shows what has been read so far. History is read newest first, and every view says how far back it reaches.
 - Private lookups hide what you asked, not when. While one party runs both Agate and its partner, that party could compare the times.
 - Without a provider key, the partner reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
-- The creation block is read for tokens launched on pump.fun only.
+- The creation block is read for tokens launched on pump.fun, Raydium LaunchLab and bond.rip only.
 - Prices and the trending list are read without a key, which allows about five calls a minute. A public launch needs a key for them, and that is not built yet.
 - The preview is updated by hand and can be behind this repository.
 - The legal pages are drafts that still need an operator and a lawyer's review.

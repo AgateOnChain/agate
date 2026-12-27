@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { ActivityTx } from "@/lib/solana/fetch";
+import { allBuiltInLabels } from "@/lib/solana/labels";
 import { parseTransaction, type RawTransaction } from "@/lib/solana/parse";
-import { SOL_ASSET, WSOL_MINT, type AccountKind, type Movement, type ParsedTx } from "@/lib/solana/types";
+import { SOL_ASSET, WSOL_MINT, type AccountKind, type KnownLabel, type Movement, type ParsedTx } from "@/lib/solana/types";
 import { deriveTreasury, readPeriod, type TreasuryRoles, type WalletHistory } from "@/lib/treasury/derive";
+import { claimSource } from "@/lib/treasury/source";
 
 const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
 
@@ -28,6 +30,34 @@ const whole = (txs: ActivityTx[]): WalletHistory => ({ txs, exhausted: true });
 /** A wallet with older transactions still to load. */
 const partial = (txs: ActivityTx[]): WalletHistory => ({ txs, exhausted: false });
 const big = (n: number | string) => BigInt(n);
+
+describe("a claim at bond.rip", () => {
+  const claim = fixture("bond-fee-claim");
+  const COLLECTOR = "DVadcWUfC4M55qea7Zfev2zHCnNrWbXsLBt7Ptbx95h4";
+  const CREATOR = "27UUnqpZfjTAhySECoJT9uCnQzAFrCYeSTYi2ALDasS4";
+  const view = deriveTreasury({ mint: SNOWBALL, income: CREATOR, recipients: [] }, { [CREATOR]: whole([claim]) }, { [COLLECTOR]: "pda", [CREATOR]: "wallet" });
+  const labels = allBuiltInLabels();
+
+  it("counts what the collector paid the creator, and nothing of what it kept", () => {
+    expect(view.claims).toHaveLength(1);
+    expect(view.claims[0].claimed).toBe(big(4954118963));
+    expect(view.claims[0].sources).toEqual([COLLECTOR]);
+    expect(view.claims[0].sentElsewhere).toBe(big(0));
+  });
+
+  it("names the collector as the source, without saying it was derived for the creator", () => {
+    expect(claimSource(view.totals.sources, labels, CREATOR)).toEqual({ name: "bond.rip collector", program: null });
+  });
+
+  it("names a creator vault only for the wallet it was derived for, and nothing for two sources or an unknown one", () => {
+    const vault: KnownLabel = { name: "pump.fun creator vault", kind: "vault", source: "", derived: { wallet: FEE, program: "p", programName: "pump.fun", seed: "creator-vault" } };
+    expect(claimSource([VAULT], { [VAULT]: vault }, FEE)).toEqual({ name: "pump.fun creator vault", program: "pump.fun" });
+    expect(claimSource([VAULT], { [VAULT]: vault }, TEAM)).toBeNull();
+    expect(claimSource([VAULT, COLLECTOR], { ...labels, [VAULT]: vault }, FEE)).toBeNull();
+    expect(claimSource([TEAM], labels, FEE)).toBeNull();
+    expect(claimSource([], labels, FEE)).toBeNull();
+  });
+});
 
 describe("deriveTreasury with real transactions", () => {
   const claim = fixture("fee-claim-split");

@@ -12,6 +12,7 @@ import { formatUnits, percentOf, shortAddress, utcStamp } from "@/lib/solana/for
 import { SOL_ASSET, type MintInfo } from "@/lib/solana/types";
 import { deriveTreasury, type BurnRow, type ClaimRow, type TreasuryRoles, type TreasuryView, type WalletHistory } from "@/lib/treasury/derive";
 import { allotLines, continuingLines } from "@/lib/treasury/flow";
+import { claimSource } from "@/lib/treasury/source";
 import { IconExternal } from "../icons";
 import { assetSymbol, nameOf, solscanTx } from "../roots/naming";
 import type { Meta } from "../roots/useRoots";
@@ -257,13 +258,8 @@ export function TreasuryDashboard({ project }: { project: Project }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, parts, totals, meta, burner, burnTotals, symbol, treasury.income]);
 
-  // When every claim was paid from one account that a known program derives for the income wallet, say so.
-  const vault = useMemo(() => {
-    if (!ready || totals.sources.length !== 1) return null;
-    const label = meta.labels[totals.sources[0]];
-    if (label?.derived?.wallet !== treasury.income) return null;
-    return { name: label.name, program: label.derived.programName };
-  }, [ready, totals.sources, meta.labels, treasury.income]);
+  // When every claim was paid from one account of a program Agate knows, say so.
+  const vault = useMemo(() => (ready ? claimSource(totals.sources, meta.labels, treasury.income) : null), [ready, totals.sources, meta.labels, treasury.income]);
 
   const periodText = ready
     ? view.period.afterSlot === null
@@ -415,7 +411,8 @@ export function TreasuryDashboard({ project }: { project: Project }) {
           <p className={styles.caution}>
             Each line is {100 / LINES}% of the SOL claimed in this period.
             {figure?.burn ? ` Red lines: the part of what the ${roleOf(burner!, meta).toLowerCase()} received that it paid for the ${symbol} it burned.` : ""}
-            {vault ? ` The ${vault.name} is the account the ${vault.program} program derives for the ${roleOf(treasury.income, meta).toLowerCase()}. Agate repeated the derivation.` : ""} A transfer shows
+            {vault?.program ? ` The ${vault.name} is the account the ${vault.program} program derives for the ${roleOf(treasury.income, meta).toLowerCase()}. Agate repeated the derivation.` : ""}
+            {vault && !vault.program ? ` The ${vault.name} pays many creators from one account, so a claim shows who paid, not for which token.` : ""} A transfer shows
             that value moved between two addresses. It does not show who controls them.
           </p>
         </div>

@@ -14,6 +14,7 @@ import { IconExternal } from "../icons";
 import { assetSymbol, nameOf, orbTx, solscanTx } from "../roots/naming";
 import type { Meta } from "../roots/useRoots";
 import { deriveTreasury, type BurnRow, type ClaimRow } from "@/lib/treasury/derive";
+import { claimSource, type ClaimSource } from "@/lib/treasury/source";
 import styles from "./TxView.module.css";
 
 const ZERO = BigInt(0);
@@ -94,7 +95,7 @@ function Party({ address, meta, role }: { address: string | null; meta: Meta; ro
 
 const TONES = ["ink", "mid"] as const;
 
-function InTreasury({ context, symbol, sourceName }: { context: TreasuryContext; symbol: string; sourceName?: string }) {
+function InTreasury({ context, symbol, source }: { context: TreasuryContext; symbol: string; source: ClaimSource | null }) {
   const { project } = context;
   const treasury = project.treasury!;
   const roles = new Map((project.wallets ?? []).map((w) => [w.address, w.role]));
@@ -121,7 +122,7 @@ function InTreasury({ context, symbol, sourceName }: { context: TreasuryContext;
       <section className={`page ${styles.context}`} aria-label={`This transaction in the ${project.name} treasury`}>
         <div className={styles.contextText}>
           <p className={styles.contextLead}>
-            A claim by the {project.name} {role(treasury.income)}: <span className="num">{sol(c.claimed)}</span> SOL arrived from {sourceName ? `its ${sourceName}` : "an account that a program controls"}
+            A claim by the {project.name} {role(treasury.income)}: <span className="num">{sol(c.claimed)}</span> SOL arrived from {source ? `${source.program ? "its" : "the"} ${source.name}` : "an account that a program controls"}
             {c.sent && Object.keys(c.sent).length + (c.sentElsewhere > ZERO ? 1 : 0) > 0 ? ", and part of it was sent on in the same transaction." : ". Nothing was sent on in the same transaction."}
           </p>
           <p className="t-label">One claim can differ from the split the project states. The treasury page compares the whole period.</p>
@@ -375,7 +376,7 @@ export function TxView({ sig }: { sig: string }) {
             <InTreasury
               context={context}
               symbol={context.project.symbol}
-              sourceName={context.claim?.sources.length === 1 && meta.labels[context.claim.sources[0]]?.derived?.wallet === context.project.treasury!.income ? meta.labels[context.claim.sources[0]].name : undefined}
+              source={claimSource(context.claim?.sources ?? [], meta.labels, context.project.treasury!.income)}
             />
           )}
 
