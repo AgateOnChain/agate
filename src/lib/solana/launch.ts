@@ -87,7 +87,7 @@ async function findBlock(mint: string, curve: string, source: LaunchSource, limi
   const block = firstBlock(rows.reverse());
   const succeeded = block.filter((r) => !r.failed);
   const wanted = succeeded.slice(0, limits.txs);
-  const txs = await mapLimit(wanted, 3, (r) => source.tx(r.signature));
+  const txs = await mapLimit(wanted, 6, (r) => source.tx(r.signature));
   const read = readLaunchBlock(txs, mint, curve);
   if (!read) return { ...none, status: "no-creation" };
   // Only a block that also touched an exchange can have filled a pool, so only then is it worth asking who the receivers are.

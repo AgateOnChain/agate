@@ -36,7 +36,7 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **SOL can move without a transfer instruction.** Programs debit their own accounts directly. Agate reports the difference between what the instructions explain and the recorded balance change as "program-settled", and names a counterparty only when exactly one other party changed by the opposite amount.
 
-**Provider order.** Helius when a key is set, then a custom RPC URL, then two public endpoints. The public endpoints make the site usable before a key exists; they are slow and limited to roughly 40 calls of one method per 10 seconds, so requests are queued and spaced.
+**Provider order.** Helius when a key is set, then a custom RPC URL, then two public endpoints. The public endpoints make the site usable before a key exists; they are slow and allow 40 calls of one method and 100 of all in ten seconds. Agate counts what it sends and starts calls together until a limit is near. Spacing them evenly, as it did at first, made a page with 30 calls wait eight seconds for no reason. Solana's endpoint is many machines that each count for themselves, so a call that one of them refuses is sent again after a moment instead of resting the whole endpoint.
 
 **Finding: one public endpoint keeps only about a day and a half of history.** It answers older lookups with "not found", which is indistinguishable from "never existed". Requests that need complete history therefore go only to providers whose first available block is 0, asked with `getFirstAvailableBlock`. This rule has not been exercised with a keyed provider yet.
 

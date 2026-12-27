@@ -390,7 +390,7 @@ export function limits() {
     maxPageSize: keyed ? 80 : 30,
     /** Token accounts whose own history is read in addition to the wallet's. */
     tokenAccountScan: keyed ? 8 : 3,
-    txConcurrency: keyed ? 8 : 4,
+    txConcurrency: keyed ? 8 : 10,
   };
 }
 

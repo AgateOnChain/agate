@@ -71,7 +71,7 @@ export async function getOrigins(addresses: string[], opts: { signal?: AbortSign
     tx: (sig) => getTx(sig, opts),
   };
   let refusal: RpcError | null = null;
-  const found = await mapLimit(addresses, 3, async (address) => {
+  const found = await mapLimit(addresses, 5, async (address) => {
     const kept = origins.get(address);
     if (kept) return kept.value;
     try {

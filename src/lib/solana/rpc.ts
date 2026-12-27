@@ -29,18 +29,35 @@ export class RpcError extends Error {
 
 const PROVIDER_FAILED = "The Solana RPC provider could not answer this request. Try again in a moment.";
 
+/** How many calls may start within a stretch of time: of one method, and of all together. */
+interface Pace {
+  ms: number;
+  method: number;
+  all: number;
+}
+
+/** Solana allows an address 40 calls of one method and 100 of all in ten seconds. A little is left for a call that is sent again. */
+const PUBLIC: Pace[] = [
+  { ms: 1000, method: 10, all: 20 },
+  { ms: 10_000, method: 36, all: 90 },
+];
+/** What the free plan of a provider with a key usually allows. */
+const KEYED: Pace[] = [{ ms: 1000, method: 10, all: 10 }];
+
 interface Provider {
   name: string;
   url: string;
   keyed: boolean;
   /** Whether it hands out all accounts of a token, so the largest can be found among them. */
   scans: boolean;
-  /** Minimum gap between requests in ms. */
-  gapMs: number;
+  paces: Pace[];
   maxConcurrent: number;
+  /** How often a refused call is sent again before the provider rests. */
+  again: number;
   // runtime state
   active: number;
-  nextSlot: number;
+  /** When recent calls were sent or will be, oldest first. */
+  sent: { at: number; method: string }[];
   coolUntil: number;
   queue: Array<() => void>;
   /** The oldest block this provider still serves, as it reports it. null until it has answered. */
@@ -56,11 +73,11 @@ function makeProvider(name: string, url: string, keyed: boolean, scans = false):
     url,
     keyed,
     scans,
-    // The public endpoints allow roughly 40 calls of one method per 10 seconds.
-    gapMs: keyed ? 25 : 260,
-    maxConcurrent: keyed ? 8 : 4,
+    paces: keyed ? KEYED : PUBLIC,
+    maxConcurrent: 10,
+    again: keyed ? 0 : 2,
     active: 0,
-    nextSlot: 0,
+    sent: [],
     coolUntil: 0,
     queue: [],
     floor: null,
@@ -97,15 +114,30 @@ export function hasKeyedProvider(): boolean {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function acquire(p: Provider): Promise<void> {
+/** The earliest moment at which one more call of a method keeps every pace of a provider. */
+function opening(p: Provider, method: string, now: number): number {
+  let at = now;
+  for (const pace of p.paces) {
+    const same = p.sent.filter((c) => c.method === method);
+    for (const [calls, most] of [[p.sent, pace.all], [same, pace.method]] as const) {
+      if (calls.length >= most) at = Math.max(at, calls[calls.length - most].at + pace.ms);
+    }
+  }
+  return at;
+}
+
+async function acquire(p: Provider, method: string): Promise<void> {
   if (p.active >= p.maxConcurrent) {
     await new Promise<void>((resolve) => p.queue.push(resolve));
   }
   p.active += 1;
   const now = Date.now();
-  const wait = Math.max(0, p.nextSlot - now);
-  p.nextSlot = Math.max(now, p.nextSlot) + p.gapMs;
-  if (wait > 0) await sleep(wait);
+  const longest = Math.max(...p.paces.map((pace) => pace.ms));
+  p.sent = p.sent.filter((c) => c.at > now - longest);
+  const at = opening(p, method, now);
+  p.sent.push({ at, method });
+  p.sent.sort((a, b) => a.at - b.at);
+  if (at > now) await sleep(at - now);
 }
 
 function release(p: Provider) {
@@ -156,7 +188,7 @@ function isRateLimit(status: number, body?: JsonRpcResponse<unknown>): boolean {
 }
 
 async function callOnce<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal): Promise<T> {
-  await acquire(p);
+  await acquire(p, method);
   try {
     const res = await fetch(p.url, {
       method: "POST",
@@ -172,7 +204,7 @@ async function callOnce<T>(p: Provider, method: string, params: unknown[], signa
       body = undefined;
     }
     if (isRateLimit(res.status, body)) {
-      throw new RpcError("PROVIDER_LIMIT", "The RPC provider is rate limiting this request. Try again in a moment.", 5, `${p.name} is rate limiting ${method}`);
+      throw new RpcError("PROVIDER_LIMIT", "The RPC provider is rate limiting this request. Try again in a moment.", res.status === 403 ? undefined : 5, `${p.name} is rate limiting ${method}`);
     }
     if (!res.ok || !body) {
       throw new RpcError("PROVIDER_ERROR", PROVIDER_FAILED, undefined, `${p.name} answered ${res.status} for ${method}`);
@@ -185,6 +217,21 @@ async function callOnce<T>(p: Provider, method: string, params: unknown[], signa
     return body.result as T;
   } finally {
     release(p);
+  }
+}
+
+/**
+ * A public endpoint is many machines, and each counts for itself. One may refuse a call while the endpoint as a
+ * whole is well within its limits, so the call is sent again and usually meets another machine.
+ */
+async function call<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal): Promise<T> {
+  for (let left = p.again; ; left--) {
+    try {
+      return await callOnce<T>(p, method, params, signal);
+    } catch (err) {
+      if (left <= 0 || !(err instanceof RpcError) || err.code !== "PROVIDER_LIMIT" || !err.retryAfter) throw err;
+      await sleep(250);
+    }
   }
 }
 
@@ -235,9 +282,10 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
   const signal = opts.signal ? AbortSignal.any([opts.signal, deadline]) : deadline;
 
   // Keyed providers first. Among the rest, whichever is free soonest, so load spreads.
+  const now = Date.now();
   let list = providers()
     .filter((p) => p.keyed || !opts.keyedOnly)
-    .sort((a, b) => Number(b.keyed) - Number(a.keyed) || a.nextSlot - b.nextSlot);
+    .sort((a, b) => Number(b.keyed) - Number(a.keyed) || opening(a, method, now) - opening(b, method, now));
   if (list.length === 0) throw new RpcError("PROVIDER_ERROR", "No Solana RPC provider is configured.");
 
   if (opts.fullHistory) {
@@ -265,7 +313,7 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
         await sleep(Math.min(p.coolUntil - now, 1500));
       }
       try {
-        const result = await callOnce<T>(p, method, params, signal);
+        const result = await call<T>(p, method, params, signal);
         if (result === null && opts.retryNull) {
           saidNull.add(p);
           continue;
@@ -372,7 +420,7 @@ async function scanAccounts(mint: string, program: string): Promise<LargestAccou
   if (!p) throw new RpcError("PROVIDER_ERROR", "No configured Solana RPC provider lists the accounts of a token.");
   const filters = [...(program === TOKEN_PROGRAM ? [{ dataSize: TOKEN_ACCOUNT_SIZE }] : []), { memcmp: { offset: 0, bytes: mint } }];
   const signal = AbortSignal.timeout(SCAN_TIMEOUT);
-  await acquire(p);
+  await acquire(p, "getProgramAccounts");
   try {
     const res = await fetch(p.url, {
       method: "POST",

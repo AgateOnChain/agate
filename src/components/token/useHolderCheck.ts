@@ -20,9 +20,11 @@ export interface HolderCheckState {
 }
 
 const NOBODY: Holding[] = [];
+/** How many questions run at the same time. */
+const LANES = 2;
 
 /**
- * Looks at a token's largest wallets one small question after the other, so the first answers show while the
+ * Looks at a token's largest wallets in small questions, two at a time, so the first answers show while the
  * rest are still being read. What cannot be read stays unread, and the check says how many that are.
  */
 export function useHolderCheck(conc: Concentration | null, launch: LaunchState): HolderCheckState {
@@ -40,16 +42,22 @@ export function useHolderCheck(conc: Concentration | null, launch: LaunchState):
     const [, list] = round.split(":");
     void (async () => {
       const addresses = list ? list.split(",") : [];
-      for (let i = 0; i < addresses.length; i += ORIGINS_MAX) {
-        try {
-          const { origins } = await getJson<OriginsResponse>(`/api/origins?of=${addresses.slice(i, i + ORIGINS_MAX).join(",")}`, stop.signal);
-          if (stop.signal.aborted) return;
-          setRead((prev) => ({ origins: { ...prev.origins, ...origins }, at: Date.now() / 1000 }));
-        } catch {
-          // These wallets stay unread. The next question is about others.
-          if (stop.signal.aborted) return;
+      let next = 0;
+      const lane = async () => {
+        while (next < addresses.length) {
+          const some = addresses.slice(next, (next += ORIGINS_MAX));
+          try {
+            const { origins } = await getJson<OriginsResponse>(`/api/origins?of=${some.join(",")}`, stop.signal);
+            if (stop.signal.aborted) return;
+            setRead((prev) => ({ origins: { ...prev.origins, ...origins }, at: Date.now() / 1000 }));
+          } catch {
+            // These wallets stay unread. The next question is about others.
+            if (stop.signal.aborted) return;
+          }
         }
-      }
+      };
+      await Promise.all(Array.from({ length: LANES }, lane));
+      if (stop.signal.aborted) return;
       if (list) setFinished(round);
     })();
     return () => stop.abort();

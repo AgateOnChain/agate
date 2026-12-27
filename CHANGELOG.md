@@ -8,6 +8,10 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 - A demo page with a short recording: a token, its transfers and who holds it.
 
+### Changed
+
+- Lookups are about three times as fast without a key. Agate starts its calls to Solana together until a limit is near, instead of one every quarter of a second.
+
 ## 26 December 2026
 
 ### Changed

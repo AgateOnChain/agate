@@ -306,3 +306,63 @@ describe("mapLimit", () => {
     expect(most).toBe(2);
   });
 });
+
+describe("the pace of the public endpoints", () => {
+  const SOLANA = "https://api.mainnet-beta.solana.com";
+  let started: { at: number; method: string }[];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubEnv("HELIUS_API_KEY", "");
+    vi.stubEnv("SOLANA_RPC_URL", "");
+    vi.stubEnv("AGATE_DISABLE_PUBLIC_RPC", "");
+    started = [];
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** Only Solana's own endpoint answers, as it does for everything that needs the whole history. */
+  const answering = (refuse: (n: number) => boolean = () => false) => {
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const method = JSON.parse(String(init.body)).method as string;
+      if (url !== SOLANA) return new Response(JSON.stringify({ result: 1 }));
+      if (method === "getFirstAvailableBlock") return new Response(JSON.stringify({ result: 0 }));
+      started.push({ at: Date.now(), method });
+      return refuse(started.length) ? new Response("{}", { status: 429 }) : new Response(JSON.stringify({ result: "ok" }));
+    });
+  };
+  const most = (ms: number, method?: string) => {
+    const at = started.filter((c) => !method || c.method === method).map((c) => c.at);
+    return Math.max(...at.map((t) => at.filter((x) => x >= t && x < t + ms).length));
+  };
+
+  it("sends the first calls together instead of one after the other", async () => {
+    answering();
+    const { rpc } = await load();
+    const all = Promise.all(Array.from({ length: 10 }, (_, i) => rpc("getTransaction", [i], { fullHistory: true })));
+    await vi.advanceTimersByTimeAsync(50);
+    expect(started).toHaveLength(10);
+    await all;
+  });
+
+  it("never asks for more than Solana allows, however many calls wait", async () => {
+    answering();
+    const { rpc } = await load();
+    const ask = (method: string, n: number) => Array.from({ length: n }, (_, i) => rpc(method, [i], { fullHistory: true, timeout: 120_000 }));
+    const all = Promise.all([...ask("getTransaction", 90), ...ask("getSignaturesForAddress", 60), ...ask("getAccountInfo", 40)]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await all;
+    expect(started).toHaveLength(190);
+    expect(most(10_000)).toBeLessThanOrEqual(100);
+    for (const method of ["getTransaction", "getSignaturesForAddress", "getAccountInfo"]) expect(most(10_000, method)).toBeLessThanOrEqual(40);
+  });
+
+  it("sends a call again that one machine of the endpoint refused", async () => {
+    answering((n) => n === 1);
+    const { rpc } = await load();
+    const one = rpc("getTransaction", ["sig"], { fullHistory: true });
+    await vi.advanceTimersByTimeAsync(400);
+    await expect(one).resolves.toBe("ok");
+    expect(started).toHaveLength(2);
+  });
+});
