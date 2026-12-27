@@ -1,15 +1,37 @@
 {
-  "readOn": "2026-12-25",
-  "at": "4098c9e",
-  "total": 120,
-  "tests": 851,
+  "readOn": "2026-12-27",
+  "at": "d13acc6",
+  "total": 125,
+  "tests": 876,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
     "2026-12-24": 33,
-    "2026-12-25": 27
+    "2026-12-25": 28,
+    "2026-12-26": 1,
+    "2026-12-27": 3
   },
   "latest": [
+    {
+      "hash": "d13acc6",
+      "title": "Support more launchpads and label their shared accounts",
+      "at": "2026-12-27T01:19:29+01:00"
+    },
+    {
+      "hash": "6894e98",
+      "title": "Speed up lookups by running Solana calls in parallel",
+      "at": "2026-12-27T01:19:12+01:00"
+    },
+    {
+      "hash": "ad5880f",
+      "title": "Add a demo page with a short recording",
+      "at": "2026-12-27T01:19:05+01:00"
+    },
+    {
+      "hash": "94dbb19",
+      "title": "Link to the site at useagate.com",
+      "at": "2026-12-26T01:50:00+01:00"
+    },
     {
       "hash": "4098c9e",
       "title": "Read the accounts of a large token with a sixteenth of the computing",
@@ -19,26 +41,6 @@
       "hash": "11ab495",
       "title": "Let the partner's host make its own key and keep it",
       "at": "2026-12-25T23:23:09+01:00"
-    },
-    {
-      "hash": "c8278c7",
-      "title": "Put the promise, the search, the game and wallets in the first screen",
-      "at": "2026-12-25T23:23:07+01:00"
-    },
-    {
-      "hash": "6608a5e",
-      "title": "Run the partner as a function and say when Agate runs both halves",
-      "at": "2026-12-25T23:23:05+01:00"
-    },
-    {
-      "hash": "126b1a2",
-      "title": "Show the game and wallet tracking first on the home page",
-      "at": "2026-12-25T23:23:03+01:00"
-    },
-    {
-      "hash": "381ed4b",
-      "title": "Add rounds of 48 hours with a prize to the game",
-      "at": "2026-12-25T22:23:08+01:00"
     }
   ]
 }
