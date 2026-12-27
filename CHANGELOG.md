@@ -2,6 +2,18 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 27 December 2026
+
+### Added
+
+- A demo page with a short recording: a token, its transfers and who holds it.
+
+## 26 December 2026
+
+### Changed
+
+- The site has its own address, useagate.com. The old one still opens.
+
 ## 25 December 2026
 
 ### Added
