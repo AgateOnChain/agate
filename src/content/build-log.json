@@ -1,7 +1,7 @@
 {
   "readOn": "2026-12-28",
-  "at": "0d47dfc",
-  "total": 129,
+  "at": "b96b2fd",
+  "total": 131,
   "tests": 881,
   "days": {
     "2026-12-22": 15,
@@ -10,9 +10,14 @@
     "2026-12-25": 28,
     "2026-12-26": 1,
     "2026-12-27": 4,
-    "2026-12-28": 3
+    "2026-12-28": 5
   },
   "latest": [
+    {
+      "hash": "b96b2fd",
+      "title": "Take out a wrong contract address",
+      "at": "2026-12-28T16:06:10+01:00"
+    },
     {
       "hash": "0d47dfc",
       "title": "Publish the contract address of $AGATE",
@@ -37,11 +42,6 @@
       "hash": "ad5880f",
       "title": "Add a demo page with a short recording",
       "at": "2026-12-27T01:19:05+01:00"
-    },
-    {
-      "hash": "94dbb19",
-      "title": "Link to the site at useagate.com",
-      "at": "2026-12-26T01:50:00+01:00"
     }
   ]
 }
