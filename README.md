@@ -7,13 +7,8 @@ A Solana explorer that shows who holds a token, who just traded it and where val
   <a href="https://useagate.com"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
   <img alt="Network: Solana mainnet" src="https://img.shields.io/badge/network-Solana%20mainnet-8a573b?style=flat-square&labelColor=2a2421">
   <img alt="Access: read-only" src="https://img.shields.io/badge/access-read--only-8a573b?style=flat-square&labelColor=2a2421">
-  <a href="https://useagate.com/treasury"><img alt="$AGATE contract address: 5x3SpRd6puHM6KAixXfdTFbdsqysk8xESi1kdX3hbond" src="https://img.shields.io/badge/%24AGATE-5x3S%E2%80%A6bond-8a573b?style=flat-square&labelColor=2a2421"></a>
+  <a href="https://useagate.com/treasury"><img alt="$AGATE: the contract address is published on useagate.com" src="https://img.shields.io/badge/%24AGATE-see%20useagate.com-8a573b?style=flat-square&labelColor=2a2421"></a>
   <a href="https://x.com/AgateOnChain"><img alt="@AgateOnChain on X" src="https://img.shields.io/badge/X-%40AgateOnChain-8a573b?style=flat-square&labelColor=2a2421"></a>
-</p>
-
-<p align="center">
-  $AGATE contract address<br>
-  <code>5x3SpRd6puHM6KAixXfdTFbdsqysk8xESi1kdX3hbond</code>
 </p>
 
 <p align="center">
@@ -30,7 +25,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
   <img src="docs/images/private.jpg" width="100%" alt="A section of the home page: Your searches say more than your wallet does. Below it a cut stone broken in two. The left half is shut and covered with encrypted bytes: Agate gets this half, it sees you, not the wallet. The right half shows the bands of the stone: a partner gets this half, it sees the wallet, not you.">
 </p>
 
-> **Status: early preview.** The live preview uses private lookups since 25 December 2026. Its partner runs on a second host and is, for now, run by Agate as well. The site [says](https://useagate.com/docs/private-lookups) what that protects from and what it does not. $AGATE launched on 28 December 2026. Its contract address is the one above, and the [site](https://useagate.com/treasury) shows the same one. The same name with another address does not come from this project.
+> **Status: early preview.** The live preview uses private lookups since 25 December 2026. Its partner runs on a second host and is, for now, run by Agate as well. The site [says](https://useagate.com/docs/private-lookups) what that protects from and what it does not. $AGATE does not exist yet, and whatever trades under that name today does not come from this project. The contract address will be published on the [site](https://useagate.com/treasury) first.
 
 ## No server knows it was you
 
@@ -60,7 +55,7 @@ Agate draws a token as a cut stone. The pools lie around the core, the largest h
 | See who holds a token and who just traded it | [Roots explorer](https://useagate.com/roots) |
 | Open one of the ten tokens trending this hour | [Projects](https://useagate.com/projects) |
 | Play a song on the stone and enter the ranking | [Play](https://useagate.com/play) |
-| See the contract address of $AGATE and what else is published | [Treasury](https://useagate.com/treasury) |
+| See what is published about $AGATE so far | [Treasury](https://useagate.com/treasury) |
 | Know what Agate sees of a lookup, and what it does not | [`docs/private-lookups.md`](docs/private-lookups.md) |
 | Know how a transaction becomes a line | [Methodology](https://useagate.com/docs/methodology) |
 | Know where the data comes from | [Data sources](https://useagate.com/docs/data-sources) |
@@ -121,7 +116,7 @@ The holder check is such a sum: the part of the largest wallets' tokens that sit
 
 The Play page is a game: hit the stone in time, play the melody, and it opens layer by layer. The ranking takes a name and nothing else. The server works out every score from the single hits, and nothing about a player touches a lookup.
 
-The treasury page belongs to Agate's own token. It shows the contract address of $AGATE. Once the fee wallets are published, it lists every fee claim, where each claim was sent and every burn, read from those wallets. Until then it says what is not decided yet.
+The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
 
 <p align="center">
   <img src="docs/images/home.jpg" width="49%" alt="Tiles on the home page: the game on its rough stone, a wallet with what came in and what went out, the 40 largest accounts of a token and a cut stone.">

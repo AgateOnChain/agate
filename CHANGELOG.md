@@ -6,7 +6,6 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
-- $AGATE is launched. The README and every page of the site that names the token show its contract address, `5x3SpRd6puHM6KAixXfdTFbdsqysk8xESi1kdX3hbond`.
 - One setting puts the contract address of $AGATE on every page that names it, before the fee wallets are published.
 
 ## 27 December 2026
