@@ -1,17 +1,23 @@
 {
-  "readOn": "2026-12-27",
-  "at": "d13acc6",
-  "total": 125,
-  "tests": 876,
+  "readOn": "2026-12-28",
+  "at": "9bbf633",
+  "total": 127,
+  "tests": 881,
   "days": {
     "2026-12-22": 15,
     "2026-12-23": 45,
     "2026-12-24": 33,
     "2026-12-25": 28,
     "2026-12-26": 1,
-    "2026-12-27": 3
+    "2026-12-27": 4,
+    "2026-12-28": 1
   },
   "latest": [
+    {
+      "hash": "9bbf633",
+      "title": "Show the contract address from one setting",
+      "at": "2026-12-28T12:30:43+01:00"
+    },
     {
       "hash": "d13acc6",
       "title": "Support more launchpads and label their shared accounts",
@@ -36,11 +42,6 @@
       "hash": "4098c9e",
       "title": "Read the accounts of a large token with a sixteenth of the computing",
       "at": "2026-12-25T23:23:11+01:00"
-    },
-    {
-      "hash": "11ab495",
-      "title": "Let the partner's host make its own key and keep it",
-      "at": "2026-12-25T23:23:09+01:00"
     }
   ]
 }
