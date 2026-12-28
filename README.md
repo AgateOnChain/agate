@@ -7,7 +7,7 @@ A Solana explorer that shows who holds a token, who just traded it and where val
   <a href="https://useagate.com"><img alt="Live preview" src="https://img.shields.io/badge/live-preview-8a573b?style=flat-square&labelColor=2a2421"></a>
   <img alt="Network: Solana mainnet" src="https://img.shields.io/badge/network-Solana%20mainnet-8a573b?style=flat-square&labelColor=2a2421">
   <img alt="Access: read-only" src="https://img.shields.io/badge/access-read--only-8a573b?style=flat-square&labelColor=2a2421">
-  <img alt="$AGATE: not launched" src="https://img.shields.io/badge/%24AGATE-not%20launched-6b655f?style=flat-square&labelColor=2a2421">
+  <a href="https://useagate.com/treasury"><img alt="$AGATE: the contract address is published on useagate.com" src="https://img.shields.io/badge/%24AGATE-see%20useagate.com-8a573b?style=flat-square&labelColor=2a2421"></a>
   <a href="https://x.com/AgateOnChain"><img alt="@AgateOnChain on X" src="https://img.shields.io/badge/X-%40AgateOnChain-8a573b?style=flat-square&labelColor=2a2421"></a>
 </p>
 

@@ -1,12 +1,16 @@
+import { isSolanaAddress } from "@/lib/solana/validate";
 import type { DocumentedWallet, Project } from "./projects";
 
 /**
  * Agate's own token.
  *
- * It does not exist yet. While `launch` is null, the treasury page and the home page
- * show a plain "not launched" state and no figures at all: nothing here is invented.
+ * It launches in two steps, so that its address is on the site within minutes and nothing is filled in by guess.
  *
- * After launch, fill in `launch`. Nothing else has to change. The treasury page then reads its wallets, and
+ *   1. The token exists: build the site with `NEXT_PUBLIC_AGATE_MINT`. Every page then shows the address.
+ *   2. The wallets are published and checked: fill in `launch`, which carries the address from then on.
+ *
+ * Before the first step the pages show a plain "not launched" state, and before the second no figures at all.
+ * Nothing else has to change. The treasury page then reads its wallets, and
  * `AGATE_RECORD=agate npm run test:live -- record-treasury` makes the reading the home page shows.
  * The reader does not depend on where the token launched: it needs the mint and the published wallets.
  */
@@ -41,7 +45,7 @@ export const AGATE_TOKEN: {
   summary: string;
   /** Null while the split is undecided. The pages then say so and draw no shares. */
   plannedSplit: PlannedSplit | null;
-  /** Null until the token exists. */
+  /** Null until the token exists and its wallets are published. */
   launch: Launch | null;
 } = {
   slug: "agate",
@@ -52,7 +56,20 @@ export const AGATE_TOKEN: {
   launch: null,
 };
 
-/** Agate's own token with its wallets and policy, once it exists. */
+/** The address a build was given. A wrong one stops the build: no page is better than a false address. */
+export function mintFrom(setting: string | undefined): string | null {
+  const mint = setting?.trim();
+  if (!mint) return null;
+  if (!isSolanaAddress(mint)) throw new Error("NEXT_PUBLIC_AGATE_MINT is not a Solana address.");
+  return mint;
+}
+
+const BUILT_WITH = mintFrom(process.env.NEXT_PUBLIC_AGATE_MINT);
+
+/** The mint address of Agate's own token, or null until it exists. */
+export const agateMint = (): string | null => AGATE_TOKEN.launch?.mint ?? BUILT_WITH;
+
+/** Agate's own token with its wallets and policy, once they are published. */
 export function ownProject(): Project | null {
   const launch = AGATE_TOKEN.launch;
   if (!launch) return null;

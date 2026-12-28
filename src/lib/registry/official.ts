@@ -1,5 +1,5 @@
 import { rootsHref } from "@/lib/look";
-import { AGATE_TOKEN } from "./agate";
+import { agateMint } from "./agate";
 
 /**
  * The accounts and the address that speak for Agate.
@@ -34,7 +34,7 @@ export interface OfficialPlace {
 
 export function officialPlaces(
   accounts: Accounts = AGATE_ACCOUNTS,
-  mint: string | null = AGATE_TOKEN.launch?.mint ?? null,
+  mint: string | null = agateMint(),
 ): Record<"github" | "x" | "contract", OfficialPlace> {
   const { owner, repository } = accounts.github;
   const { handle } = accounts.x;

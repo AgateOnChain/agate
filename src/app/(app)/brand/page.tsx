@@ -8,7 +8,7 @@ import sheet from "@/components/Sheet.module.css";
 import { BRAND_COLOURS } from "@/lib/agate/palette";
 import { emblemPaths } from "@/lib/agate/shape";
 import { WORDMARK } from "@/lib/agate/wordmark";
-import { AGATE_TOKEN } from "@/lib/registry/agate";
+import { AGATE_TOKEN, agateMint } from "@/lib/registry/agate";
 // Imported and not named by address: the address then changes with the picture, so no cache can show an old one.
 import avatar from "../../../../public/brand/agate-avatar-1024.png";
 import banner from "../../../../public/brand/agate-banner-1500x500.png";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 const symbol = `$${AGATE_TOKEN.symbol}`;
-const launched = AGATE_TOKEN.launch !== null;
+const launched = agateMint() !== null;
 
 // The logo's own measures, in the units of the emblem's square. The clear-space drawing is made from them.
 const UNIT = 100;

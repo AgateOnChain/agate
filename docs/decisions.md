@@ -14,7 +14,7 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **Finding: a long history is no sign of a good wallet.** The first version took wallets with 1,000 transactions or more for established ones and gave a token 100%. Its largest wallets were trading the token around the clock, a thousand times within a few hours each. That is how the bot sign came about.
 
-**The treasury page belongs to Agate's own token.** It shows a pre-launch state with no figures until the token exists. Supply that was burned or locked is accounted for there and nowhere else. `src/lib/registry/agate.ts` is the one place to fill in after launch.
+**The treasury page belongs to Agate's own token.** It shows a pre-launch state with no figures until the token exists. Supply that was burned or locked is accounted for there and nowhere else. The launch has two steps: `NEXT_PUBLIC_AGATE_MINT` puts the address on every page at once, and `src/lib/registry/agate.ts` is the one place to fill in once the wallets are published. Between the two the page names the address and still shows no figures.
 
 **The fee split is not decided.** `plannedSplit` is `null` and the pages say "Not decided". No share is written down before there is one.
 

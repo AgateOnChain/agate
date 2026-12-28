@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Address } from "@/components/Address";
 import { CutStone } from "@/components/agate/CutStone";
 import { Building, BUILDING_SINCE, COMMITS, WeekBars } from "@/components/home/Building";
 import { OfficialTiles } from "@/components/home/OfficialTiles";
@@ -19,7 +20,7 @@ import { ROOTS_ILLUSTRATION } from "@/lib/home/illustration";
 import { readingFrom } from "@/lib/home/recorded";
 import { TRENDING_LIMIT } from "@/lib/market/trending";
 import { OPEN_LOOKUPS } from "@/lib/private/mode";
-import { AGATE_TOKEN } from "@/lib/registry/agate";
+import { AGATE_TOKEN, agateMint } from "@/lib/registry/agate";
 import styles from "./page.module.css";
 
 /** The three things a network answers, in the order a reader asks them. */
@@ -72,6 +73,7 @@ export default function Home() {
   // Agate's own wallets, once its token exists. Until then the page explains with an illustration and shows no figures.
   const own = OWN_RECORDING ? readingFrom(OWN_RECORDING) : null;
   const symbol = AGATE_TOKEN.symbol;
+  const mint = agateMint();
 
   return (
     <>
@@ -97,6 +99,12 @@ export default function Home() {
                 : "See where a wallet's value went, or who holds a token. One server knows you asked, another one knows what for."}
             </p>
             <SearchBox variant="hero" />
+            {mint && (
+              <div className={styles.contract}>
+                <span>${symbol} contract address</span>
+                <Address value={mint} full noun="contract address" />
+              </div>
+            )}
           </div>
         </header>
 
@@ -273,7 +281,8 @@ export default function Home() {
             can recount.
           </h2>
           <p className={tiles.note}>
-            ${symbol} has not launched. When it has, every fee claim, where it was sent and every burn is listed with its transaction.
+            {mint ? `$${symbol} has launched. Once its fee wallets are published, every` : `$${symbol} has not launched. When it has, every`} fee claim, where it was sent and every burn is listed with its
+            transaction.
           </p>
         </header>
         <div className={styles.treasury}>

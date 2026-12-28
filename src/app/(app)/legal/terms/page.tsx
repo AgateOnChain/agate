@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DraftNotice, OpenPoints, Updated } from "@/components/legal/Draft";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
-import { AGATE_TOKEN } from "@/lib/registry/agate";
+import { AGATE_TOKEN, agateMint } from "@/lib/registry/agate";
 import { OPEN_LEGAL_POINTS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ const CONTENTS: [string, string][] = [
 ];
 
 const symbol = `$${AGATE_TOKEN.symbol}`;
-const launched = AGATE_TOKEN.launch !== null;
+const launched = agateMint() !== null;
 
 export default function Page() {
   return (

@@ -35,6 +35,18 @@
   color: var(--fg-2);
 }
 
+/* From the launch on, right where a visitor arrives. */
+.contract {
+  margin-top: 16px;
+  font-size: var(--size-support);
+  line-height: 1.5;
+}
+
+.contract > span:first-child {
+  display: block;
+  color: var(--fg-3);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

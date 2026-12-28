@@ -2,6 +2,12 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 28 December 2026
+
+### Added
+
+- One setting puts the contract address of $AGATE on every page that names it, before the fee wallets are published.
+
 ## 27 December 2026
 
 ### Added

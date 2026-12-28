@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
-import { AGATE_TOKEN } from "@/lib/registry/agate";
+import { AGATE_TOKEN, agateMint } from "@/lib/registry/agate";
 import { officialPlaces } from "@/lib/registry/official";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const symbol = `$${AGATE_TOKEN.symbol}`;
-const launched = AGATE_TOKEN.launch !== null;
+const launched = agateMint() !== null;
 const { x } = officialPlaces();
 
 const GROUPS: { id: string; title: string; items: { q: string; a: ReactNode }[] }[] = [
