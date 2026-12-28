@@ -55,3 +55,7 @@ jobs:
 
       - name: Bundle of the partner
         run: npm run partner:build
+
+      # Built from an entry of its own, so the bundle above says nothing about this one.
+      - name: Bundle of the partner as a function
+        run: npm run partner:edge

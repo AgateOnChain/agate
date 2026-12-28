@@ -6,7 +6,7 @@
 
 ## How it was checked
 
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`
+- [ ] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run partner:build` and `npm run partner:edge`
 - [ ] Looked at the changed pages on a narrow and a wide screen, with the keyboard alone and with reduced motion
 
 ## Rules

@@ -56,7 +56,7 @@ Only `NEXT_PUBLIC_PARTNER_KEY`, `NEXT_PUBLIC_OPEN_LOOKUPS` and `NEXT_PUBLIC_AGAT
 - `tests/private.test.ts` sends lookups the whole way from the browser's code to the partner's and writes down what each side gets to see.
 - `npm run test:live` checks the built-in names against the chain and is not part of the default run.
 
-On GitHub, [`checks.yml`](../.github/workflows/checks.yml) runs the type check, the lint, the tests and a production build on every push to `main` and on every pull request. None of them needs a key.
+On GitHub, [`checks.yml`](../.github/workflows/checks.yml) runs the type check, the lint, the tests, a production build and both bundles of the partner on every push to `main` and on every pull request. None of them needs a key.
 
 ## The build log
 

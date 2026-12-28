@@ -14,13 +14,15 @@ Never post a seed phrase, a private key or an API key anywhere. Agate never need
 
 ## Before a pull request
 
-[docs/development.md](docs/development.md) covers the setup. Run the four checks that also run on GitHub:
+[docs/development.md](docs/development.md) covers the setup. Run the checks that also run on GitHub:
 
 ```bash
 npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run partner:build
+npm run partner:edge
 ```
 
 If a page changed, look at it on a narrow and a wide screen, with the keyboard alone and with reduced motion.

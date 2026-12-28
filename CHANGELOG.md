@@ -7,6 +7,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 ### Added
 
 - One setting puts the contract address of $AGATE on every page that names it, before the fee wallets are published.
+- The checks on GitHub also build the partner as a function, the form that hosts such as Supabase run. The README, the contribution guide and the pull request form list every check.
 
 ## 27 December 2026
 

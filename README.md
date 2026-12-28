@@ -170,6 +170,8 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run partner:build
+npm run partner:edge
 ```
 
 ## Contributing and support
