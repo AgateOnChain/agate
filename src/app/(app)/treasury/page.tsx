@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const SHOWS: { term: string; text: string }[] = [
   { term: "Claims and their split", text: "Every claim of creator fees, and where it was sent in the same transaction, wallet by wallet." },
   { term: "Buybacks and burns", text: `Every burn with what was bought and spent in the same transaction, and what is left of the ${symbol} supply.` },
-  { term: "Stated next to observed", text: "The split Agate has published, beside the numbers from the chain. Where the two differ, the page shows both." },
+  ...(AGATE_TOKEN.plannedSplit ? [{ term: "Stated next to observed", text: "The split Agate has published, beside the numbers from the chain. Where the two differ, the page shows both." }] : []),
   { term: "What it leaves out", text: "Agate only reads. This page does not trade, run a bot, move funds or ask for a signature." },
 ];
 
@@ -107,7 +107,7 @@ export default function Page() {
         <h2 id="shows-title" className={styles.title}>
           {mint ? "What this page will show" : "What this page shows after launch"}
         </h2>
-        <dl className={styles.shows}>
+        <dl className={`${styles.shows} ${SHOWS.length === 3 ? styles.three : ""}`}>
           {SHOWS.map((s) => (
             <div key={s.term}>
               <dt>{s.term}</dt>

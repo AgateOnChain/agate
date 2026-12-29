@@ -116,7 +116,7 @@ The holder check is such a sum: the part of the largest wallets' tokens that sit
 
 The Play page is a game: hit the stone in time, play the melody, and it opens layer by layer. The ranking takes a name and nothing else. The server works out every score from the single hits, and nothing about a player touches a lookup.
 
-The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not decided yet.
+The treasury page belongs to Agate's own token. Once $AGATE exists, it lists every fee claim, where each claim was sent and every burn, read from the wallets Agate publishes. Until then it says what is not published yet.
 
 <p align="center">
   <img src="docs/images/home.jpg" width="49%" alt="Tiles on the home page: the game on its rough stone, a wallet with what came in and what went out, the 40 largest accounts of a token and a cut stone.">

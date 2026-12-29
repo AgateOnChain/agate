@@ -16,7 +16,7 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **The treasury page belongs to Agate's own token.** It shows a pre-launch state with no figures until the token exists. Supply that was burned or locked is accounted for there and nowhere else. The launch has two steps: `NEXT_PUBLIC_AGATE_MINT` puts the address on every page at once, and `src/lib/registry/agate.ts` is the one place to fill in once the wallets are published. Between the two the page names the address and still shows no figures.
 
-**The fee split is not decided.** `plannedSplit` is `null` and the pages say "Not decided". No share is written down before there is one.
+**No fee split is published.** `plannedSplit` is `null`, and the pages say that Agate does not publish how creator fees are split. They do not promise a split either.
 
 **No hand-picked list of projects.** Such a list draws attention away from the wallets and looks like a recommendation. Every token is opened the same way, by its address or from the trending list.
 

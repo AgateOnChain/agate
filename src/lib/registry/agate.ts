@@ -43,7 +43,7 @@ export const AGATE_TOKEN: {
   name: string;
   symbol: string;
   summary: string;
-  /** Null while the split is undecided. The pages then say so and draw no shares. */
+  /** Null while no split is published. The pages then say so and draw no shares. */
   plannedSplit: PlannedSplit | null;
   /** Null until the token exists and its wallets are published. */
   launch: Launch | null;
