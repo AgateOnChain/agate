@@ -1,6 +1,7 @@
 import "server-only";
 import { note } from "@/lib/server/log";
 import { isSolanaAddress } from "../solana/validate";
+import { marketAccess } from "./access";
 import { SourceLimitError } from "./budget";
 import type { CandlePlan } from "./candles";
 import type { PriceHistory } from "./price";
@@ -10,11 +11,12 @@ import { createMarketSource } from "./source";
 /**
  * The only requests Agate makes to a market data source. They run on the server,
  * carry nothing about the visitor, and need no key: GeckoTerminal's public
- * interface is free for a small number of calls per minute. `source.ts` counts
- * every call that leaves here and keeps this server under that number.
+ * interface is free for a small number of calls per minute. With a CoinGecko key
+ * the same questions go to CoinGecko, which serves the same data to that key.
+ * `source.ts` counts every call that leaves here and keeps this server under
+ * the number `access.ts` names for either way.
  */
 
-const BASE = "https://api.geckoterminal.com/api/v2/networks/solana";
 export const TRENDING_TIMEOUT_MS = 8000;
 /** A page of twenty pools is about 40 KB, a thousand candles about 100 KB. Anything near this is neither. */
 const MAX_BYTES = 2_000_000;
@@ -24,8 +26,9 @@ const MAX_BYTES = 2_000_000;
  * A 429 is the source asking for a pause. With `unknownIsNull`, a 404 is the answer "not known" (null).
  */
 async function request(pathAndQuery: string, label: string, fetcher: typeof fetch, timeoutMs: number, unknownIsNull = false): Promise<unknown> {
-  const res = await fetcher(`${BASE}/${pathAndQuery}`, {
-    headers: { accept: "application/json" },
+  const { base, headers } = marketAccess();
+  const res = await fetcher(`${base}/${pathAndQuery}`, {
+    headers: { accept: "application/json", ...headers },
     credentials: "omit",
     referrerPolicy: "no-referrer",
     cache: "no-store",
@@ -66,7 +69,10 @@ export async function fetchPoolCandles(pool: string, mint: string, plan: CandleP
 /** What went wrong stays in the server log. The visitor gets the reader's own sentence. */
 const logged = (err: unknown) => note("warn", "[market] geckoterminal:", err);
 
+const { callsPerMinute, priceCallsPerMinute } = marketAccess();
 const market = createMarketSource({
+  callsPerMinute,
+  priceCallsPerMinute,
   fetchPage: (page) => fetchTrendingPage(page),
   fetchPools: (mint) => fetchTokenPools(mint),
   fetchCandles: (pool, mint, plan) => fetchPoolCandles(pool, mint, plan),

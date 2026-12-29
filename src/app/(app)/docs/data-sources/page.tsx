@@ -4,9 +4,9 @@ import reading from "@/components/Reading.module.css";
 import sheet from "@/components/Sheet.module.css";
 import { LIVE } from "@/lib/graph/live";
 import { rootsHref } from "@/lib/look";
-import { MARKET_CALLS_PER_MINUTE } from "@/lib/market/budget";
+import { marketAccess } from "@/lib/market/access";
 import { CANDLE_PLANS } from "@/lib/market/candles";
-import { PRICE_CALLS_PER_MINUTE, PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
+import { PRICE_FRESH_MS, PRICE_KEEP_MS, PRICE_NONE_MS } from "@/lib/market/price";
 import { TRENDING_FRESH_MS, TRENDING_KEEP_MS } from "@/lib/market/reader";
 import { TRENDING_LIMIT, TRENDING_SOURCE } from "@/lib/market/trending";
 import { LOOKUPS_LABEL, OPEN_LOOKUPS } from "@/lib/private/mode";
@@ -54,6 +54,8 @@ function span(ms: number): string {
 }
 
 /** Who reads Solana for this copy of Agate, at the start of a sentence. */
+/** How this copy asks the market source, as it was set when the site was built. */
+const MARKET = marketAccess();
 const READER = OPEN_LOOKUPS ? "Agate's server" : "The partner";
 
 export default function Page() {
@@ -174,17 +176,19 @@ export default function Page() {
 
         <h3 id="market-limit">The source&apos;s limit</h3>
         <p>
-          Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. Agate&apos;s
-          server counts every request it sends there and stops at {MARKET_CALLS_PER_MINUTE} in any minute. A reading of the list takes one to three of them. A price history takes two the first time, one to learn the pool
-          and one for its candles, and one when the pool is already known. All price histories together never take more than {PRICE_CALLS_PER_MINUTE}.
+          {MARKET.keyed
+            ? "Agate asks with a key of its own, which only its servers hold. The limit then belongs to that key and is no longer shared with other senders on the same address. Agate's"
+            : "Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. Agate's"}{" "}
+          server counts every request it sends there and stops at {MARKET.callsPerMinute} in any minute. A reading of the list takes one to three of them. A price history takes two the first time, one to learn the pool
+          and one for its candles, and one when the pool is already known. All price histories together never take more than {MARKET.priceCallsPerMinute}.
         </p>
         <p>
           When the minute is used up, the price section says how many seconds are left and asks again by itself, up to three times. When the source answers that it is being asked too often, Agate asks it nothing for a
           minute.
         </p>
         <p>
-          The count is held by one server process. A host that runs several gives each its own count, so the source&apos;s limit can still be reached there, and the page then says that the source is busy. The source does
-          not recommend the keyless interface for a launched product, so a key for it is on the list of things to do before launch.
+          The count is held by one server process. A host that runs several gives each its own count, so the source&apos;s limit can still be reached there, and the page then says that the source is busy.
+          {MARKET.keyed ? null : " The source does not recommend the keyless interface for a launched product. A copy that is given a CoinGecko key asks with it instead."}
         </p>
 
         <h2 id="finality">Finalized only</h2>

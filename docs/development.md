@@ -20,6 +20,9 @@ Agate runs without any of these. The public Solana endpoints it then uses are sl
 | `HELIUS_API_KEY` | partner | Helius API key. Used first when set |
 | `SOLANA_RPC_URL` | partner | Any other Solana mainnet JSON-RPC URL |
 | `AGATE_DISABLE_PUBLIC_RPC` | partner | Set to `1` to stop falling back to public endpoints |
+| `COINGECKO_API_KEY` | both | A CoinGecko API key for prices and the trending list. Without one they are read from GeckoTerminal's keyless interface, at about five calls a minute |
+| `COINGECKO_API_PLAN` | both | `pro` for a key of a paid plan. A free key needs nothing here |
+| `COINGECKO_CALLS_PER_MINUTE` | both | What the key's plan allows in a minute. 30 when empty |
 | `AGATE_SITE_URL` | site | Public address of the site once it has its own domain |
 | `NEXT_PUBLIC_OPEN_LOOKUPS` | site | Set to `1` when building a copy without a partner, so that it answers lookups itself and [says so](private-lookups.md#a-copy-without-a-partner) |
 | `NEXT_PUBLIC_AGATE_MINT` | site | The mint address of $AGATE, once it exists. The pages show it from the next build on. A value that is no Solana address stops the build |

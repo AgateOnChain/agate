@@ -4,6 +4,10 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ## 29 December 2026
 
+### Added
+
+- Prices and the trending list can be read with a CoinGecko key. A copy without one shared about five calls a minute with every other sender on its host, so a busy hour ended in "wait" for everyone. The key stays on the servers.
+
 ### Fixed
 
 - The search takes a link copied from pump.fun, DEX Screener, GMGN, Birdeye or Jupiter and opens the token in it. Only links from explorers were read before.

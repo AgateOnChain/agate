@@ -21,6 +21,10 @@ export interface MarketSourceOptions {
   /** The source's answer for a pool's candles, priced for `mint`. Null when the source does not know the pool. */
   fetchCandles(poolAddress: string, mint: string, plan: CandlePlan): Promise<unknown>;
   now?: () => number;
+  /** Calls let out in any minute, for the list and the price histories together. Five without a key. */
+  callsPerMinute?: number;
+  /** How many of them price histories may take. Three without a key. */
+  priceCallsPerMinute?: number;
   /** Told what went wrong when a request fails, for the server's log. The visitor gets a sentence of Agate's own. */
   report?: (err: unknown) => void;
 }
@@ -34,7 +38,7 @@ export interface MarketSource {
 
 export function createMarketSource(opts: MarketSourceOptions): MarketSource {
   const now = opts.now ?? Date.now;
-  const budget = createCallBudget(MARKET_CALLS_PER_MINUTE, now);
+  const budget = createCallBudget(opts.callsPerMinute ?? MARKET_CALLS_PER_MINUTE, now);
 
   const readTrending = createTrendingReader({
     now,
@@ -57,6 +61,7 @@ export function createMarketSource(opts: MarketSourceOptions): MarketSource {
   const readPrice = createPriceReader({
     now,
     budget,
+    callsPerMinute: opts.priceCallsPerMinute,
     fetchPools: opts.fetchPools,
     fetchCandles: opts.fetchCandles,
     // A token's row on the list shows the figures of one pool, so its chart draws that pool.

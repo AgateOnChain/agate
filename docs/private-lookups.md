@@ -73,6 +73,7 @@ PARTNER_SEED=… PARTNER_TOKEN=… node dist/partner.mjs
 | `PARTNER_KEY_ID` | partner | 1 to 255, raised with every new key |
 | `PARTNER_TOKEN` | both | Lets only this copy of Agate ask |
 | `HELIUS_API_KEY`, `SOLANA_RPC_URL`, `AGATE_DISABLE_PUBLIC_RPC` | partner | How it reads Solana |
+| `COINGECKO_API_KEY`, `COINGECKO_API_PLAN`, `COINGECKO_CALLS_PER_MINUTE` | both | A key for prices and the trending list. Optional |
 | `PARTNER_URL` | site | Where the partner is |
 | `NEXT_PUBLIC_PARTNER_KEY` | site, when it is built | The public half of the key |
 | `AGATE_PARTNER_OPERATOR` | site, when it is built | Who runs the partner, as the pages name them. `Agate` when it runs both halves itself: the pages then say what that does not protect from |
