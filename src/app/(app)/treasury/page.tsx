@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { LaunchFacts, PlannedFlow } from "@/components/treasury/OwnTreasury";
+import { RealCheck } from "@/components/treasury/RealCheck";
 import { TreasuryDashboard } from "@/components/treasury/TreasuryDashboard";
 import { AGATE_TOKEN, agateMint, ownProject } from "@/lib/registry/agate";
 import styles from "@/components/Sheet.module.css";
@@ -69,7 +70,16 @@ const published = (
 );
 
 export default function Page() {
-  if (own) return <TreasuryDashboard project={own} />;
+  if (own) {
+    return (
+      <>
+        <TreasuryDashboard project={own} />
+        <div className={`page ${styles.sheet}`}>
+          <RealCheck />
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className={`page ${styles.sheet}`}>
@@ -87,6 +97,8 @@ export default function Page() {
             : `$${symbol} does not exist yet. When it does, this page lists every fee claim, where it was sent and every burn, each with its transaction, read from the wallets Agate publishes.`}
         </p>
       </header>
+
+      <RealCheck />
 
       {mint ? published : route}
       {mint ? route : published}

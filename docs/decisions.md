@@ -168,6 +168,8 @@ Why Agate works the way it does, and what was found along the way. Everything he
 
 **The stone of the game is two pictures.** A rough outside and the cut layers under it, about 480 KB together, loaded on that page only. Drawing the rough surface in the browser would keep every visitor's device busy to arrive at the same picture.
 
+**Only a whole match is the real $AGATE.** The check compares text in the browser and asks no server. A link that names the real address beside another one gets no yes, and a yes for a link says that it speaks for the address and not for the site: a false site can put the real address in its own link.
+
 ## Security and privacy
 
 **The Content-Security-Policy has no nonces.** Pages are prerendered, so there is no request in which a nonce could be made. The policy allows this origin only and inline scripts, which the framework needs for hydration. No analytics, no third-party hosts.

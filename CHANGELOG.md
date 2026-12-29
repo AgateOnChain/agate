@@ -6,6 +6,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
+- The Treasury page answers "Is this the real $AGATE?". Paste an address or a link to a token, and it is compared in your browser with the published one. Until the launch the answer is always no.
 - Prices and the trending list can be read with a CoinGecko key. A copy without one shared about five calls a minute with every other sender on its host, so a busy hour ended in "wait" for everyone. The key stays on the servers.
 
 ### Fixed

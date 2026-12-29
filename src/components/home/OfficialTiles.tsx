@@ -1,4 +1,5 @@
 import { Address } from "@/components/Address";
+import Link from "@/components/Link";
 import { IconGitHub, IconX } from "@/components/icons";
 import tiles from "@/components/Tiles.module.css";
 import { AGATE_TOKEN } from "@/lib/registry/agate";
@@ -70,6 +71,9 @@ export function OfficialTiles() {
             ? "Compare every character with what your wallet shows. The same name with another address is not Agate."
             : `$${symbol} has not launched. The address is published here first, and whatever trades under this name today is not from Agate.`}
         </p>
+        <Link className="btn btn-line" href="/treasury#real">
+          Check an address
+        </Link>
       </article>
     </div>
   );

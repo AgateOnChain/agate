@@ -1,0 +1,53 @@
+.section {
+  scroll-margin-top: var(--nav-height);
+}
+
+.card {
+  padding: clamp(20px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
+.card label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.card input {
+  width: 100%;
+  height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  font-size: 1rem;
+}
+
+.card input::placeholder {
+  color: var(--fg-3);
+}
+
+/* Room for two lines, so that the page does not move when the answer comes. */
+.card p {
+  min-height: 3.1em;
+  margin-top: 16px;
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+.card strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.card[data-is="yes"] strong {
+  color: var(--in);
+}
+
+.card[data-is="no"] strong {
+  color: var(--burn);
+}
