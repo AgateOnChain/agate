@@ -20,11 +20,12 @@ export function detectInput(raw: string): DetectedInput {
   let s = raw.trim();
   if (!s) return { kind: "empty", value: "" };
 
-  // Pull the id out of a pasted explorer URL.
-  const url = s.match(/^https?:\/\/[^\s]+$/i);
+  // Pull the id out of a pasted link: an explorer, a launchpad, a chart. Sites name the path before it differently
+  // and some put a referral in front, so the first part of the path or query that is an address or a signature counts.
+  const url = s.match(/^https?:\/\/[^\s/?#]+([^\s]*)$/i);
   if (url) {
-    const m = s.match(/\/(?:tx|account|address|token)\/([1-9A-HJ-NP-Za-km-z]{32,90})/);
-    if (m) s = m[1];
+    const id = url[1].split(/[^1-9A-HJ-NP-Za-km-z]+/).find((part) => isSolanaAddress(part) || isTxSignature(part));
+    if (id) s = id;
   }
   s = s.replace(/^\$/, "");
 

@@ -18,6 +18,24 @@ describe("detectInput", () => {
     expect(detectInput(`https://solscan.io/tx/${SIG}?cluster=mainnet`)).toEqual({ kind: "signature", value: SIG });
   });
 
+  it("accepts links from the sites people copy a token from", () => {
+    const MINT = "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS";
+    for (const link of [
+      `https://pump.fun/coin/${MINT}`,
+      `https://dexscreener.com/solana/${MINT}`,
+      `https://gmgn.ai/sol/token/ref_${MINT}?tab=holders`,
+      `https://birdeye.so/token/${MINT}?chain=solana`,
+      `https://jup.ag/swap/SOL-${MINT}`,
+      `https://explorer.solana.com/address/${MINT}/`,
+    ]) {
+      expect(detectInput(link), link).toEqual({ kind: "address", value: MINT });
+    }
+    expect(detectInput(`https://explorer.solana.com/tx/${SIG}`)).toEqual({ kind: "signature", value: SIG });
+    // A link without an address stays what it is, and a host is never read as one.
+    expect(detectInput("https://pump.fun/board").kind).toBe("invalid");
+    expect(detectInput(`https://${MINT}.example/coin`).kind).toBe("invalid");
+  });
+
   it("treats short text as a project name", () => {
     expect(detectInput("$TECH")).toEqual({ kind: "name", value: "tech" });
     expect(detectInput("Snowball")).toEqual({ kind: "name", value: "snowball" });

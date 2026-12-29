@@ -6,6 +6,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Fixed
 
+- The search takes a link copied from pump.fun, DEX Screener, GMGN, Birdeye or Jupiter and opens the token in it. Only links from explorers were read before.
 - A name in the ranking is given back when the run it came with does not count. A used run could keep a name for nobody before.
 
 ## 28 December 2026
