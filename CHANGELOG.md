@@ -13,6 +13,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 - The commits on the home page keep themselves up to date. They were as old as the last deployment before.
 - The site no longer promises a fee split before the launch. It says that none is published.
+- The security policy names every service Agate's servers contact, now with CoinGecko and GitHub. A test keeps its list of the files that send requests complete.
 
 ### Fixed
 
