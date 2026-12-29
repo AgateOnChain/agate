@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Address } from "@/components/Address";
 import { CutStone } from "@/components/agate/CutStone";
-import { Building, BUILDING_SINCE, COMMITS, WeekBars } from "@/components/home/Building";
+import { Building, CommitTotal, WeekBars } from "@/components/home/Building";
 import { OfficialTiles } from "@/components/home/OfficialTiles";
 import { Round, Shares, Stones, Trace, Trades } from "@/components/home/Motifs";
 import { RootField } from "@/components/home/RootField";
@@ -14,7 +14,9 @@ import { SealedExample } from "@/components/Sealed";
 import { SearchBox } from "@/components/SearchBox";
 import { LaunchBrief, PlannedFlow } from "@/components/treasury/OwnTreasury";
 import tiles from "@/components/Tiles.module.css";
+import buildLog from "@/content/build-log.json";
 import { OWN_RECORDING } from "@/content/recorded";
+import { longDate, since } from "@/lib/build/history";
 import { LIVE } from "@/lib/graph/live";
 import { ROOTS_ILLUSTRATION } from "@/lib/home/illustration";
 import { readingFrom } from "@/lib/home/recorded";
@@ -168,8 +170,10 @@ export default function Home() {
               day by day
             </h2>
             <WeekBars className={styles.week} letters={false} />
-            <strong className={tiles.figure}>{COMMITS}</strong>
-            <p className={tiles.text}>since {BUILDING_SINCE}.</p>
+            <strong className={tiles.figure}>
+              <CommitTotal />
+            </strong>
+            <p className={tiles.text}>since {longDate(since(buildLog))}.</p>
           </a>
 
           <section className={`paper ${tiles.tile} ${styles.safe}`}>

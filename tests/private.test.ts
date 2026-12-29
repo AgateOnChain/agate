@@ -348,7 +348,7 @@ describe("the pages of Agate", () => {
   });
 
   it("ask openly only what is the same for every visitor, and for the game", () => {
-    expect(src.filter((f) => f.includes("/src/app/") && f.endsWith("route.ts")).map((f) => f.slice(f.indexOf("/src/app/") + 8)).sort()).toEqual(["/api/play/board/route.ts", "/api/play/player/route.ts", "/api/play/run/route.ts", "/api/play/score/route.ts", "/api/trending/route.ts", "/ask/route.ts"]);
+    expect(src.filter((f) => f.includes("/src/app/") && f.endsWith("route.ts")).map((f) => f.slice(f.indexOf("/src/app/") + 8)).sort()).toEqual(["/api/commits/route.ts", "/api/play/board/route.ts", "/api/play/player/route.ts", "/api/play/run/route.ts", "/api/play/score/route.ts", "/api/trending/route.ts", "/ask/route.ts"]);
   });
 
   it("never let the game see a lookup", () => {

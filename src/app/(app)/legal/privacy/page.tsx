@@ -68,7 +68,7 @@ export default function Page() {
               ? "When you look something up, Agate's server sees your question while it answers. It does not write down who asked for what."
               : "Agate does not learn which address you look up. Your browser encrypts the question for a partner, Agate passes it on unread, and the partner answers it without being told who asked."}
           </li>
-          <li>The list of trending tokens is asked for openly. The request is the same for every visitor and says nothing about you.</li>
+          <li>The list of trending tokens is asked for openly. The request is the same for every visitor and says nothing about you. The same goes for the project&apos;s newest commits on the home page.</li>
           <li>Recent searches and your watchlist are kept in your own browser, not on the server.</li>
           <li>
             The game is the one place where Agate keeps something about you, and only if you enter its ranking: a name you pick, your points and, if you want one, a payout address. None of it is tied to what you look up.
@@ -151,11 +151,15 @@ export default function Page() {
           one of them. GeckoTerminal receives the token&apos;s address and the pool&apos;s address and nothing about you. One answer is shared among all visitors for five minutes.{" "}
           <Link href="/docs/data-sources#market">The data sources page</Link> describes what is read.
         </p>
+        <p>
+          The home page shows how many commits the project made on each day. Agate&apos;s server reads them from the project&apos;s public repository on GitHub and shares one copy among all visitors for ten minutes. GitHub
+          learns nothing about you.
+        </p>
 
         <h2 id="cache">Answers that are kept</h2>
         <p>
           {OPEN_LOOKUPS ? "Agate's server" : "The partner"} keeps an answer in its memory for a limited time, at most one hour, and gives it to whoever asks the same next. It consists of public chain data and says nothing about
-          who asked. {OPEN_LOOKUPS ? "" : "Agate and its host keep no answers to private lookups. "}The host can keep the list of trending tokens for at most twenty minutes.
+          who asked. {OPEN_LOOKUPS ? "" : "Agate and its host keep no answers to private lookups. "}The host can keep the list of trending tokens for at most twenty minutes and the project&apos;s newest commits for at most forty.
         </p>
 
         <h2 id="game">The game and its ranking</h2>

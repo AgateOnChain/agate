@@ -26,7 +26,7 @@ const wait = (ms: number, signal?: AbortSignal) =>
   });
 
 /** The routes with an address of their own, because the question is the same for every visitor. Everything else goes to `/ask`, sealed unless this copy answers itself. */
-const OPEN = new Set(["/api/trending"]);
+const OPEN = new Set(["/api/trending", "/api/commits"]);
 
 async function send(url: string, signal?: AbortSignal): Promise<Answer> {
   if (!OPEN.has(url)) {

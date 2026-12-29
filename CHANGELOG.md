@@ -11,6 +11,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Changed
 
+- The commits on the home page keep themselves up to date. They were as old as the last deployment before.
 - The site no longer promises a fee split before the launch. It says that none is published.
 
 ### Fixed

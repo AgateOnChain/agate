@@ -14,11 +14,13 @@ flowchart LR
   Partner -- "JSON-RPC, finalized only" --> Rpc
   Partner -- "token address" --> Market
   Site -- "trending list" --> Market
+  GitHub["GitHub<br/>the project's own commits"]
+  Site -- "newest commits" --> GitHub
   Ranking["Redis database<br/>the ranking of the game"]
   Site -- "names, points, payout addresses" --> Ranking
 ```
 
-The browser talks to Agate and to nothing else. A Content-Security-Policy enforces that, so neither the partner nor the providers nor GeckoTerminal ever see a visitor. Agate in turn cannot read what it passes on. [Private lookups](private-lookups.md) describes that part in full.
+The browser talks to Agate and to nothing else. A Content-Security-Policy enforces that, so neither the partner nor the providers nor GeckoTerminal nor GitHub ever see a visitor. Agate in turn cannot read what it passes on. [Private lookups](private-lookups.md) describes that part in full.
 
 ## From an address to a picture
 
@@ -30,7 +32,7 @@ The browser talks to Agate and to nothing else. A Content-Security-Policy enforc
 
 ## The questions
 
-The site itself answers `/ask`, which takes a sealed question, `/api/trending`, which gives the ten tokens trending over the last hour and is the same for everyone, and the four routes of the game under `/api/play`. All limit requests per connection.
+The site itself answers `/ask`, which takes a sealed question, `/api/trending`, which gives the ten tokens trending over the last hour and is the same for everyone, `/api/commits`, which gives the project's own commits up to now, and the four routes of the game under `/api/play`. All limit requests per connection.
 
 What can stand in a sealed question is the list below. Every one only reads and checks its input. The partner keeps an answer as long as the reading says, and holds a ceiling per kind of question for everybody together, because it cannot tell visitors apart.
 
@@ -64,8 +66,8 @@ src/lib/treasury/   claims, splits, buybacks and burns
 src/lib/registry/   Agate's own token, its wallets, its policy and its official links
 src/lib/agate/      the stone: its shape, its colours and the lettering
 src/lib/home/       what the figures on the home page draw
-src/lib/build/      the project's own git history, as the home page shows it
-src/content/        the build log that history is written to
+src/lib/build/      the project's own git history, as the home page shows it: the recorded part and what GitHub adds
+src/content/        the build log that history starts from
 ```
 
 ## Rules every figure follows

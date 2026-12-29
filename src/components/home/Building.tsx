@@ -1,20 +1,21 @@
-import log from "@/content/build-log.json";
-import { activeDays, lastDays, longDate, since, type BuildLog } from "@/lib/build/history";
+"use client";
+
+import recorded from "@/content/build-log.json";
+import { activeDays, lastDays, longDate, since } from "@/lib/build/history";
 import { Seen } from "@/components/Seen";
 import tiles from "@/components/Tiles.module.css";
 import styles from "./Building.module.css";
-
-const LOG: BuildLog = log;
-const WEEK = lastDays(LOG, 7);
-const MOST = Math.max(1, ...WEEK.map((d) => d.count));
+import { useBuildLog } from "./useBuildLog";
 
 /** Seven days as bars. A day without a commit is a short stub, so the week can be counted. */
 export function WeekBars({ className, letters = true }: { className?: string; letters?: boolean }) {
+  const week = lastDays(useBuildLog(), 7);
+  const most = Math.max(1, ...week.map((d) => d.count));
   return (
     <Seen className={[styles.bars, className ?? ""].join(" ").trim()}>
       <ol aria-label="Commits on each of the last seven days">
-        {WEEK.map((d, i) => (
-          <li key={d.date} data-none={d.count ? undefined : ""} style={{ "--h": `${Math.max(3, (d.count / MOST) * 100)}%`, "--i": i } as React.CSSProperties}>
+        {week.map((d, i) => (
+          <li key={d.date} data-none={d.count ? undefined : ""} style={{ "--h": `${Math.max(3, (d.count / most) * 100)}%`, "--i": i } as React.CSSProperties}>
             <span className="visually-hidden">
               {longDate(d.date)}: {d.count}
             </span>
@@ -30,12 +31,15 @@ export function WeekBars({ className, letters = true }: { className?: string; le
   );
 }
 
-export const COMMITS = LOG.total;
-export const BUILDING_SINCE = longDate(since(LOG));
+/** How many commits there are. */
+export function CommitTotal() {
+  return useBuildLog().total;
+}
 
 /** How Agate is being built, from the project's own git history: the last week, and the newest commits. */
 export function Building() {
-  const week = WEEK.reduce((sum, d) => sum + d.count, 0);
+  const log = useBuildLog();
+  const week = lastDays(log, 7).reduce((sum, d) => sum + d.count, 0);
   return (
     <>
       <div className={styles.shipped}>
@@ -45,7 +49,7 @@ export function Building() {
           <WeekBars className={styles.weekBars} />
         </div>
         <ol className={`${tiles.tile} ${tiles.plain} ${styles.latest}`} aria-label="The newest commits">
-          {LOG.latest.map((c) => (
+          {log.latest.map((c) => (
             <li key={c.hash}>
               <span className={styles.what}>{c.title}</span>
               <span className={styles.when}>
@@ -61,23 +65,23 @@ export function Building() {
       <dl className={styles.facts}>
         <div>
           <dt>Building since</dt>
-          <dd>{BUILDING_SINCE}</dd>
+          <dd>{longDate(since(log))}</dd>
         </div>
         <div>
           <dt>Commits so far</dt>
-          <dd className="num">{LOG.total}</dd>
+          <dd className="num">{log.total}</dd>
         </div>
         <div>
           <dt>Days with commits</dt>
-          <dd className="num">{activeDays(LOG)}</dd>
+          <dd className="num">{activeDays(log)}</dd>
         </div>
         <div>
           <dt>Automated tests</dt>
-          <dd className="num">{LOG.tests}</dd>
+          <dd className="num">{log.tests}</dd>
         </div>
       </dl>
       <p className={styles.source}>
-        As of {longDate(LOG.readOn)}.
+        As of {longDate(log.readOn)}.{log.readOn !== recorded.readOn && ` Tests counted on ${longDate(recorded.readOn)}.`}
       </p>
     </>
   );

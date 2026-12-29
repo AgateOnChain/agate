@@ -26,6 +26,7 @@ Agate runs without any of these. The public Solana endpoints it then uses are sl
 | `AGATE_SITE_URL` | site | Public address of the site once it has its own domain |
 | `NEXT_PUBLIC_OPEN_LOOKUPS` | site | Set to `1` when building a copy without a partner, so that it answers lookups itself and [says so](private-lookups.md#a-copy-without-a-partner) |
 | `NEXT_PUBLIC_AGATE_MINT` | site | The mint address of $AGATE, once it exists. The pages show it from the next build on. A value that is no Solana address stops the build |
+| `GITHUB_TOKEN` | site | A GitHub token without any permissions, for reading the project's newest commits. Without one GitHub allows 60 calls an hour, shared with every other sender on the same address |
 | `AGATE_ALLOW_INDEXING` | site | Set to `1` to let search engines list the site. Without it every answer asks them not to |
 
 The settings that join the two halves are listed under [private lookups](private-lookups.md#running-a-partner). `npm run partner:key` writes them for a copy on your own machine.
@@ -49,7 +50,7 @@ Only `NEXT_PUBLIC_PARTNER_KEY`, `NEXT_PUBLIC_OPEN_LOOKUPS` and `NEXT_PUBLIC_AGAT
 | `npm run lint` | ESLint |
 | `npm run ranking` | Who leads the ranking of the game, how evenly they hit and where a prize would go. `npm run ranking -- remove Name` takes a player out |
 | `npm run brand` | Rebuild the brand files and app icons |
-| `npm run build-log` | Read the git history into the file the home page shows it from |
+| `npm run build-log` | Read the git history and the number of tests into the file the home page starts from |
 
 ## Tests
 
@@ -63,7 +64,7 @@ On GitHub, [`checks.yml`](../.github/workflows/checks.yml) runs the type check, 
 
 ## The build log
 
-The home page shows the project's own commits. `npm run build-log` runs the tests, reads the commits from git and writes both into `src/content/build-log.json`. Run it before a deployment and commit the result.
+The home page shows the project's own commits. `npm run build-log` runs the tests, reads the commits from git and writes both into `src/content/build-log.json`. The site adds the commits made after that by itself: `/api/commits` asks GitHub for them at most once in ten minutes. Run the command before a deployment all the same and commit the result. It is what the page shows when GitHub cannot be read, and the number of tests comes only from there.
 
 ## Hosting
 
