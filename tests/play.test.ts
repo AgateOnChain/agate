@@ -243,6 +243,19 @@ describe("the ranking", () => {
     await expect(handIn(db, { run, hits, name: "Mason 2" }, start + 60_000)).resolves.toMatchObject({ name: "Mason 2" });
   });
 
+  it("gives a name back when the run under it does not count", async () => {
+    const hits = human(song("ode"), "easy");
+    const run = ticketFor("ode-easy", db.secret, start);
+    const at = start + 60_000;
+    await handIn(db, { run, hits, name: "Mason" }, at);
+    // The same ticket again, and the same hits on a new one: neither may keep a name for a player who has no entry.
+    await expect(handIn(db, { run, hits: human(song("ode"), "easy"), name: "Quarry" }, at)).rejects.toThrow(/already counted/);
+    await expect(go("ode", "easy", { name: "Cutter" }, 0, hits)).rejects.toThrow(/already played/);
+    await expect(go("ode", "easy", { name: "Quarry" })).resolves.toMatchObject({ name: "Quarry" });
+    await expect(go("ode", "easy", { name: "Cutter" })).resolves.toMatchObject({ name: "Cutter" });
+    expect((await readBoard(db, "ode")).players).toBe(3);
+  });
+
   it("shows a payout address only shortened and only to its player", async () => {
     const { key } = await go("ode", "easy", { name: "Mason" });
     expect(await changePlayer(db, { key })).toEqual({ name: "Mason", payout: null });

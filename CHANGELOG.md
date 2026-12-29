@@ -2,6 +2,12 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 29 December 2026
+
+### Fixed
+
+- A name in the ranking is given back when the run it came with does not count. A used run could keep a name for nobody before.
+
 ## 28 December 2026
 
 ### Added

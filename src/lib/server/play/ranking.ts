@@ -93,10 +93,16 @@ export async function handIn(store: Store, input: { run?: unknown; hits?: unknow
   const had = known ? ((await store.run(["HGET", NAMES, player]))[0] as string | null) : null;
   const name = had ?? (await takeName(store, player, input.name, null));
 
+  // A name that was taken for this run goes back when the run does not count. Otherwise one used ticket
+  // would keep any number of names for players who have no entry and no key to them.
+  const refuse = async (problem: string): Promise<never> => {
+    if (!had) await store.run(["HDEL", TAKEN, foldName(name)], ["HDEL", NAMES, player]);
+    throw new PlayError(problem);
+  };
   const [fresh] = await store.run(["SET", `play:used:${ticket.id}`, "1", "NX", "EX", 3600]);
-  if (!fresh) throw new PlayError("This run was already counted.");
+  if (!fresh) await refuse("This run was already counted.");
   const [own] = await store.run(["SET", `play:used:${fingerprint(stage, run.hits)}`, "1", "NX", "EX", 90 * 86_400]);
-  if (!own) throw new PlayError("Exactly this run was already played, so it does not count again.");
+  if (!own) await refuse("Exactly this run was already played, so it does not count again.");
 
   const { points } = resultOf(run.marks, run.hits, level);
   const [before] = await store.run(["ZSCORE", boardKey(board), player]);
