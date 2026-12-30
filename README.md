@@ -131,7 +131,7 @@ The treasury page belongs to Agate's own token. Once $AGATE exists, it lists eve
 - Private lookups hide what you asked, not when. While one party runs both Agate and its partner, that party could compare the times.
 - Without a provider key, the partner reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
 - The creation block is read for tokens launched on pump.fun, Raydium LaunchLab and bond.rip only.
-- Prices and the trending list are read without a key, which allows about five calls a minute. A public launch needs a CoinGecko key for them: set `COINGECKO_API_KEY` on both halves.
+- Prices and the trending list are read without a key first, which allows about five calls a minute. A public launch needs a CoinGecko key for the rest: set `COINGECKO_API_KEY` on both halves. A free key is limited to 10,000 calls a month.
 - The preview is updated by hand and can be behind this repository.
 - The legal pages are drafts that still need an operator and a lawyer's review.
 

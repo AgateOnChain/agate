@@ -83,7 +83,7 @@ src/content/        the build log that history starts from
 
 Trending tokens and price histories are the two things not read from the chain. They come from GeckoTerminal's public API. Every field is checked and each answer is kept for five minutes, so all visitors share one reading. The site reads the list and the partner the price histories. Without a key the API allows about five calls a minute. The server counts every call and stops at five, three of them at most for price histories, and a visitor who meets a used-up minute is told how long to wait.
 
-The count is kept per server process, so a host that runs several can still reach the limit. A public launch needs a CoinGecko key. With `COINGECKO_API_KEY` set on both halves, the same questions go to CoinGecko with the key in a header, and the count follows what the key's plan allows: 30 a minute unless `COINGECKO_CALLS_PER_MINUTE` says otherwise.
+The count is kept per server process, so a host that runs several can still reach the limit. A public launch needs a CoinGecko key. With `COINGECKO_API_KEY` set on both halves, a question that the open interface has no room for, or turns away, goes to CoinGecko with the key in a header, and the count follows what the key's plan allows: 30 a minute unless `COINGECKO_CALLS_PER_MINUTE` says otherwise. The open interface stays first because a free key also has a limit for the month. A key that is refused is left alone for a minute, then for twice as long each time, up to an hour. A key of a paid plan is asked alone.
 
 ## Privacy
 

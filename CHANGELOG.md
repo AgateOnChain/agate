@@ -2,6 +2,12 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 30 December 2026
+
+### Changed
+
+- A free CoinGecko key now helps out instead of answering everything. Prices and the trending list come from the open interface first, and the key takes what does not fit there. Its calls last longer, and when they run out, prices are still read.
+
 ## 29 December 2026
 
 ### Added

@@ -2,6 +2,7 @@ import { MARKET_CALLS_PER_MINUTE } from "./budget";
 
 /**
  * How the market source is asked: without a key, or with a CoinGecko key that only the server holds.
+ * `ways.ts` decides which of the two a question takes.
  *
  * GeckoTerminal's keyless interface is shared by everyone who sends from the same address and is not
  * meant for a launched product. CoinGecko serves the same data, in the same shape, under `/onchain`
@@ -28,9 +29,10 @@ const LIST_SHARE = 2;
 
 type Env = Record<string, string | undefined>;
 
+const share = (callsPerMinute: number) => ({ callsPerMinute, priceCallsPerMinute: Math.max(1, callsPerMinute - LIST_SHARE) });
+
 export function marketAccess(env: Env = process.env): MarketAccess {
   const key = env.COINGECKO_API_KEY?.trim();
-  const share = (callsPerMinute: number) => ({ callsPerMinute, priceCallsPerMinute: Math.max(1, callsPerMinute - LIST_SHARE) });
   if (!key) {
     return { base: "https://api.geckoterminal.com/api/v2/networks/solana", headers: {}, keyed: false, ...share(MARKET_CALLS_PER_MINUTE) };
   }
@@ -43,4 +45,14 @@ export function marketAccess(env: Env = process.env): MarketAccess {
     keyed: true,
     ...share(calls),
   };
+}
+
+/**
+ * The ways to ask, in the order they are tried. A free key allows so many calls in a month that a list read
+ * all day would use them up, so the open interface goes first and the key helps out. A paid key is asked alone.
+ */
+export function marketWays(env: Env = process.env): MarketAccess[] {
+  const access = marketAccess(env);
+  const paid = access.keyed && env.COINGECKO_API_PLAN?.trim().toLowerCase() === "pro";
+  return access.keyed && !paid ? [marketAccess({}), access] : [access];
 }

@@ -29,6 +29,14 @@ export class SourceLimitError extends Error {
   }
 }
 
+/** Thrown by a fetcher when the source turns the server away: the address is blocked, or the key is not accepted. */
+export class SourceRefusedError extends Error {
+  constructor(label: string, status: number) {
+    super(`${label}: turned away with status ${status}`);
+    this.name = "SourceRefusedError";
+  }
+}
+
 const MINUTE = 60_000;
 
 /** A count that lets at most `perMinute` calls, at least one, out in any sixty seconds. */

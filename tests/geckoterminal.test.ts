@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { candlePlan } from "@/lib/market/candles";
 import { fetchPoolCandles, fetchTokenPools, fetchTrendingPage } from "@/lib/market/geckoterminal";
-import { SourceLimitError } from "@/lib/market/budget";
+import { SourceLimitError, SourceRefusedError } from "@/lib/market/budget";
 import { MINT, NOW, POOL_A } from "./support/market-answers";
 
 /** The one place Agate asks a market data source for anything. */
@@ -37,6 +37,12 @@ describe("fetchTrendingPage", () => {
 
   it("says so when the source answers that it is asked too often", async () => {
     await expect(fetchTrendingPage(1, (async () => answer({ data: [] }, 429)) as unknown as typeof fetch)).rejects.toBeInstanceOf(SourceLimitError);
+  });
+
+  it("says so when the source turns the server away", async () => {
+    for (const status of [401, 402, 403]) {
+      await expect(fetchTrendingPage(1, (async () => answer({ data: [] }, status)) as unknown as typeof fetch), String(status)).rejects.toBeInstanceOf(SourceRefusedError);
+    }
   });
 
   it("takes any other status but success for a failure", async () => {

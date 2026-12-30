@@ -177,7 +177,7 @@ export default function Page() {
         <h3 id="market-limit">The source&apos;s limit</h3>
         <p>
           {MARKET.keyed
-            ? "Agate asks with a key of its own, which only its servers hold. The limit then belongs to that key and is no longer shared with other senders on the same address. Agate's"
+            ? "Agate asks the source's open interface first. It allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. When those are used up, or when the source turns the address away, Agate asks with a key of its own, which only its servers hold. Agate's"
             : "Agate uses this interface without a key. The source then allows about five requests a minute for each server address, a limit that is shared with other senders on that address and that can change. Agate's"}{" "}
           server counts every request it sends there and stops at {MARKET.callsPerMinute} in any minute. A reading of the list takes one to three of them. A price history takes two the first time, one to learn the pool
           and one for its candles, and one when the pool is already known. All price histories together never take more than {MARKET.priceCallsPerMinute}.
