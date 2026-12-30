@@ -1,5 +1,5 @@
 import { createCallBudget, MARKET_CALLS_PER_MINUTE, SOURCE_PAUSE_MS, SourceLimitError } from "./budget";
-import type { CandlePlan } from "./candles";
+import type { CandlePlan, Period } from "./candles";
 import { createPriceReader, trendingPool, type PriceHistory } from "./price";
 import { createTrendingReader, type TrendingSnapshot } from "./reader";
 
@@ -32,8 +32,8 @@ export interface MarketSourceOptions {
 export interface MarketSource {
   /** The tokens trending in the last hour, from a copy shared by all visitors and refreshed every five minutes. */
   getTrending(): Promise<TrendingSnapshot>;
-  /** A token's price history in one pool, read at most once in five minutes. */
-  getPriceHistory(mint: string): Promise<PriceHistory>;
+  /** A token's price history in one pool, each period read at most once in five minutes. Without a period the age of the pool decides. */
+  getPriceHistory(mint: string, period?: Period): Promise<PriceHistory>;
 }
 
 export function createMarketSource(opts: MarketSourceOptions): MarketSource {
@@ -74,6 +74,6 @@ export function createMarketSource(opts: MarketSourceOptions): MarketSource {
       lastTrending = await readTrending();
       return lastTrending;
     },
-    getPriceHistory: (mint) => readPrice(mint),
+    getPriceHistory: (mint, period) => readPrice(mint, period),
   };
 }

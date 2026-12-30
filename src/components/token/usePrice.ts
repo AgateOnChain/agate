@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PriceResponse } from "@/partner/routes/price";
+import type { Period } from "@/lib/market/candles";
 import { getJson, waitFor } from "@/lib/client/api";
 import { PRICE_FAILED, PRICE_FRESH_MS, PRICE_KEEP_MS } from "@/lib/market/price";
 
 export interface PriceState {
   data: PriceResponse | null;
-  /** The reading failed, in a sentence. Null while a history is shown. */
+  /** Another period was chosen and is not here yet. `data` is still the one before it. */
+  switching: boolean;
+  /** The reading failed, in a sentence. Null while the history that was asked for is shown. */
   error: string | null;
   /** The source asked for a pause: what it said, and the reader's clock in ms at which Agate asks again by itself. */
   waiting: { message: string; until: number } | null;
@@ -21,8 +24,10 @@ export interface PriceState {
  * all of its visitors, so nothing is read before `start` is true, a busy source is waited
  * for in the open, and a history is read again only every five minutes while the tab is in front.
  */
-export function usePrice(mint: string, start: boolean): PriceState {
+export function usePrice(mint: string, start: boolean, period: Period | null = null): PriceState {
   const [data, setData] = useState<PriceResponse | null>(null);
+  /** The choice `data` answers. */
+  const [loaded, setLoaded] = useState<Period | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState<PriceState["waiting"]>(null);
   const [now, setNow] = useState(0);
@@ -37,10 +42,11 @@ export function usePrice(mint: string, start: boolean): PriceState {
     if (!started) return;
     const stop = new AbortController();
     let timer = 0;
-    getJson<PriceResponse>(`/api/token/${mint}/price`, stop.signal, 0).then(
+    getJson<PriceResponse>(`/api/token/${mint}/price${period ? `?period=${period}` : ""}`, stop.signal, 0).then(
       (res) => {
         tries.current = 0;
         setData(res);
+        setLoaded(period);
         setError(null);
         setWaiting(null);
         setNow(Date.now());
@@ -66,7 +72,7 @@ export function usePrice(mint: string, start: boolean): PriceState {
       stop.abort();
       window.clearTimeout(timer);
     };
-  }, [mint, started, attempt]);
+  }, [mint, started, attempt, period]);
 
   // Read again every five minutes while the tab is in front. A tab in the background asks for nothing.
   useEffect(() => {
@@ -88,8 +94,10 @@ export function usePrice(mint: string, start: boolean): PriceState {
     };
   }, [started]);
 
+  const switching = data !== null && loaded !== period;
+
   // While waiting, the clock runs by the second for the countdown.
-  const counting = waiting !== null && data === null;
+  const counting = waiting !== null && (data === null || switching);
   useEffect(() => {
     if (!counting) return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -98,8 +106,9 @@ export function usePrice(mint: string, start: boolean): PriceState {
 
   return {
     data,
-    error: data ? null : error,
-    waiting: data ? null : waiting,
+    switching,
+    error: data && !switching ? null : error,
+    waiting: data && !switching ? null : waiting,
     now,
     retry: () => {
       tries.current = 0;

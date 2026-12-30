@@ -1,7 +1,7 @@
 import { TtlCache } from "../cache";
 import type { MarketPool } from "./answer";
 import { createCallBudget, SOURCE_PAUSE_MS, SourceLimitError, type CallBudget } from "./budget";
-import { candlePlan, parseCandles, parseTokenPools, type Candle, type CandlePlan } from "./candles";
+import { candlePlan, parseCandles, parseTokenPools, periodPlan, type Candle, type CandlePlan, type Period } from "./candles";
 import { MarketError } from "./reader";
 
 /**
@@ -21,7 +21,7 @@ export interface PriceHistory {
   /** The pool the candles are from. */
   pool: MarketPool | null;
   /** How the period was cut into candles. */
-  plan: Pick<CandlePlan, "step" | "span" | "stepLabel" | "spanLabel"> | null;
+  plan: Pick<CandlePlan, "period" | "step" | "span" | "stepLabel" | "spanLabel"> | null;
   /** Oldest first. Empty when the pool did not trade in the period. */
   candles: Candle[];
   /** Rows of the source's answer that could not be a candle and were left out. */
@@ -73,7 +73,7 @@ export interface PriceReaderOptions {
   /** How long nothing is asked after the source said it is asked too often. */
   pauseMs?: number;
   callsPerMinute?: number;
-  /** How many tokens are remembered at once. */
+  /** How many histories are remembered at once. */
   maxTokens?: number;
   /** Told what went wrong when a reading fails, for the server's log. The visitor gets a sentence of Agate's own. */
   report?: (err: unknown) => void;
@@ -88,7 +88,7 @@ export function trendingPool(list: { tokens: { mint: string; pool: MarketPool }[
   return list.tokens.find((t) => t.mint === mint)?.pool ?? null;
 }
 
-export function createPriceReader(opts: PriceReaderOptions): (mint: string) => Promise<PriceHistory> {
+export function createPriceReader(opts: PriceReaderOptions): (mint: string, period?: Period) => Promise<PriceHistory> {
   const now = opts.now ?? Date.now;
   const freshMs = opts.freshMs ?? PRICE_FRESH_MS;
   const keepMs = opts.keepMs ?? PRICE_KEEP_MS;
@@ -122,7 +122,7 @@ export function createPriceReader(opts: PriceReaderOptions): (mint: string) => P
     }
   }
 
-  async function load(mint: string): Promise<PriceHistory> {
+  async function load(mint: string, period?: Period): Promise<PriceHistory> {
     const fetchedAt = now();
     let pool = opts.knownPool?.(mint) ?? pools.get(mint)?.value ?? null;
     if (!pool) {
@@ -134,7 +134,7 @@ export function createPriceReader(opts: PriceReaderOptions): (mint: string) => P
     }
 
     const address = pool.address;
-    const plan = candlePlan(pool.createdAt, Math.floor(now() / 1000));
+    const plan = (period && periodPlan(period)) ?? candlePlan(pool.createdAt, Math.floor(now() / 1000));
     const body = await ask(() => opts.fetchCandles(address, mint, plan));
     if (body === null) {
       // The pool is gone from the source. Ask which pool to draw the next time.
@@ -142,47 +142,49 @@ export function createPriceReader(opts: PriceReaderOptions): (mint: string) => P
       throw new Error("price: the source does not know the pool");
     }
     const { candles, dropped } = parseCandles(body, mint, plan, Math.floor(now() / 1000));
-    return { mint, status: "found", pool, plan: { step: plan.step, span: plan.span, stepLabel: plan.stepLabel, spanLabel: plan.spanLabel }, candles, dropped, fetchedAt };
+    return { mint, status: "found", pool, plan: { period: plan.period, step: plan.step, span: plan.span, stepLabel: plan.stepLabel, spanLabel: plan.spanLabel }, candles, dropped, fetchedAt };
   }
 
   /**
    * What stands in when the source cannot be asked: the last history, while it is kept.
    * "No pool" is kept for its own short time only, so it never stands in past it: the token may have a pool by now.
    */
-  const last = (mint: string): PriceHistory | null => copies.get(mint)?.value ?? null;
+  const last = (key: string): PriceHistory | null => copies.get(key)?.value ?? null;
 
-  return async function read(mint: string): Promise<PriceHistory> {
-    const held = copies.get(mint)?.value;
+  return async function read(mint: string, period?: Period): Promise<PriceHistory> {
+    // Each period is a history of its own. Without one, the age of the pool decides.
+    const key = period ? `${mint} ${period}` : mint;
+    const held = copies.get(key)?.value;
     if (held && (held.status === "none" || now() - held.fetchedAt < freshMs)) return held;
-    if (failed.get(mint)) {
-      const stale = last(mint);
+    if (failed.get(key)) {
+      const stale = last(key);
       if (stale) return stale;
       throw new MarketError(PRICE_FAILED);
     }
 
-    let job = running.get(mint);
+    let job = running.get(key);
     if (!job) {
-      job = load(mint)
+      job = load(mint, period)
         .then(
           (fresh) => {
-            copies.set(mint, fresh, fresh.status === "none" ? noneMs : keepMs);
+            copies.set(key, fresh, fresh.status === "none" ? noneMs : keepMs);
             return fresh;
           },
           (err: unknown) => {
             const busy = err instanceof PriceBusyError;
             if (!busy) {
-              failed.set(mint, true, retryMs);
+              failed.set(key, true, retryMs);
               opts.report?.(err);
             }
-            const stale = last(mint);
+            const stale = last(key);
             if (stale) return stale;
             throw busy ? err : new MarketError(PRICE_FAILED);
           },
         )
         .finally(() => {
-          running.delete(mint);
+          running.delete(key);
         });
-      running.set(mint, job);
+      running.set(key, job);
     }
     return job;
   };

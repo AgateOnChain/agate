@@ -32,8 +32,13 @@ describe("candleSize", () => {
     }
   });
 
-  it("settles for a day when even that is too fine", () => {
-    expect(candleSize(HOUR, 168 * HOUR, 20)).toBe(DAY);
+  it("joins daily candles on a narrow screen, where ninety of them would run into each other", () => {
+    expect(candleSize(DAY, 90 * DAY, 1000)).toBe(DAY);
+    expect(candleSize(DAY, 90 * DAY, 280)).toBe(2 * DAY);
+  });
+
+  it("settles for three days when even that is too fine", () => {
+    expect(candleSize(HOUR, 168 * HOUR, 10)).toBe(3 * DAY);
   });
 });
 

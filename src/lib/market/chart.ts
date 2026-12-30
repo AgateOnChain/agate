@@ -14,7 +14,7 @@ const two = (n: number) => n.toString().padStart(2, "0");
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 /** The sizes a candle can be drawn in, in seconds. */
-const SIZES = [300, 900, 1800, HOUR, 2 * HOUR, 4 * HOUR, 6 * HOUR, 12 * HOUR, DAY];
+const SIZES = [300, 900, 1800, HOUR, 2 * HOUR, 4 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 3 * DAY];
 /** The narrowest a candle is drawn, in pixels. Below this its body cannot be told from its wick. */
 const MIN_SLOT = 6;
 /** A history is laid out as if it had at least this many candles: three candles are not three walls. */

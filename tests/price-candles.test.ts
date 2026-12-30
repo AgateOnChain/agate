@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { CANDLE_PLANS, candlePlan, parseCandles, parseTokenPools, type Candle } from "@/lib/market/candles";
+import { CANDLE_PLANS, candlePlan, parseCandles, parseTokenPools, periodPlan, periodsFor, type Candle } from "@/lib/market/candles";
 import { candleAnswer, HOUR, MINT, NOW, OTHER, pool, POOL_A, POOL_B, POOL_C, tokenAnswer, WSOL } from "./support/market-answers";
 
 describe("parseTokenPools", () => {
@@ -40,6 +40,29 @@ describe("parseTokenPools", () => {
     expect(parseTokenPools(tokenAnswer([]), MINT)).toEqual([]);
     expect(() => parseTokenPools(tokenAnswer([pool({ address: POOL_A, base: MINT, quote: WSOL })]), OTHER)).toThrow(/another token/);
     for (const junk of [null, 7, "text", [], {}, { data: null }, { data: { id: `solana_${MINT}` } }]) expect(() => parseTokenPools(junk, MINT)).toThrow();
+  });
+});
+
+describe("the periods a reader can choose", () => {
+  const offered = (ageSeconds: number) => periodsFor(NOW - ageSeconds, NOW).map((p) => p.period);
+
+  it("offers a period once the pool has outlived the one before it", () => {
+    expect(offered(-60)).toEqual(["8h"]);
+    expect(offered(8 * HOUR - 1)).toEqual(["8h"]);
+    expect(offered(8 * HOUR)).toEqual(["8h", "2d"]);
+    expect(offered(48 * HOUR)).toEqual(["8h", "2d", "7d"]);
+    expect(offered(168 * HOUR - 1)).toEqual(["8h", "2d", "7d"]);
+    expect(offered(168 * HOUR)).toEqual(["8h", "2d", "7d", "90d"]);
+    expect(periodsFor(null, NOW)).toHaveLength(4);
+  });
+
+  it("always offers the one a history opens with", () => {
+    for (const age of [0, 8 * HOUR, 47 * HOUR, 48 * HOUR, 400 * HOUR]) expect(offered(age)).toContain(candlePlan(NOW - age, NOW).period);
+  });
+
+  it("finds a period by its name and nothing else", () => {
+    expect(periodPlan("90d")).toMatchObject({ timeframe: "day", aggregate: 1, limit: 90, span: 90 * 24 * HOUR });
+    for (const bad of ["", "90", "1y", "toString"]) expect(periodPlan(bad)).toBeNull();
   });
 });
 

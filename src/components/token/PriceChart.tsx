@@ -33,6 +33,12 @@ export function PriceChart({ candles, step, label, caption, hidden }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<ChartBox | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  // A candle picked in one period is another moment in the next.
+  const [pickedIn, setPickedIn] = useState(step);
+  if (pickedIn !== step) {
+    setPickedIn(step);
+    setPicked(null);
+  }
   const [arrive, setArrive] = useState<"wait" | "run" | "done">("wait");
 
   useEffect(() => {

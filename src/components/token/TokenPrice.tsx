@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PriceResponse } from "@/partner/routes/price";
+import { periodsFor, type Period } from "@/lib/market/candles";
 import { axisPrice, priceDecimals, shortUtc, summarize } from "@/lib/market/chart";
 import { signedPercent, usdCompact } from "@/lib/market/format";
 import { readAgo } from "@/lib/market/view";
 import ex from "../roots/RootsExplorer.module.css";
 import { PriceChart } from "./PriceChart";
-import { usePrice } from "./usePrice";
+import { usePrice, type PriceState } from "./usePrice";
 import tokenStyles from "./Token.module.css";
 import styles from "./TokenPrice.module.css";
 
@@ -23,6 +24,9 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
   const [near, setNear] = useState(false);
   const [view, setView] = useState<View>("chart");
 
+  /** The period the reader chose. Null until then: the age of the pool decides. */
+  const [period, setPeriod] = useState<Period | null>(null);
+
   useEffect(() => {
     const el = section.current;
     if (!el) return;
@@ -32,9 +36,10 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
     return () => io.disconnect();
   }, []);
 
-  const { data, error, waiting, now, retry } = usePrice(mint, near);
+  const { data, switching, error, waiting, now, retry } = usePrice(mint, near, period);
   const found = data && data.status === "found" && data.pool && data.plan ? { ...data, pool: data.pool, plan: data.plan } : null;
   const traded = found && found.candles.length > 0 ? found : null;
+  const periods = found && <Periods data={found} chosen={period} now={now} onChange={setPeriod} switching={switching} error={error} waiting={waiting} retry={retry} />;
   const state = traded ? "drawn" : data ? "empty" : error ? "failed" : waiting ? "waiting" : "reading";
 
   return (
@@ -46,6 +51,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
         {traded && (
           <>
             <Figures data={traded} />
+            {periods}
             <div className={styles.views}>
               {/* One switch for both views, so the key that pressed it keeps its place. */}
               <Switch view={view} onChange={setView} />
@@ -73,6 +79,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
           </>
         )}
 
+        {!traded && periods}
         {!traded && (
           <div className={styles.message}>
             {/* One line that says where the reading stands. It stays in the page, so a screen reader hears it change. */}
@@ -94,13 +101,7 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
             )}
             {state === "waiting" && waiting && (
               <p className="t-support">
-                {waiting.until > now ? (
-                  <>
-                    Trying again in <span className="num">{Math.ceil((waiting.until - now) / 1000)}</span> s.
-                  </>
-                ) : (
-                  "Trying again."
-                )}
+                <Countdown until={waiting.until} now={now} />
               </p>
             )}
             {state === "failed" && (
@@ -117,7 +118,61 @@ export function TokenPrice({ mint, symbol }: { mint: string; symbol: string }) {
   );
 }
 
-type Traded = PriceResponse & { pool: NonNullable<PriceResponse["pool"]>; plan: NonNullable<PriceResponse["plan"]> };
+type Found = PriceResponse & { pool: NonNullable<PriceResponse["pool"]>; plan: NonNullable<PriceResponse["plan"]> };
+
+type Traded = Found;
+
+/** How long until Agate asks a busy source again. */
+function Countdown({ until, now }: { until: number; now: number }) {
+  if (until <= now) return "Trying again.";
+  return (
+    <>
+      Trying again in <span className="num">{Math.ceil((until - now) / 1000)}</span> s.
+    </>
+  );
+}
+
+interface PeriodsProps extends Pick<PriceState, "switching" | "error" | "waiting" | "now" | "retry"> {
+  data: Found;
+  chosen: Period | null;
+  onChange: (period: Period) => void;
+}
+
+/**
+ * How far back the history reaches. The history before stays up while another is read, and a line
+ * beside the choice says how that reading stands. A pool too young for a second period gets no choice.
+ */
+function Periods({ data, chosen, onChange, switching, error, waiting, now, retry }: PeriodsProps) {
+  const offered = periodsFor(data.pool.createdAt, data.fetchedAt / 1000);
+  // A partner that does not know periods yet does not name the one it answers with.
+  if (offered.length < 2 || !data.plan.period) return null;
+  const shown = chosen ?? data.plan.period;
+  return (
+    <div className={styles.periods}>
+      <div className={ex.segmented} role="group" aria-label="Period of the price history">
+        {offered.map((plan) => (
+          <button key={plan.period} type="button" aria-pressed={plan.period === shown} onClick={() => onChange(plan.period)}>
+            {plan.spanLabel}
+          </button>
+        ))}
+      </div>
+      <p className={styles.reading} role="status">
+        {switching && (error ?? waiting?.message ?? "Loading this period.")}
+      </p>
+      {/* Outside the line above, so that a screen reader does not hear every second. */}
+      {switching && !error && waiting && (
+        <p className={styles.reading}>
+          <Countdown until={waiting.until} now={now} />
+        </p>
+      )}
+      {switching && error && (
+        <button type="button" className="btn btn-line btn-small" onClick={retry}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
 
 /** What the candles add up to. The change is the one figure here that Agate works out itself. */
 function Figures({ data }: { data: Traded }) {

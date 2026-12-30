@@ -4,6 +4,10 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ## 30 December 2026
 
+### Added
+
+- The price of a token can be shown over 8 hours, 2 days, 7 days or 90 days. Before, the age of its pool alone decided. Young pools offer the periods they are old enough for.
+
 ### Changed
 
 - A free CoinGecko key now helps out instead of answering everything. Prices and the trending list come from the open interface first, and the key takes what does not fit there. Its calls last longer, and when they run out, prices are still read.

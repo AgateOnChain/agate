@@ -9,12 +9,12 @@
    * What stands above and below the chart once it is drawn, held open while it is read so the
    * page does not jump. Measured where the lines around the chart wrap. Close is enough.
    */
-  --around-h: 278px;
+  --around-h: 336px;
 }
 
 @media (max-width: 1189px) {
   .frame {
-    --around-h: 296px;
+    --around-h: 354px;
   }
 }
 
@@ -58,6 +58,21 @@
   letter-spacing: 0;
   font-weight: 400;
   color: var(--fg-3);
+}
+
+/* --- how far back it reaches ------------------------------------------------ */
+
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 20px;
+}
+
+.reading {
+  font-size: var(--size-support);
+  color: var(--fg-2);
 }
 
 /* --- the row above the chart: the candle under the cursor, and the switch --- */
@@ -401,7 +416,7 @@
 
 @media (max-width: 760px) {
   .frame {
-    --around-h: 523px;
+    --around-h: 581px;
   }
 
   /* The price keeps a line to itself. Its change and its volume share the next. */
@@ -433,13 +448,13 @@
 
 @media (max-width: 539px) {
   .frame {
-    --around-h: clamp(570px, 631px - (100vw - 370px) * 0.55, 653px);
+    --around-h: clamp(628px, 689px - (100vw - 370px) * 0.55, 711px);
   }
 }
 
 /* On the narrowest phones the lines around the chart wrap once more. */
 @media (max-width: 333px) {
   .frame {
-    --around-h: 690px;
+    --around-h: 748px;
   }
 }

@@ -3,7 +3,7 @@ import { note } from "@/lib/server/log";
 import { isSolanaAddress } from "../solana/validate";
 import { marketAccess, marketWays, type MarketAccess } from "./access";
 import { SourceLimitError, SourceRefusedError } from "./budget";
-import type { CandlePlan } from "./candles";
+import type { CandlePlan, Period } from "./candles";
 import type { PriceHistory } from "./price";
 import type { TrendingSnapshot } from "./reader";
 import { createMarketSource } from "./source";
@@ -58,7 +58,7 @@ export async function fetchTokenPools(mint: string, fetcher: typeof fetch = fetc
   return request(`tokens/${mint}?include=top_pools`, "price pools", fetcher, timeoutMs, access, true);
 }
 
-const TIMEFRAMES: Record<string, readonly number[]> = { minute: [1, 5, 15], hour: [1, 4, 12] };
+const TIMEFRAMES: Record<string, readonly number[]> = { minute: [1, 5, 15], hour: [1, 4, 12], day: [1] };
 
 /** A pool's candles in US dollars, priced for `mint` whichever side of the pool it is on. Null when the source does not know the pool. */
 export async function fetchPoolCandles(pool: string, mint: string, plan: CandlePlan, fetcher: typeof fetch = fetch, timeoutMs = TRENDING_TIMEOUT_MS, access = marketAccess()): Promise<unknown> {
@@ -89,6 +89,6 @@ export function getTrending(): Promise<TrendingSnapshot> {
 }
 
 /** A token's price history in one pool, read at most once in five minutes and within the count of calls for the source. */
-export function getPriceHistory(mint: string): Promise<PriceHistory> {
-  return market.getPriceHistory(mint);
+export function getPriceHistory(mint: string, period?: Period): Promise<PriceHistory> {
+  return market.getPriceHistory(mint, period);
 }

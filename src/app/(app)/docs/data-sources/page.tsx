@@ -139,7 +139,7 @@ export default function Page() {
           pool. The pool is the first one the source lists for the token. For a token on the trending list it is the pool its row there is taken from, so that the row and the chart agree. Another pool can trade at another price, and
           trades in the token&apos;s other pools are not part of the picture.
         </p>
-        <p>How far back the candles reach depends on the age of the pool, so that a pool opened this morning is not drawn as a week of nothing:</p>
+        <p>How far back the candles reach at first depends on the age of the pool, so that a pool opened this morning is not drawn as a week of nothing:</p>
         <div className={`${sheet.table} ${sheet.tableShort}`} role="region" aria-label="Which candles are read for a pool of which age" tabIndex={0}>
           <table>
             <thead>
@@ -160,6 +160,9 @@ export default function Page() {
             </tbody>
           </table>
         </div>
+        <p>
+          Above the chart you can choose another period: any shorter one, and 90 days in candles of one day for a pool that is at least 7 days old. Each period is a reading of its own, made only when somebody chooses it.
+        </p>
         <p>
           Every row of the source&apos;s answer is checked before it is drawn. Its time and its figures have to be numbers, its lowest price has to be above zero, its highest cannot lie below its lowest, and its first
           and last price have to lie between the two. A row that fails is left out, and the caption under the chart says how many were. On a narrow screen Agate joins neighbouring candles into larger ones so that each

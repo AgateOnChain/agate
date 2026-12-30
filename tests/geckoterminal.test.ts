@@ -197,7 +197,7 @@ describe("fetchPoolCandles", () => {
       await expect(fetchPoolCandles(POOL_A, bad, HOURLY, f), `mint ${bad}`).rejects.toThrow();
     }
     const plans = [
-      { ...HOURLY, timeframe: "day" },
+      { ...HOURLY, timeframe: "week" },
       { ...HOURLY, timeframe: "hour&currency=token" },
       { ...HOURLY, aggregate: 7 },
       { ...HOURLY, aggregate: "1&x=1" },

@@ -11,9 +11,13 @@ import { field, isObject, poolOf, sideOf, type MarketPool } from "./answer";
 /** Start of the interval in seconds, then open, high, low and close in US dollars, then the volume traded in US dollars. */
 export type Candle = [time: number, open: number, high: number, low: number, close: number, volume: number];
 
+/** The periods a price history can be asked for, by the name they have in a question. */
+export type Period = "8h" | "2d" | "7d" | "90d";
+
 export interface CandlePlan {
+  period: Period;
   /** The unit the source counts in, and how many of it make one candle. */
-  timeframe: "minute" | "hour";
+  timeframe: "minute" | "hour" | "day";
   aggregate: 1 | 5 | 15;
   /** How many candles are asked for. */
   limit: number;
@@ -26,7 +30,8 @@ export interface CandlePlan {
 }
 
 const HOUR = 3600;
-const plan = (timeframe: CandlePlan["timeframe"], aggregate: CandlePlan["aggregate"], limit: number, step: number, stepLabel: string, spanLabel: string): CandlePlan => ({
+const plan = (period: Period, timeframe: CandlePlan["timeframe"], aggregate: CandlePlan["aggregate"], limit: number, step: number, stepLabel: string, spanLabel: string): CandlePlan => ({
+  period,
   timeframe,
   aggregate,
   limit,
@@ -36,12 +41,31 @@ const plan = (timeframe: CandlePlan["timeframe"], aggregate: CandlePlan["aggrega
   spanLabel,
 });
 
-const FIRST_HOURS = plan("minute", 5, 96, 300, "5 minutes", "8 hours");
-const FIRST_DAYS = plan("minute", 15, 192, 900, "15 minutes", "2 days");
-const WEEK = plan("hour", 1, 168, HOUR, "1 hour", "7 days");
+const FIRST_HOURS = plan("8h", "minute", 5, 96, 300, "5 minutes", "8 hours");
+const FIRST_DAYS = plan("2d", "minute", 15, 192, 900, "15 minutes", "2 days");
+const WEEK = plan("7d", "hour", 1, 168, HOUR, "1 hour", "7 days");
+const QUARTER = plan("90d", "day", 1, 90, 24 * HOUR, "1 day", "90 days");
 
-/** The plans, finest first. A pool gets a plan until it is as old as the plan's period, and the last one after that. */
+/** The plans a history opens with, finest first. A pool gets a plan until it is as old as the plan's period, and the last one after that. */
 export const CANDLE_PLANS: readonly CandlePlan[] = [FIRST_HOURS, FIRST_DAYS, WEEK];
+
+/** Every period a reader can choose, shortest first. */
+const PERIOD_PLANS: readonly CandlePlan[] = [...CANDLE_PLANS, QUARTER];
+
+/** The plan for a period named in a question. Null for a name that is none. */
+export function periodPlan(name: string): CandlePlan | null {
+  return PERIOD_PLANS.find((p) => p.period === name) ?? null;
+}
+
+/**
+ * The periods worth choosing for a pool: each one until the pool is as old as it, and the next one
+ * after that. A longer one would draw the same trades again in coarser steps.
+ */
+export function periodsFor(poolCreatedAt: number | null, nowSeconds: number): CandlePlan[] {
+  if (poolCreatedAt === null) return [...PERIOD_PLANS];
+  const age = nowSeconds - poolCreatedAt;
+  return PERIOD_PLANS.filter((_, i) => i === 0 || age >= PERIOD_PLANS[i - 1].span);
+}
 
 /**
  * Which candles to ask for. A week of hours says nothing about a pool that opened

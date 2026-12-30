@@ -62,7 +62,7 @@ describe("the price reader", () => {
     expect(state.calls).toEqual(["pools 6eGW", "candles 7pkb hour/1 x168"]);
     expect(price).toMatchObject({ mint: MINT, status: "found", fetchedAt: START, dropped: 0 });
     expect(price.pool).toEqual({ address: POOL_A, pair: "AMBR / SOL", dex: "Orca", createdAt: Date.UTC(2026, 2, 14, 9, 26, 53) / 1000 });
-    expect(price.plan).toEqual({ step: 3600, span: 168 * 3600, stepLabel: "1 hour", spanLabel: "7 days" });
+    expect(price.plan).toEqual({ period: "7d", step: 3600, span: 168 * 3600, stepLabel: "1 hour", spanLabel: "7 days" });
     expect(price.candles).toHaveLength(24);
     expect(price.candles[0][0]).toBeLessThan(price.candles[23][0]);
   });
@@ -73,6 +73,16 @@ describe("the price reader", () => {
     const { state, read } = setup({ pools: () => tokenAnswer([a, b], [b.id, a.id]) });
     expect((await read(MINT)).pool?.address).toBe(POOL_B);
     expect(state.calls[1]).toBe("candles BHGZ hour/1 x168");
+  });
+
+  it("reads the period it is asked for, keeps each one apart and learns the pool only once", async () => {
+    const { state, read } = setup();
+    await read(MINT);
+    const quarter = await read(MINT, "90d");
+    expect(quarter.plan).toEqual({ period: "90d", step: 86400, span: 90 * 86400, stepLabel: "1 day", spanLabel: "90 days" });
+    await Promise.all([read(MINT), read(MINT, "90d"), read(MINT, "8h"), read(MINT, "8h")]);
+    expect(state.calls).toEqual(["pools 6eGW", "candles 7pkb hour/1 x168", "candles 7pkb day/1 x90", "candles 7pkb minute/5 x96"]);
+    expect((await read(MINT)).plan?.period).toBe("7d");
   });
 
   it("asks for finer candles when the pool is young", async () => {

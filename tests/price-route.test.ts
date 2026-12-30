@@ -5,7 +5,7 @@ import { MarketError } from "@/lib/market/reader";
 import { climb, MINT, POOL_A } from "./support/market-answers";
 
 const getPriceHistory = vi.fn();
-vi.mock("@/lib/market/geckoterminal", () => ({ getPriceHistory: (mint: string) => getPriceHistory(mint) }));
+vi.mock("@/lib/market/geckoterminal", () => ({ getPriceHistory: (...args: unknown[]) => getPriceHistory(...args) }));
 
 const { GET } = await import("@/partner/routes/price");
 
@@ -14,14 +14,14 @@ const history = (over: Partial<PriceHistory> = {}): PriceHistory => ({
   mint: MINT,
   status: "found",
   pool: { address: POOL_A, pair: "AMBR / SOL", dex: "Orca", createdAt: null },
-  plan: { step: 3600, span: 168 * 3600, stepLabel: "1 hour", spanLabel: "7 days" },
+  plan: { period: "7d", step: 3600, span: 168 * 3600, stepLabel: "1 hour", spanLabel: "7 days" },
   candles: climb(3).reverse(),
   dropped: 0,
   fetchedAt: T,
   ...over,
 });
 
-const ask = (mint: string = MINT) => GET(new Request(`https://partner.invalid/api/token/${mint}/price`), { mint });
+const ask = (mint: string = MINT, query = "") => GET(new Request(`https://partner.invalid/api/token/${mint}/price${query}`), { mint });
 
 beforeEach(() => {
   getPriceHistory.mockReset();
@@ -34,13 +34,26 @@ describe("the question for a price history", () => {
     getPriceHistory.mockResolvedValue(history());
     const res = await ask();
     expect(res.status).toBe(200);
-    expect(getPriceHistory).toHaveBeenCalledWith(MINT);
+    expect(getPriceHistory).toHaveBeenCalledWith(MINT, undefined);
     expect(await res.json()).toEqual({ ...history(), source: { name: "GeckoTerminal", url: "https://www.geckoterminal.com" } });
   });
 
   it("refuses anything that is not an address without asking the source", async () => {
     for (const bad of ["abc", "0x52908400098527886E0F7030069857D2E4169EE7", `${MINT}x`]) {
       const res = await ask(bad);
+      expect(res.status, bad).toBe(400);
+      expect((await res.json()).error.code).toBe("INVALID_INPUT");
+    }
+    expect(getPriceHistory).not.toHaveBeenCalled();
+  });
+
+  it("passes on the period that was asked for, and refuses one it does not know without asking the source", async () => {
+    getPriceHistory.mockResolvedValue(history());
+    expect((await ask(MINT, "?period=90d")).status).toBe(200);
+    expect(getPriceHistory).toHaveBeenLastCalledWith(MINT, "90d");
+    getPriceHistory.mockClear();
+    for (const bad of ["", "1y", "90D", "7d&limit=1000".replace("&", "%26")]) {
+      const res = await ask(MINT, `?period=${bad}`);
       expect(res.status, bad).toBe(400);
       expect((await res.json()).error.code).toBe("INVALID_INPUT");
     }
