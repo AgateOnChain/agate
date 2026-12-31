@@ -2,6 +2,12 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 31 December 2026
+
+### Fixed
+
+- Two packages behind the lint check are updated, because the installed versions had published advisories. Neither is part of the site or the partner.
+
 ## 30 December 2026
 
 ### Added
