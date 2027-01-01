@@ -2,6 +2,12 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 1 January 2027
+
+### Added
+
+- Every token has a pressure test. Pick which of its largest wallets sell, and Agate works out from the pool what they would be paid, how far the price would fall and what your own tokens would still bring after them.
+
 ## 31 December 2026
 
 ### Fixed

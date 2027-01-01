@@ -154,6 +154,31 @@ export async function getAccounts(addresses: string[], opts: Opts & { fresh?: bo
   return out;
 }
 
+/** An account as it lies on chain: its program and its bytes. */
+export interface RawBytes {
+  owner: string;
+  data: Uint8Array;
+}
+
+/** The bytes of up to a few hundred accounts, for the few programs whose accounts Agate reads itself. Null for an account that does not exist. */
+export async function getRawAccounts(addresses: string[], opts: Opts = {}): Promise<Record<string, RawBytes | null>> {
+  const out: Record<string, RawBytes | null> = {};
+  const unique = [...new Set(addresses)];
+  for (let i = 0; i < unique.length; i += 100) {
+    const chunk = unique.slice(i, i + 100);
+    const res = await rpc<{ value: ({ owner: string; data: [string, string] } | null)[] }>(
+      "getMultipleAccounts",
+      [chunk, { encoding: "base64", commitment: "finalized" }],
+      { ttl: TTL.pool, signal: opts.signal },
+    );
+    chunk.forEach((a, j) => {
+      const raw = res.value[j];
+      out[a] = raw ? { owner: raw.owner, data: Uint8Array.from(atob(raw.data[0]), (c) => c.charCodeAt(0)) } : null;
+    });
+  }
+  return out;
+}
+
 // --- token holdings -----------------------------------------------------------
 
 interface RawTokenAccountRow {

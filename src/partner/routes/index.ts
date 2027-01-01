@@ -8,6 +8,7 @@ import * as funding from "./funding";
 import * as holders from "./holders";
 import * as launch from "./launch";
 import * as origins from "./origins";
+import * as pool from "./pool";
 import * as price from "./price";
 import * as token from "./token";
 import * as tx from "./tx";
@@ -16,7 +17,7 @@ import * as tx from "./tx";
  * Requests per minute for everybody together, by kind. The partner cannot tell visitors apart, so it only
  * protects the providers behind it. How much one visitor may ask is counted by Agate, which cannot read what.
  */
-export const CEILINGS = { account: 900, activity: 900, token: 900, holders: 90, tx: 900, launch: 60, origins: 240, price: 60 } as const;
+export const CEILINGS = { account: 900, activity: 900, token: 900, holders: 90, tx: 900, launch: 60, origins: 240, pool: 240, price: 60 } as const;
 type Kind = keyof typeof CEILINGS;
 
 /** `id` is what the route calls the part of the path between the slashes, if there is one. */
@@ -30,6 +31,7 @@ const ROUTES: { path: RegExp; id?: string; kind: Kind; GET: Handler }[] = [
   { path: /^\/api\/token\/([^/]+)\/balances$/, id: "mint", kind: "token", GET: balances.GET as Handler },
   { path: /^\/api\/token\/([^/]+)\/holders$/, id: "mint", kind: "holders", GET: holders.GET as Handler },
   { path: /^\/api\/token\/([^/]+)\/launch$/, id: "mint", kind: "launch", GET: launch.GET as Handler },
+  { path: /^\/api\/token\/([^/]+)\/pool$/, id: "mint", kind: "pool", GET: pool.GET as Handler },
   { path: /^\/api\/token\/([^/]+)\/price$/, id: "mint", kind: "price", GET: price.GET as Handler },
   { path: /^\/api\/tx\/([^/]+)$/, id: "sig", kind: "tx", GET: tx.GET as Handler },
 ];

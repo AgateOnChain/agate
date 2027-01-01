@@ -22,6 +22,7 @@ const CONTENTS: [string, string][] = [
   ["rules", "Token rules"],
   ["holders", "Largest accounts"],
   ["holder-check", "Holder check"],
+  ["pressure-test", "Pressure test"],
   ["token-network", "A token as a network"],
   ["creation", "Creation block"],
   ["funding", "First funding"],
@@ -225,6 +226,27 @@ export default function Page() {
         </p>
         <p>
           <strong>The percentage is not a chance of profit and not advice to buy or sell.</strong> A wallet with a sign can be harmless, a careful insider shows none, and a price can fall with every wallet clean.
+        </p>
+
+        <h2 id="pressure-test">Pressure test</h2>
+        <p>
+          The test answers one question: if these wallets sold everything now, what would the pool pay, and what would be left of the price? It offers the same large wallets as the holder check, and you choose who sells.
+        </p>
+        <p>
+          A launched token usually trades in a pool with two sides: the token, and what it is paid in, such as SOL. The two sides multiplied with each other stay the same in every trade. So a sale of <em>a</em> tokens
+          into a pool with <em>T</em> tokens and <em>S</em> SOL pays <em>S × a ÷ (T + a)</em>, and of the price <em>(T ÷ (T + a))²</em> is left. In which order the wallets sell makes no difference to what they get
+          together.
+        </p>
+        <ul>
+          <li>Agate reads the curves of pump.fun and Raydium LaunchLab, and the pools of PumpSwap and Raydium CPMM. It finds them from the token&apos;s address alone. Some PumpSwap pools count with more SOL than they hold. The test does the same, and never pays out more than is there.</li>
+          <li>Pools that spread their liquidity over price ranges, such as Orca Whirlpools or Meteora DLMM, follow other rules and are not calculated.</li>
+          <li>One pool is calculated. If a larger one is known, or could exist without being among the largest accounts, there is no result instead of a wrong one. Smaller known pools are named below the result.</li>
+          <li>Fees are left out. They make a real sale pay slightly less.</li>
+          <li>The amount you type for yourself is calculated in your browser and sent nowhere.</li>
+        </ul>
+        <p>
+          <strong>It is a sum about this moment. It does not say that anyone will sell.</strong> Buyers can step in between two sales, and every trade changes the pool. Agate reads it again every 30 seconds while the page is in
+          front.
         </p>
 
         <h2 id="token-network">A token as a network</h2>

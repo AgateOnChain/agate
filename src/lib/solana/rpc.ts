@@ -469,6 +469,8 @@ export const TTL = {
   transaction: 24 * 60 * 60 * 1000,
   signatures: 20 * 1000,
   account: 30 * 1000,
+  /** Every trade changes a pool. */
+  pool: 10 * 1000,
   supply: 60 * 1000,
   holders: 5 * 60 * 1000,
   metadata: 60 * 60 * 1000,

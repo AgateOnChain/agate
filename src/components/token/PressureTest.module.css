@@ -1,0 +1,309 @@
+.section {
+  margin-top: var(--gap-tile);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  grid-template-areas:
+    "stone head"
+    "stone result"
+    "wallets wallets"
+    "own own"
+    "foot foot";
+  grid-template-rows: auto 1fr;
+  gap: 24px clamp(28px, 4vw, 64px);
+  padding: clamp(20px, 2.1vw, 28px);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--bg-2);
+}
+
+.short {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.tile h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.head {
+  grid-area: head;
+  min-width: 0;
+}
+
+.head > p {
+  margin-top: 8px;
+}
+
+.sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.sets button,
+.wallets button {
+  border-radius: 10px;
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out);
+}
+
+.sets button {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: var(--size-support);
+  font-weight: 500;
+}
+
+.sets button:hover,
+.wallets button:hover {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg-3);
+}
+
+.sets button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+.stone {
+  grid-area: stone;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Where the stone ended before anyone sold. */
+.ghost {
+  fill: none;
+  stroke: var(--hair-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+}
+
+.inside {
+  transform: scale(var(--left));
+  transition: transform 620ms var(--ease-out);
+}
+
+.piece {
+  fill: var(--sand);
+  cursor: pointer;
+  transition:
+    transform 420ms var(--ease-out),
+    fill 320ms var(--ease-out);
+}
+
+.piece:hover {
+  fill: var(--fg);
+}
+
+.piece[data-sells] {
+  fill: var(--burn);
+  transform: translate(var(--dx), var(--dy));
+}
+
+.result {
+  grid-area: result;
+  align-self: end;
+  min-width: 0;
+}
+
+.figure {
+  margin-bottom: 12px;
+  font-size: var(--size-figure);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.figure small {
+  margin-left: 0.12em;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--fg-2);
+}
+
+.money {
+  margin-top: 20px;
+}
+
+.money > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.money dt,
+.own dt {
+  color: var(--fg-2);
+}
+
+.money [data-main] dt,
+.money [data-main] dd {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.money dd {
+  text-align: right;
+  color: var(--fg-2);
+}
+
+.dry {
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+  color: var(--burn);
+}
+
+.wallets {
+  grid-area: wallets;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 8px;
+}
+
+.wallets button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: var(--size-support);
+}
+
+.wallets button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallets small {
+  flex: none;
+  font-size: var(--size-label);
+  color: var(--fg-3);
+}
+
+.wallets button[aria-pressed="true"] {
+  background: var(--burn-wash);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--burn);
+}
+
+.wallets button[aria-pressed="true"] small {
+  color: var(--burn);
+}
+
+.own {
+  grid-area: own;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  align-items: end;
+  gap: 8px clamp(20px, 3vw, 40px);
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.own label span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fg-2);
+}
+
+.own input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.own dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.own dd {
+  font-size: 1.5rem;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+}
+
+.own > p {
+  grid-column: 1 / -1;
+}
+
+.foot {
+  grid-area: foot;
+  max-width: 100ch;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.foot a {
+  white-space: nowrap;
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .tile:not(.short) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "stone" "result" "wallets" "own" "foot";
+    grid-template-rows: none;
+  }
+
+  .stone {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+
+  .own {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .wallets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wallets button {
+    padding: 0 10px;
+  }
+
+  .own dd {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inside,
+  .piece {
+    transition: none;
+  }
+}

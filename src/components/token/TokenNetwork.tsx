@@ -20,6 +20,7 @@ import { EdgePanel, type End } from "../roots/panels";
 import type { Arrived, Meta, Slice } from "../roots/useRoots";
 import ex from "../roots/RootsExplorer.module.css";
 import { HolderCheck } from "./HolderCheck";
+import { PressureTest } from "./PressureTest";
 import { TokenCanvas, type ReplayState, type SupplySplit, type TokenSelection } from "./TokenCanvas";
 import { HoldersPanel, TokenList, TokenNodePanel, TokenOverview, type Signs } from "./TokenPanels";
 import { TokenPrice } from "./TokenPrice";
@@ -439,6 +440,8 @@ export function TokenNetwork({ mint, mintInfo, slice, arrived, onHold, meta, onL
           </p>
         </div>
       </section>
+
+      <PressureTest key={mint} mint={mint} view={tokenView} conc={conc} holders={holderCheck} />
 
       <div className={`page ${tokenStyles.panel}`}>
         <TokenPrice mint={mint} symbol={symbol} />
