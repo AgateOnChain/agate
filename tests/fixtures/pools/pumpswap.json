@@ -28,11 +28,13 @@
   "venue": "PumpSwap",
   "holder": "CM99ekTgNUXEoeerXLjZX6U7J3f1JAYghezkUCnEjs52",
   "curve": false,
-  "base": "120876458231332",
-  "quote": "150405229890",
-  "payable": "133112927125",
   "quoteMint": "So11111111111111111111111111111111111111112",
   "quoteSymbol": "SOL",
   "quoteDecimals": 9
+ },
+ "sides": {
+  "base": "120876458231332",
+  "quote": "150405229890",
+  "payable": "133112927125"
  }
 }

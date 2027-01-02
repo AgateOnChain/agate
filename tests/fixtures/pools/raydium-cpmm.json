@@ -32,11 +32,13 @@
   "venue": "Raydium CPMM",
   "holder": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
   "curve": false,
-  "base": "435814545978212",
-  "quote": "40354113736",
-  "payable": "40354113736",
   "quoteMint": "So11111111111111111111111111111111111111112",
   "quoteSymbol": "SOL",
   "quoteDecimals": 9
+ },
+ "sides": {
+  "base": "435814545978212",
+  "quote": "40354113736",
+  "payable": "40354113736"
  }
 }

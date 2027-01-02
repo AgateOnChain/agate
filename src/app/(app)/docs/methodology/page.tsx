@@ -230,22 +230,28 @@ export default function Page() {
 
         <h2 id="pressure-test">Pressure test</h2>
         <p>
-          The test answers one question: if these wallets sold everything now, what would the pool pay, and what would be left of the price? It offers the same large wallets as the holder check, and you choose who sells.
+          The test answers one question: if these wallets sold everything now, what would the token&apos;s pools pay, and what would be left of the price? It offers the same large wallets as the holder check, and you choose who
+          sells.
         </p>
         <p>
-          A launched token usually trades in a pool with two sides: the token, and what it is paid in, such as SOL. The two sides multiplied with each other stay the same in every trade. So a sale of <em>a</em> tokens
-          into a pool with <em>T</em> tokens and <em>S</em> SOL pays <em>S × a ÷ (T + a)</em>, and of the price <em>(T ÷ (T + a))²</em> is left. In which order the wallets sell makes no difference to what they get
-          together.
+          The simplest pool has two sides: the token, and what it is paid in, such as SOL. The two sides multiplied with each other stay the same in every trade. So a sale of <em>a</em> tokens into a pool with <em>T</em> tokens and{" "}
+          <em>S</em> SOL pays <em>S × a ÷ (T + a)</em>, and of the price <em>(T ÷ (T + a))²</em> is left. In which order the wallets sell makes no difference to what they get together.
+        </p>
+        <p>
+          Other pools spread their liquidity over steps of the price. Between two steps the same rule holds, with another amount of liquidity. So Agate reads the steps below today&apos;s price and walks down them until everything is
+          sold. Where no step follows, nobody buys any more, and the pool is empty.
         </p>
         <ul>
-          <li>Agate reads the curves of pump.fun and Raydium LaunchLab, and the pools of PumpSwap and Raydium CPMM. It finds them from the token&apos;s address alone. Some PumpSwap pools count with more SOL than they hold. The test does the same, and never pays out more than is there.</li>
-          <li>Pools that spread their liquidity over price ranges, such as Orca Whirlpools or Meteora DLMM, follow other rules and are not calculated.</li>
-          <li>One pool is calculated. If a larger one is known, or could exist without being among the largest accounts, there is no result instead of a wrong one. Smaller known pools are named below the result.</li>
-          <li>Fees are left out. They make a real sale pay slightly less.</li>
+          <li>Agate reads the launch curves of pump.fun, Raydium LaunchLab and Meteora, and the pools of PumpSwap, Raydium AMM v4, Raydium CPMM, Raydium Concentrated Liquidity, Orca Whirlpools, Meteora DAMM v2 and Meteora DLMM.</li>
+          <li>It finds them from the token&apos;s address, and from the exchanges among its largest accounts. If those hold more in pools Agate cannot read, or a larger pool could exist below that list, there is no result instead of a wrong one. Pools too small for that list are left out. A widely held token can have many of them, and together they would pay something on top.</li>
+          <li>Several pools are calculated together. The sale is split so that all of them end at the same price, which is the split that pays the most. Today&apos;s price is that of the pool that can pay out the most.</li>
+          <li>Pools in USDC and in SOL are counted in one unit, at the price of Orca&apos;s pool for the two. Pools that pay in anything else are left out next to them.</li>
+          <li>Some PumpSwap pools count with more SOL than they hold. The test does the same, and never pays out more than is there.</li>
+          <li>Open limit orders are not counted, and fees are left out. Fees make a real sale pay slightly less.</li>
           <li>The amount you type for yourself is calculated in your browser and sent nowhere.</li>
         </ul>
         <p>
-          <strong>It is a sum about this moment. It does not say that anyone will sell.</strong> Buyers can step in between two sales, and every trade changes the pool. Agate reads it again every 30 seconds while the page is in
+          <strong>It is a sum about this moment. It does not say that anyone will sell.</strong> Buyers can step in between two sales, and every trade changes the pools. Agate reads them again every 30 seconds while the page is in
           front.
         </p>
 

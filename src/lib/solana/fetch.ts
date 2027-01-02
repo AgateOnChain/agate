@@ -179,6 +179,16 @@ export async function getRawAccounts(addresses: string[], opts: Opts = {}): Prom
   return out;
 }
 
+/** The accounts of a program that have this size and name an address at this place, such as the pool an exchange's account belongs to. */
+export async function findAccounts(program: string, size: number, offset: number, address: string, opts: Opts = {}): Promise<Record<string, RawBytes>> {
+  const rows = await rpc<{ pubkey: string; account: { owner: string; data: [string, string] } }[]>(
+    "getProgramAccounts",
+    [program, { encoding: "base64", commitment: "finalized", filters: [{ dataSize: size }, { memcmp: { offset, bytes: address } }] }],
+    { ttl: TTL.pool, signal: opts.signal },
+  );
+  return Object.fromEntries(rows.map((r) => [r.pubkey, { owner: r.account.owner, data: Uint8Array.from(atob(r.account.data[0]), (c) => c.charCodeAt(0)) }]));
+}
+
 // --- token holdings -----------------------------------------------------------
 
 interface RawTokenAccountRow {

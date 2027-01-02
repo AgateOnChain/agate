@@ -13,8 +13,11 @@ export interface PoolState {
 /** How often the pool is read again while the tab is in front. Every trade changes it. */
 const AGAIN_MS = 30_000;
 
-/** The pool a token trades in, once `start` is true. A reading that fails later leaves the last one standing. */
-export function usePool(mint: string, start: boolean): PoolState {
+/**
+ * The pools a token trades in, once `start` is true. `at` names accounts of exchanges that hold the token, as the
+ * question takes them. A reading that fails later leaves the last one standing.
+ */
+export function usePool(mint: string, at: string, start: boolean): PoolState {
   const [data, setData] = useState<PoolResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -23,20 +26,20 @@ export function usePool(mint: string, start: boolean): PoolState {
   useEffect(() => {
     if (!start) return;
     const stop = new AbortController();
-    getJson<PoolResponse>(`/api/token/${mint}/pool`, stop.signal).then(
+    getJson<PoolResponse>(`/api/token/${mint}/pool${at ? `?at=${at}` : ""}`, stop.signal).then(
       (res) => {
         setData(res);
         setError(null);
       },
       (err: Error) => {
-        if (err.name !== "AbortError") setError(err.message || "The pool could not be read.");
+        if (err.name !== "AbortError") setError(err.message || "The pools could not be read.");
       },
     );
     return () => stop.abort();
-  }, [mint, start, attempt]);
+  }, [mint, at, start, attempt]);
 
   // Without a pool there is nothing that could have changed.
-  const live = start && current?.status === "found";
+  const live = start && !!current && current.pools.length > 0;
   useEffect(() => {
     if (!live) return;
     const id = window.setInterval(() => document.visibilityState === "visible" && setAttempt((n) => n + 1), AGAIN_MS);

@@ -6,6 +6,8 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Added
 
+- The pressure test reads Orca Whirlpools, Meteora DLMM, Meteora DAMM v2, Meteora's launch curve, Raydium AMM v4 and Raydium Concentrated Liquidity. Before, a token that trades there had no result.
+- A token with several pools is tested against all of them together, also when some pay in SOL and some in USDC.
 - An address on the site that leads nowhere opens a page with the search field instead of a bare error.
 
 ### Fixed

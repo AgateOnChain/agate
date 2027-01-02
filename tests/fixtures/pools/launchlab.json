@@ -20,11 +20,13 @@
   "venue": "Raydium LaunchLab",
   "holder": "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh",
   "curve": true,
-  "base": "751101181782614",
-  "quote": "42859316750",
-  "payable": "12858463799",
   "quoteMint": "So11111111111111111111111111111111111111112",
   "quoteSymbol": "SOL",
   "quoteDecimals": 9
+ },
+ "sides": {
+  "base": "751101181782614",
+  "quote": "42859316750",
+  "payable": "12858463799"
  }
 }

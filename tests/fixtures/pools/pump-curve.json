@@ -21,11 +21,13 @@
   "venue": "pump.fun",
   "holder": "CjEABfKo1w1oUhLAiU15YS9mzUcSepfdhJb8QcjUEMu9",
   "curve": true,
-  "base": "955140160155029",
-  "quote": "18793123332866",
-  "payable": "2064263286309",
   "quoteMint": "3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump",
   "quoteSymbol": "BUTTCOIN",
   "quoteDecimals": 6
+ },
+ "sides": {
+  "base": "955140160155029",
+  "quote": "18793123332866",
+  "payable": "2064263286309"
  }
 }

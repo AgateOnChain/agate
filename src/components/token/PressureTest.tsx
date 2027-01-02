@@ -7,7 +7,7 @@ import { bandPath, bandRadius, seedOf, stoneShape, type StoneShape } from "@/lib
 import { DEX_PROGRAMS, labelFor } from "@/lib/solana/labels";
 import { formatCompact, parseUnits, shareText, shortAddress } from "@/lib/solana/format";
 import type { Concentration } from "@/lib/token/holders";
-import { fallText, PRESSED_AT_FIRST, sell, sidesOf, standing, type Sale, type Sides } from "@/lib/token/pressure";
+import { endOf, fallText, market, PRESSED_AT_FIRST, reserve, sell, standing, type Ladder, type Sale } from "@/lib/token/pressure";
 import type { HolderCheckState } from "./useHolderCheck";
 import { usePool } from "./usePool";
 import { titleOf, type TokenView } from "./view";
@@ -21,6 +21,8 @@ interface Props {
 }
 
 const ZERO = BigInt(0);
+/** How many accounts of exchanges the question about the pools names. The partner takes no more. */
+const EXCHANGES = 6;
 
 /** An account where a token is traded: a pool itself, or an address that signs for the pools of one program. */
 const isExchange = (programs: TokenView["meta"]["ownerPrograms"]) => (owner: string) => {
@@ -35,27 +37,31 @@ const isExchange = (programs: TokenView["meta"]["ownerPrograms"]) => (owner: str
  */
 export function PressureTest({ mint, view, conc, holders }: Props) {
   const wallets = holders.wallets;
-  const { data, error, again } = usePool(mint, wallets.length > 0);
+  const exchange = useMemo(() => isExchange(view.meta.ownerPrograms), [view.meta.ownerPrograms]);
+  const at = useMemo(() => {
+    const accounts = conc?.groups.flatMap((g) => (g.owner && exchange(g.owner) ? g.accounts : [])) ?? [];
+    return accounts.slice(0, EXCHANGES).sort().join(",");
+  }, [conc, exchange]);
+  const { data, error, again } = usePool(mint, at, wallets.length > 0);
   /** The wallets that sell. Null until the reader chooses: then the largest ones do. */
   const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
   const [own, setOwn] = useState("");
 
-  const pool = data?.pool ?? null;
-  const sides = useMemo(() => (pool ? sidesOf(pool) : null), [pool]);
-  const place = useMemo(() => (pool && sides && conc ? standing({ base: sides.base, holder: pool.holder, curve: pool.curve }, conc.groups, isExchange(view.meta.ownerPrograms)) : null), [pool, sides, conc, view.meta.ownerPrograms]);
+  const trade = useMemo(() => (data ? market(data.pools, data.solRoot === null ? null : BigInt(data.solRoot)) : null), [data]);
+  const place = useMemo(() => (trade && conc ? standing(trade.pools.map((p) => ({ held: BigInt(p.held), holder: p.holder, curve: p.curve })), conc.groups, exchange) : null), [trade, conc, exchange]);
 
   if (wallets.length === 0) return null;
 
   const why = error
     ? error
-    : data?.status === "none"
+    : data && !trade
       ? `${view.symbol} has no pool this test can calculate with yet.`
       : place && !place.main
         ? `${view.symbol} trades in more or larger pools than this test can calculate with yet.`
-        : !sides || !place
-          ? "Reading the pool."
+        : !trade || !place
+          ? "Reading the pools."
           : null;
-  if (why || !pool || !sides || !place) {
+  if (why || !trade || !place) {
     return (
       <section className={`page ${styles.section}`} aria-labelledby="pressure-test">
         <div className={`${styles.tile} ${styles.short}`}>
@@ -77,15 +83,21 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
   const marked = holders.check?.wallets.filter((w) => w.signs.length > 0).map((w) => w.address) ?? [];
   const selling = chosen ?? new Set(first(PRESSED_AT_FIRST));
   const pressed = wallets.filter((w) => selling.has(w.address));
-  const sale = sell(sides, pressed.reduce((s, w) => s + w.amount, ZERO));
+  const sale = sell(trade.ladder, pressed.reduce((s, w) => s + w.amount, ZERO));
   const toggle = (address: string) => {
     const next = new Set(selling);
     if (!next.delete(address)) next.add(address);
     setChosen(next);
   };
 
-  const unit = pool.quoteSymbol ?? shortAddress(pool.quoteMint);
-  const paid = (amount: bigint) => `${formatCompact(amount, pool.quoteDecimals)} ${unit}`;
+  const { main } = trade;
+  const unit = main.quoteSymbol ?? shortAddress(main.quoteMint);
+  const paid = (amount: bigint) => `${formatCompact(amount, main.quoteDecimals)} ${unit}`;
+  const several = trade.paying.length > 1;
+  /** More is sold than what was read of the pools can take, so the real end is somewhere below. */
+  const end = endOf(trade.ladder);
+  const beyond = sale.drained && trade.cut && end >= 1_000;
+  const left = beyond ? end : sale.left;
   const sets: [string, string[]][] = [
     ["Largest", first(1)],
     ["Top 5", first(5)],
@@ -118,12 +130,12 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
           </div>
         </div>
 
-        <PressedStone mint={mint} wallets={wallets} selling={selling} left={sale.left} onToggle={toggle} title={(a) => titleOf(a, view)} />
+        <PressedStone mint={mint} wallets={wallets} selling={selling} left={left} onToggle={toggle} title={(a) => titleOf(a, view)} />
 
         <div className={styles.result}>
           <div role="status">
             <p className={styles.figure}>
-              <span className="num">{sale.left < 1_000_000 && !fallText(sale.left).startsWith("under") ? `−${fallText(sale.left)}` : fallText(sale.left)}</span> <small>price</small>
+              <span className="num">{left < 1_000_000 && !fallText(left).startsWith("under") ? `−${fallText(left)}` : fallText(left)}</span> <small>price</small>
             </p>
             <p className="t-support">{n === 0 ? "Nobody sells." : `if ${n === 1 ? "this wallet sells" : `these ${n} wallets sell`} everything, ${shareText(sale.sold, view.supply) ?? "n/a"} of the supply.`}</p>
           </div>
@@ -133,15 +145,19 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
               <dd className="num">{paid(sale.paper)}</dd>
             </div>
             <div data-main>
-              <dt>What the pool would pay</dt>
+              <dt>What the {several ? "pools" : "pool"} would pay</dt>
               <dd className="num">{paid(sale.paid)}</dd>
             </div>
             <div>
-              <dt>Left in the pool</dt>
-              <dd className="num">{paid(sale.after.payable)}</dd>
+              <dt>Left in the {several ? "pools" : "pool"}</dt>
+              <dd className="num">{paid(reserve(sale.after))}</dd>
             </div>
           </dl>
-          {sale.drained && <p className={styles.dry}>The pool would be empty before all of it is sold.</p>}
+          {beyond ? (
+            <p className={styles.dry}>More is sold than Agate reads of these pools. The price would fall further than shown.</p>
+          ) : (
+            sale.drained && <p className={styles.dry}>The {several ? "pools" : "pool"} would be empty before all of it is sold.</p>
+          )}
         </div>
 
         <ul className={styles.wallets} aria-label="The largest wallets">
@@ -155,11 +171,12 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
           ))}
         </ul>
 
-        <OwnTokens own={own} onChange={setOwn} sides={sides} sale={sale} view={view} paid={paid} />
+        <OwnTokens own={own} onChange={setOwn} ladder={trade.ladder} sale={sale} view={view} paid={paid} />
 
         <p className={`t-label ${styles.foot}`}>
-          Calculated with the {pool.venue} {pool.curve ? "curve" : "pool"} as it is now, before fees and without new buyers.
-          {place.others > ZERO && ` Other pools hold ${formatCompact(place.others, view.decimals)} ${view.symbol} and are not counted.`} It does not say that anyone will sell, and it is not advice.{" "}
+          {poolsText(trade.paying)} before fees and without new buyers.
+          {place.others > ZERO && ` Other pools hold ${formatCompact(place.others, view.decimals)} ${view.symbol} and are not counted.`}
+          {!main.curve && " Pools too small to be among the largest accounts are left out."} It does not say that anyone will sell, and it is not advice.{" "}
           <Link href="/docs/methodology#pressure-test">How it is calculated</Link>
         </p>
       </div>
@@ -167,8 +184,16 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
   );
 }
 
+/** Which pools the sum is about. */
+function poolsText(pools: { venue: string; curve: boolean }[]): string {
+  if (pools.length === 1) return `Calculated with the ${pools[0].venue} ${pools[0].curve ? "curve" : "pool"} as it is now,`;
+  const venues = [...new Set(pools.map((p) => p.venue))];
+  const names = venues.length > 1 ? `${venues.slice(0, -1).join(", ")} and ${venues[venues.length - 1]}` : venues[0];
+  return `Calculated with ${pools.length} pools at ${names} together as they are now,`;
+}
+
 /** What the reader's own amount brings now, and after the chosen wallets. Nothing typed here leaves the browser. */
-function OwnTokens({ own, onChange, sides, sale, view, paid }: { own: string; onChange: (v: string) => void; sides: Sides; sale: Sale; view: TokenView; paid: (v: bigint) => string }) {
+function OwnTokens({ own, onChange, ladder, sale, view, paid }: { own: string; onChange: (v: string) => void; ladder: Ladder; sale: Sale; view: TokenView; paid: (v: bigint) => string }) {
   const typed = own.trim() === "" ? null : parseUnits(own, view.decimals);
   const wrong = own.trim() !== "" && typed === null;
   const tooMuch = typed !== null && view.supply !== null && typed > view.supply;
@@ -182,7 +207,7 @@ function OwnTokens({ own, onChange, sides, sale, view, paid }: { own: string; on
       <dl>
         <div>
           <dt>If you go first</dt>
-          <dd className="num">{amount > ZERO ? paid(sell(sides, amount).paid) : "–"}</dd>
+          <dd className="num">{amount > ZERO ? paid(sell(ladder, amount).paid) : "–"}</dd>
         </div>
         <div>
           <dt>If you go last</dt>
