@@ -8,8 +8,8 @@ export interface ClaimSource {
 }
 
 /**
- * Names the account a project's claims came from. pump.fun derives one account for each creator. bond.rip pays
- * many creators from one, so a payment from it shows who paid, not for which token.
+ * Names the account a project's claims came from. pump.fun derives one account for each creator.
+ * An account that pays many creators shows who paid, not for which token.
  */
 export function claimSource(sources: string[], labels: Record<string, KnownLabel>, income: string): ClaimSource | null {
   if (sources.length !== 1) return null;

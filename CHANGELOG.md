@@ -14,6 +14,10 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 - The pressure test asks every exchange it reads for all pools of a token. Before, it only knew pools among the token's largest accounts, so widely held tokens were missing some or had no result. What is left out is named below the result. Tokens with more than about 5,000 pools, and the ones other tokens are paid in, such as SOL and USDC, get no result.
 
+### Removed
+
+- The block a token was created in is read for launches on pump.fun and Raydium LaunchLab, and for no other launchpad.
+
 ### Fixed
 
 - A token that left its launch curve at Meteora is tested against its new pool, no longer against the empty curve.
@@ -71,8 +75,8 @@ What changed for people who use Agate or work on it. There is no numbered releas
 ### Added
 
 - A demo page with a short recording: a token, its transfers and who holds it.
-- Tokens from Raydium LaunchLab and bond.rip show who bought in the block they were created in, like those from pump.fun. The holder check uses it too.
-- The shared accounts of Raydium, Meteora and bond.rip have names instead of bare addresses.
+- Tokens from Raydium LaunchLab show who bought in the block they were created in, like those from pump.fun. The holder check uses it too.
+- The shared accounts of Raydium and Meteora have names instead of bare addresses.
 
 ### Changed
 

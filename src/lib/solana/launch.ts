@@ -12,11 +12,10 @@ import { curveAt, LAUNCHLAB_PROGRAM, launchCandidates, PUMP_PROGRAM, type Candid
 /**
  * The block a token was created in, read from chain.
  *
- * Works for tokens launched on a bonding curve Agate knows: pump.fun, Raydium
- * LaunchLab, and whatever curve bond.rip used. The supply is minted into the curve,
- * so the oldest transactions of the curve's account are the creation and the first
- * purchases. A node lists an account's transactions newest first, which means
- * reading the list to its end. That is bounded.
+ * Works for tokens launched on a bonding curve Agate knows: pump.fun and Raydium
+ * LaunchLab. The supply is minted into the curve, so the oldest transactions of the
+ * curve's account are the creation and the first purchases. A node lists an account's
+ * transactions newest first, which means reading the list to its end. That is bounded.
  */
 
 export interface LaunchReading {
@@ -28,7 +27,7 @@ export interface LaunchReading {
    * "no-creation": the oldest block of the curve does not mint this token.
    */
   status: "found" | "no-curve" | "too-much-history" | "no-creation";
-  /** Where the token was launched, such as "bond.rip". Null when no curve was found. */
+  /** Where the token was launched, such as "pump.fun". Null when no curve was found. */
   venue: string | null;
   /** The account of the bonding curve. Null when none was found. */
   curve: string | null;
@@ -107,13 +106,7 @@ async function findBlock(mint: string, curve: Curve, source: LaunchSource, limit
 }
 
 /** Which of the accounts a launch could have is there and belongs to the program it was derived from. */
-async function findCurve(mint: string, at: Candidates, accounts: Record<string, AccountSummary>, source: LaunchSource): Promise<Curve | null> {
-  const bond = accounts[at.bond]?.bond;
-  if (bond?.mint === mint) {
-    // bond.rip names the account of the curve. For most tokens it is the pool that was asked for already.
-    const pool = accounts[bond.pool] ?? (await source.accounts([bond.pool]))[bond.pool];
-    return curveAt(bond.pool, pool?.ownerProgram, "bond.rip");
-  }
+function findCurve(at: Candidates, accounts: Record<string, AccountSummary>): Curve | null {
   // Anyone can send SOL to a derived address. Only an account the program itself owns is a bonding curve.
   for (const [program, account] of [[PUMP_PROGRAM, at.pump], ...at.launchLab.map((pool) => [LAUNCHLAB_PROGRAM, pool])]) {
     if (accounts[account]?.ownerProgram === program) return curveAt(account, program);
@@ -124,11 +117,11 @@ async function findCurve(mint: string, at: Candidates, accounts: Record<string, 
 export async function readLaunch(mint: string, source: LaunchSource, limits: LaunchLimits, memo?: LaunchMemo): Promise<LaunchReading> {
   const at = await launchCandidates(mint);
   if (!at) throw new NotFoundError("This is not a valid Solana address.");
-  const first = await source.accounts([mint, at.pump, at.bond, ...at.launchLab]);
+  const first = await source.accounts([mint, at.pump, ...at.launchLab]);
   const info = first[mint]?.kind === "mint" ? first[mint].mint : undefined;
   if (!info) throw new NotFoundError("This address is not a token mint.");
 
-  const curve = await findCurve(mint, at, first, source);
+  const curve = findCurve(at, first);
   const base = { mint, venue: curve?.venue ?? null, curve: curve?.account ?? null, supply: info.supply, decimals: info.decimals, held: {}, heldTotal: null, heldRead: 0 };
   if (!curve) return { ...base, status: "no-curve", signaturesRead: 0, block: null, capped: false };
 

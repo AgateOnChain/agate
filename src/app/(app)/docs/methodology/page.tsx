@@ -142,7 +142,7 @@ export default function Page() {
             and which wallet it was derived for, not who holds that wallet&apos;s key.
           </dd>
           <dt>Accounts a program shares</dt>
-          <dd>Some programs hold the tokens of all their pools, or pay all their creators, from one address. Agate names those it has repeated the derivation of, such as the pools of Raydium or the collector of bond.rip.</dd>
+          <dd>Some programs hold the tokens of all their pools, or the fees of all their creators, at one address. Agate names those it has repeated the derivation of, such as the pools of Raydium.</dd>
           <dt>A token&apos;s own name</dt>
           <dd>The name and symbol a token stores about itself. Anyone can give a token any name, so Agate marks it as self-given. The mint address is what identifies a token.</dd>
         </dl>
@@ -222,7 +222,7 @@ export default function Page() {
         <p>
           A wallet with several signs counts once. For a wallet with {HISTORY_PAGE.toLocaleString("en-US")} transactions or more, Agate does not look for the beginning, so it can miss who paid for it. Wallets that could
           not be read are left out of the sum and named beside it, and with fewer than {CHECK_LEAST} wallets there is no percentage. The first two signs need the creation block, which Agate can read for tokens from
-          pump.fun, Raydium LaunchLab and bond.rip. What a single wallet holds, what was bought at the launch and what the mint allows stand beside the percentage and are not part of it.
+          pump.fun and Raydium LaunchLab. What a single wallet holds, what was bought at the launch and what the mint allows stand beside the percentage and are not part of it.
         </p>
         <p>
           <strong>The percentage is not a chance of profit and not advice to buy or sell.</strong> A wallet with a sign can be harmless, a careful insider shows none, and a price can fall with every wallet clean.
@@ -276,8 +276,7 @@ export default function Page() {
 
         <h2 id="creation">Creation block</h2>
         <p>
-          A launchpad mints the whole supply into a bonding curve, and every early purchase is a transfer out of it. pump.fun and Raydium LaunchLab derive the address of the curve&apos;s account from the mint. bond.rip
-          launches through a curve at Raydium or Meteora and keeps an account for each launch that names it. Agate reads the list of the curve&apos;s transactions to its oldest block, finds the transaction that minted the supply, and adds up, per address, what the transactions of that block left it with.
+          A launchpad mints the whole supply into a bonding curve, and every early purchase is a transfer out of it. pump.fun and Raydium LaunchLab derive the address of the curve&apos;s account from the mint. Agate reads the list of the curve&apos;s transactions to its oldest block, finds the transaction that minted the supply, and adds up, per address, what the transactions of that block left it with.
         </p>
         <ul>
           <li>The share bought is measured against the supply minted in the creation. The share held now is measured against today&apos;s supply, from the token accounts the buyers bought into.</li>

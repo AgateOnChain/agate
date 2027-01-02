@@ -116,8 +116,6 @@ export interface AccountSummary {
   tokenAccount?: { mint: string; owner: string; amount: string; decimals: number };
   /** For mints. */
   mint?: MintInfo;
-  /** For the account bond.rip keeps of a launch: the mint, and the account of its bonding curve. */
-  bond?: { mint: string; pool: string };
   label?: KnownLabel;
 }
 

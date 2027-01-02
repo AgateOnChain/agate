@@ -7,7 +7,7 @@ import { findAccounts, getAmounts, getRawAccounts, getTokenInfo, NotFoundError, 
 import { PROGRAMS } from "./labels";
 import { at, heldIn, i128, product, readAmmV4, readClmm, readDamm, readDbc, readDlmm, readWhirlpool, u128, u64, vaultPool, type Shape } from "./ranges";
 import { WSOL_MINT } from "./types";
-import { BOND_PROGRAM, DBC_AUTHORITY, DBC_PROGRAM, LAUNCHLAB_AUTHORITY, LAUNCHLAB_PROGRAM, launchCandidates, PUMP_PROGRAM, readBondLaunch } from "./venues";
+import { DBC_AUTHORITY, DBC_PROGRAM, LAUNCHLAB_AUTHORITY, LAUNCHLAB_PROGRAM, launchCandidates, PUMP_PROGRAM } from "./venues";
 
 /**
  * The pools a token trades in.
@@ -236,16 +236,11 @@ export async function readPools(mint: string, source: PoolSource, lists?: TtlCac
   const where = await launchCandidates(mint);
   if (!where) throw new NotFoundError("This is not a valid Solana address.");
   const known = lists?.get(mint)?.value;
-  const first = await source.accounts([mint, where.pump, where.bond, ...where.launchLab, ...(known?.curves ?? []), ...(known?.pools ?? [])]);
+  const first = await source.accounts([mint, where.pump, ...where.launchLab, ...(known?.curves ?? []), ...(known?.pools ?? [])]);
   if (!isMint(first[mint])) throw new NotFoundError("This address is not a token mint.");
 
   const shapes = async (addresses: string[], accounts: Record<string, RawBytes | null>) => (await Promise.all(addresses.map((a) => readShape(a, accounts[a], mint)))).filter((s) => s !== null);
-  // bond.rip can pair a token with anything, so only its own account says where the curve is.
-  const bondData = first[where.bond]?.owner === BOND_PROGRAM ? first[where.bond]!.data : null;
-  const bond = bondData && readBondLaunch(bondData);
-  const named = bond?.mint === mint && !(bond.pool in first) ? [bond.pool] : [];
-  const second = named.length > 0 ? await source.accounts(named) : {};
-  let open = (await shapes([where.pump, ...where.launchLab, ...named, ...(known?.curves ?? [])], { ...first, ...second })).slice(0, 1);
+  let open = (await shapes([where.pump, ...where.launchLab, ...(known?.curves ?? [])], first)).slice(0, 1);
   let left = NOTHING_LEFT;
   let tooMany = false;
   if (open.length === 0) {

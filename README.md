@@ -101,7 +101,7 @@ Every token opens with a holder check: one percentage for its largest wallets, a
 
 The pressure test asks what happens when they sell. Pick wallets, and Agate works out from the token's pools what they would be paid and what would be left of the price. A share that is worth 83 SOL at today's price can bring 47. Type your own amount to see what it brings before and after them.
 
-For a token launched on pump.fun, Raydium LaunchLab or bond.rip, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
+For a token launched on pump.fun or Raydium LaunchLab, Agate also reads the block it was created in: how much of the supply was bought there, by which addresses, and what they hold now.
 
 ## What Agate knows
 
@@ -132,7 +132,7 @@ The treasury page belongs to Agate's own token. Once $AGATE exists, it lists eve
 - A page shows what has been read so far. History is read newest first, and every view says how far back it reaches.
 - Private lookups hide what you asked, not when. While one party runs both Agate and its partner, that party could compare the times.
 - Without a provider key, the partner reads public endpoints. They are slow, and finding the largest accounts of a widely held token can take up to a minute.
-- The creation block is read for tokens launched on pump.fun, Raydium LaunchLab and bond.rip only.
+- The creation block is read for tokens launched on pump.fun and Raydium LaunchLab only.
 - The pressure test reads the pools of pump.fun, PumpSwap, Raydium, Orca and Meteora, without open limit orders. It reads the eight largest pools of a token and gives no result when more of it is known to lie elsewhere.
 - Prices and the trending list are read without a key first, which allows about five calls a minute. A public launch needs a CoinGecko key for the rest: set `COINGECKO_API_KEY` on both halves. A free key is limited to 10,000 calls a month.
 - The preview is updated by hand and can be behind this repository.

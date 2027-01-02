@@ -17,7 +17,6 @@ import {
   type TokenHolding,
   type TokenMetadata,
 } from "./types";
-import { BOND_PROGRAM, readBondLaunch } from "./venues";
 
 /**
  * Reads from Solana mainnet through standard JSON-RPC methods only, so the
@@ -125,8 +124,7 @@ function summarise(address: string, raw: RawAccount | null): AccountSummary {
     }
   }
   if (raw.owner === PROGRAMS.system) return { ...base, kind: offCurve(address) ? "pda" : "wallet" };
-  const bond = raw.owner === BOND_PROGRAM && Array.isArray(raw.data) ? readBondLaunch(Uint8Array.from(atob(raw.data[0]), (c) => c.charCodeAt(0))) : null;
-  return { ...base, kind: "program-account", ...(bond ? { bond } : {}) };
+  return { ...base, kind: "program-account" };
 }
 
 export async function getAccount(address: string, opts: Opts = {}): Promise<AccountSummary> {

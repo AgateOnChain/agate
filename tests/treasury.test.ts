@@ -31,29 +31,19 @@ const whole = (txs: ActivityTx[]): WalletHistory => ({ txs, exhausted: true });
 const partial = (txs: ActivityTx[]): WalletHistory => ({ txs, exhausted: false });
 const big = (n: number | string) => BigInt(n);
 
-describe("a claim at bond.rip", () => {
-  const claim = fixture("bond-fee-claim");
-  const COLLECTOR = "DVadcWUfC4M55qea7Zfev2zHCnNrWbXsLBt7Ptbx95h4";
-  const CREATOR = "27UUnqpZfjTAhySECoJT9uCnQzAFrCYeSTYi2ALDasS4";
-  const view = deriveTreasury({ mint: SNOWBALL, income: CREATOR, recipients: [] }, { [CREATOR]: whole([claim]) }, { [COLLECTOR]: "pda", [CREATOR]: "wallet" });
+describe("the source of a claim", () => {
+  const SHARED = "9sHpTfmVpCfP2zexRNK6j38NBchMv1RWpdXPK5NEcZan";
   const labels = allBuiltInLabels();
 
-  it("counts what the collector paid the creator, and nothing of what it kept", () => {
-    expect(view.claims).toHaveLength(1);
-    expect(view.claims[0].claimed).toBe(big(4954118963));
-    expect(view.claims[0].sources).toEqual([COLLECTOR]);
-    expect(view.claims[0].sentElsewhere).toBe(big(0));
-  });
-
-  it("names the collector as the source, without saying it was derived for the creator", () => {
-    expect(claimSource(view.totals.sources, labels, CREATOR)).toEqual({ name: "bond.rip collector", program: null });
+  it("is named without a program when the account pays many creators", () => {
+    expect(claimSource([SHARED], labels, FEE)).toEqual({ name: "Raydium LaunchLab creator fees", program: null });
   });
 
   it("names a creator vault only for the wallet it was derived for, and nothing for two sources or an unknown one", () => {
     const vault: KnownLabel = { name: "pump.fun creator vault", kind: "vault", source: "", derived: { wallet: FEE, program: "p", programName: "pump.fun", seed: "creator-vault" } };
     expect(claimSource([VAULT], { [VAULT]: vault }, FEE)).toEqual({ name: "pump.fun creator vault", program: "pump.fun" });
     expect(claimSource([VAULT], { [VAULT]: vault }, TEAM)).toBeNull();
-    expect(claimSource([VAULT, COLLECTOR], { ...labels, [VAULT]: vault }, FEE)).toBeNull();
+    expect(claimSource([VAULT, SHARED], { ...labels, [VAULT]: vault }, FEE)).toBeNull();
     expect(claimSource([TEAM], labels, FEE)).toBeNull();
     expect(claimSource([], labels, FEE)).toBeNull();
   });
