@@ -10,8 +10,13 @@ What changed for people who use Agate or work on it. There is no numbered releas
 - A token with several pools is tested against all of them together, also when some pay in SOL and some in USDC.
 - An address on the site that leads nowhere opens a page with the search field instead of a bare error.
 
+### Changed
+
+- The pressure test asks every exchange it reads for all pools of a token. Before, it only knew pools among the token's largest accounts, so widely held tokens were missing some or had no result. What is left out is named below the result.
+
 ### Fixed
 
+- A token that left its launch curve at Meteora is tested against its new pool, no longer against the empty curve.
 - Screen readers can tell the search field in the bar from the one on the page, and the sizes on the brand page are a valid list.
 
 ## 1 January 2027

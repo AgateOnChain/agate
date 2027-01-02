@@ -243,7 +243,8 @@ export default function Page() {
         </p>
         <ul>
           <li>Agate reads the launch curves of pump.fun, Raydium LaunchLab and Meteora, and the pools of PumpSwap, Raydium AMM v4, Raydium CPMM, Raydium Concentrated Liquidity, Orca Whirlpools, Meteora DAMM v2 and Meteora DLMM.</li>
-          <li>It finds them from the token&apos;s address, and from the exchanges among its largest accounts. If those hold more in pools Agate cannot read, or a larger pool could exist below that list, there is no result instead of a wrong one. Pools too small for that list are left out. A widely held token can have many of them, and together they would pay something on top.</li>
+          <li>It asks each of these exchanges for every pool that names the token, and reads the eight with the most money inside. What the others hold together is named below the result.</li>
+          <li>If more of the token lies in pools Agate cannot calculate with, or most of the money in pools it did not read, there is no result instead of a wrong one.</li>
           <li>Several pools are calculated together. The sale is split so that all of them end at the same price, which is the split that pays the most. Today&apos;s price is that of the pool that can pay out the most.</li>
           <li>Pools in USDC and in SOL are counted in one unit, at the price of Orca&apos;s pool for the two. Pools that pay in anything else are left out next to them.</li>
           <li>Some PumpSwap pools count with more SOL than they hold. The test does the same, and never pays out more than is there.</li>

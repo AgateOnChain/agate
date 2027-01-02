@@ -179,14 +179,28 @@ export async function getRawAccounts(addresses: string[], opts: Opts = {}): Prom
   return out;
 }
 
-/** The accounts of a program that have this size and name an address at this place, such as the pool an exchange's account belongs to. */
-export async function findAccounts(program: string, size: number, offset: number, address: string, opts: Opts = {}): Promise<Record<string, RawBytes>> {
-  const rows = await rpc<{ pubkey: string; account: { owner: string; data: [string, string] } }[]>(
+/** The accounts of a program that name an address at this place, with only a part of their bytes. */
+export async function findAccounts(program: string, size: number | null, offset: number, address: string, slice: { offset: number; length: number }, opts: Opts = {}): Promise<{ address: string; data: Uint8Array }[]> {
+  const rows = await rpc<{ pubkey: string; account: { data: [string, string] } }[]>(
     "getProgramAccounts",
-    [program, { encoding: "base64", commitment: "finalized", filters: [{ dataSize: size }, { memcmp: { offset, bytes: address } }] }],
-    { ttl: TTL.pool, signal: opts.signal },
+    [program, { encoding: "base64", commitment: "finalized", dataSlice: slice, filters: [...(size === null ? [] : [{ dataSize: size }]), { memcmp: { offset, bytes: address } }] }],
+    { signal: opts.signal, search: true },
   );
-  return Object.fromEntries(rows.map((r) => [r.pubkey, { owner: r.account.owner, data: Uint8Array.from(atob(r.account.data[0]), (c) => c.charCodeAt(0)) }]));
+  return rows.map((r) => ({ address: r.pubkey, data: Uint8Array.from(atob(r.account.data[0]), (c) => c.charCodeAt(0)) }));
+}
+
+/** What many token accounts hold, and nothing else about them. An account that does not exist is left out. */
+export async function getAmounts(accounts: string[], opts: Opts = {}): Promise<Record<string, bigint>> {
+  const out: Record<string, bigint> = {};
+  const chunks = Array.from({ length: Math.ceil(accounts.length / 100) }, (_, i) => accounts.slice(i * 100, i * 100 + 100));
+  await mapLimit(chunks, 5, async (chunk) => {
+    const res = await rpc<{ value: ({ data: [string, string] } | null)[] }>("getMultipleAccounts", [chunk, { encoding: "base64", commitment: "finalized", dataSlice: { offset: 64, length: 8 } }], { signal: opts.signal });
+    chunk.forEach((a, i) => {
+      const raw = res.value[i] ? Uint8Array.from(atob(res.value[i].data[0]), (c) => c.charCodeAt(0)) : null;
+      if (raw?.length === 8) out[a] = new DataView(raw.buffer).getBigUint64(0, true);
+    });
+  });
+  return out;
 }
 
 // --- token holdings -----------------------------------------------------------

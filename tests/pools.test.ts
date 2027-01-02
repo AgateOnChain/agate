@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 import { NotFoundError, type RawBytes } from "@/lib/solana/fetch";
-import { cpmmAddresses, DAMM_AUTHORITY, pumpSwapAddress, readPools, readShape, type PoolSides, type PoolSource } from "@/lib/solana/pools";
-import { product, root, tickRoot } from "@/lib/solana/ranges";
-import { DBC_AUTHORITY } from "@/lib/solana/venues";
-import { ladderOf, reserve, sell } from "@/lib/token/pressure";
+import { TtlCache } from "@/lib/cache";
+import { isReadExchange, POOLS } from "@/lib/solana/exchanges";
+import { listPools, readPools, readShape, type PoolSides, type PoolSource } from "@/lib/solana/pools";
+import { bytes, product, root, tickRoot } from "@/lib/solana/ranges";
+import { ladderOf, sell } from "@/lib/token/pressure";
 import recordedTrades from "./fixtures/pools/trades.json";
 
 /** Accounts recorded from mainnet on 1 January 2027, with what the reading has to make of them. */
@@ -21,23 +23,33 @@ interface Recorded {
 const recorded = (name: string): Recorded => JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/pools/${name}.json`, import.meta.url)), "utf8"));
 const WSOL = "So11111111111111111111111111111111111111112";
 
-function source(r: Recorded, without: string[] = []): PoolSource & { asked: number } {
-  const from: PoolSource & { asked: number } = {
+const LEFT_NOTHING = { pools: 0, part: 0, elsewhere: "0" };
+
+/** A node that knows these accounts and nothing else. */
+function node(known: Record<string, RawBytes>, tokens: Recorded["tokens"] = {}): PoolSource & { asked: number; searched: number } {
+  const from: PoolSource & { asked: number; searched: number } = {
     asked: 0,
+    searched: 0,
     async accounts(addresses) {
       from.asked += 1;
-      return Object.fromEntries(
-        addresses.map((a): [string, RawBytes | null] => {
-          const hit = without.includes(a) ? undefined : r.accounts[a];
-          return [a, hit ? { owner: hit.owner, data: new Uint8Array(Buffer.from(hit.data, "base64")) } : null];
-        }),
-      );
+      return Object.fromEntries(addresses.map((a) => [a, known[a] ?? null]));
     },
-    search: async () => ({}),
-    token: async (mint) => r.tokens[mint],
+    async search(program, size, offset, address, slice) {
+      from.searched += 1;
+      const wanted = Buffer.from(bytes(address));
+      return Object.entries(known)
+        .filter(([, k]) => k.owner === program && (size === null || k.data.length === size) && wanted.equals(Buffer.from(k.data.subarray(offset, offset + 32))))
+        .map(([a, k]) => ({ address: a, data: k.data.slice(slice.offset, slice.offset + slice.length) }));
+    },
+    async amounts(accounts) {
+      return Object.fromEntries(accounts.flatMap((a) => (known[a] ? [[a, new DataView(known[a].data.buffer, known[a].data.byteOffset).getBigUint64(64, true)]] : [])));
+    },
+    token: async (mint) => tokens[mint] ?? { symbol: "USDC", decimals: 6 },
   };
   return from;
 }
+const source = (r: Recorded, without: string[] = []) =>
+  node(Object.fromEntries(Object.entries(r.accounts).flatMap(([a, v]) => (without.includes(a) ? [] : [[a, { owner: v.owner, data: new Uint8Array(Buffer.from(v.data, "base64")) }]]))), r.tokens);
 
 describe("the pool of a token, found from its mint", () => {
   it.each([
@@ -69,7 +81,7 @@ describe("the pool of a token, found from its mint", () => {
 
   it("finds nothing when the pool is not there", async () => {
     const r = recorded("pumpswap");
-    expect(await readPools(r.mint, source(r, [r.expect.address]))).toEqual({ mint: r.mint, solRoot: null, pools: [] });
+    expect(await readPools(r.mint, source(r, [r.expect.address]))).toEqual({ mint: r.mint, left: LEFT_NOTHING, solRoot: null, pools: [] });
   });
 
   it("takes an account at the right address but of another program for no pool", async () => {
@@ -84,13 +96,23 @@ describe("the pool of a token, found from its mint", () => {
     await expect(readPools("nonsense", source(r))).rejects.toThrow(NotFoundError);
   });
 
-  it("derives the addresses the programs use", async () => {
-    const swap = recorded("pumpswap");
-    expect(await pumpSwapAddress(swap.mint, WSOL)).toBe(swap.expect.address);
-    const cpmm = recorded("raydium-cpmm");
-    expect(await cpmmAddresses(cpmm.mint, WSOL)).toContain(cpmm.expect.address);
-    // The order of the pair is the program's, not the caller's.
-    expect(await cpmmAddresses(WSOL, cpmm.mint)).toEqual(await cpmmAddresses(cpmm.mint, WSOL));
+  it("looks for no pool while the token is sold from its curve", async () => {
+    for (const name of ["pump-curve", "launchlab"]) {
+      const r = recorded(name);
+      const from = source(r);
+      await readPools(r.mint, from);
+      expect(from.searched).toBe(0);
+    }
+  });
+
+  it("keeps the list of pools, and reads what is in them each time", async () => {
+    const r = recorded("pumpswap");
+    const from = source(r);
+    const lists = new TtlCache<Awaited<ReturnType<typeof listPools>>>(5);
+    const before = await readPools(r.mint, from, lists);
+    const { searched } = from;
+    expect(await readPools(r.mint, from, lists)).toEqual(before);
+    expect(from.searched).toBe(searched);
   });
 });
 
@@ -150,60 +172,90 @@ describe("a pool read into price ranges", () => {
   });
 });
 
-describe("a pool found from an exchange's account", () => {
-  const ACCOUNT = "5jhPbB45eN1Yyo7EVT1LKiiqzYqEBKds1JRJwE66rVX1";
-  const tokenAccount = async (mint: string, owner: string): Promise<RawBytes> => {
-    const { bytes } = await import("@/lib/solana/ranges");
-    const data = new Uint8Array(165);
-    data.set(bytes(mint), 0);
-    data.set(bytes(owner), 32);
-    data[64] = 200;
-    return { owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data };
+describe("all pools of a token", () => {
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const ODD = "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB";
+  const MINT = "9LyFrnsTJCF9byFNbmsd8sDDdfXMkbehBs3KimxpRUNE";
+  const CPMM = POOLS.find((p) => p.program.startsWith("CPMM"))!;
+  const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const named = (n: number) => {
+    const b = new Uint8Array(32).fill(7);
+    b[31] = n;
+    return b;
   };
-  const mintAccount: RawBytes = { owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: new Uint8Array(82) };
+  const addressOf = (b: Uint8Array) => getAddressDecoder().decode(b);
 
-  async function around(venue: string, owner: (t: Trade) => string) {
-    const t = trades.find((x) => x.venue === venue)!;
-    const known: Record<string, RawBytes> = { ...unzipped(t), [t.mint]: mintAccount, [ACCOUNT]: await tokenAccount(t.mint, owner(t)) };
-    const searches: string[] = [];
-    const from: PoolSource = {
-      accounts: async (list) => Object.fromEntries(list.map((a) => [a, a === t.pool && searches.length > 0 ? null : (known[a] ?? null)])),
-      search: async (program, size, offset, address) => {
-        searches.push(`${offset}:${address}`);
-        return known[t.pool].owner === program && known[t.pool].data.length === size && searches.length === 1 ? { [t.pool]: known[t.pool] } : {};
-      },
-      token: async () => ({ symbol: "USDC", decimals: 6 }),
+  /** A node with Raydium CPMM pools of one token, each with so much of the token and of what it pays in. */
+  function pools(list: { base: number; quote: number; unit?: string; second?: boolean }[]) {
+    const known: Record<string, RawBytes> = { [MINT]: { owner: TOKEN, data: new Uint8Array(82) } };
+    const held = (mint: string, amount: number): RawBytes => {
+      const data = new Uint8Array(165);
+      data.set(bytes(mint));
+      new DataView(data.buffer).setBigUint64(64, BigInt(amount), true);
+      return { owner: TOKEN, data };
     };
-    return { t, from, searches };
+    list.forEach(({ base, quote, unit = WSOL, second }, i) => {
+      const [pool, vaultA, vaultB] = [named(i * 3), named(i * 3 + 1), named(i * 3 + 2)];
+      const data = new Uint8Array(637);
+      const [a, b] = second ? [1, 0] : [0, 1];
+      data.set(bytes(MINT), CPMM.mints[a]);
+      data.set(bytes(unit), CPMM.mints[b]);
+      data.set(vaultA, CPMM.vaults[a]);
+      data.set(vaultB, CPMM.vaults[b]);
+      known[addressOf(pool)] = { owner: CPMM.program, data };
+      known[addressOf(vaultA)] = held(MINT, base);
+      known[addressOf(vaultB)] = held(unit, quote);
+    });
+    return node(known);
   }
 
-  it("takes the owner for the pool where each pool owns its accounts", async () => {
-    const { t, from, searches } = await around("Orca Whirlpools", (x) => x.pool);
-    // The pool's own account is not among the recorded ones, so what it holds is missing and the pool is left out.
-    const without = await readPools(t.mint, { ...from, accounts: async (list) => ({ ...(await from.accounts(list)), ...Object.fromEntries(list.filter((a) => a !== ACCOUNT && a !== t.mint && a !== t.pool).map((a) => [a, null])) }) }, [ACCOUNT]);
-    expect(without.pools).toEqual([]);
-    const { pools } = await readPools(t.mint, from, [ACCOUNT]);
-    expect(pools.map((p) => p.address)).toEqual([t.pool]);
-    expect(pools[0].steps.length).toBeLessThanOrEqual(400);
-    expect(reserve(ladderOf(pools[0].steps)) > BigInt(0)).toBe(true);
-    expect(searches).toEqual([]);
+  it("finds them on both sides of a pair, the one with the most of the token first", async () => {
+    const { pools: found, left } = await readPools(MINT, pools([{ base: 1_000_000, quote: 1_000_000 }, { base: 5_000_000, quote: 4_000_000, second: true }]));
+    expect(found.map((p) => p.held)).toEqual(["5000000", "1000000"]);
+    expect(left).toEqual(LEFT_NOTHING);
   });
 
-  it.each([
-    ["Meteora DAMM v2", DAMM_AUTHORITY],
-    ["Meteora", DBC_AUTHORITY],
-  ])("searches the pool at %s, where one address signs for all", async (venue, authority) => {
-    const { t, from, searches } = await around(venue, () => authority);
-    const { pools } = await readPools(t.mint, from, [ACCOUNT]);
-    expect(pools.map((p) => [p.address, p.holder])).toEqual([[t.pool, authority]]);
-    expect(searches[0]).toContain(ACCOUNT);
+  it("reads the eight largest and says how much lies in the rest", async () => {
+    const { pools: found, left } = await readPools(MINT, pools(Array.from({ length: 10 }, () => ({ base: 1_000_000, quote: 1_000_000 }))));
+    expect(found).toHaveLength(8);
+    expect(left).toEqual({ pools: 2, part: 200_000, elsewhere: "0" });
   });
 
-  it("asks for nothing when the account holds another token", async () => {
-    const { t, from, searches } = await around("Meteora DAMM v2", () => DAMM_AUTHORITY);
-    const other = await tokenAccount(WSOL, DAMM_AUTHORITY);
-    const { pools } = await readPools(t.mint, { ...from, accounts: async (list) => ({ ...(await from.accounts(list)), ...(list.includes(ACCOUNT) ? { [ACCOUNT]: other } : {}) }) }, [ACCOUNT]);
-    expect(pools).toEqual([]);
-    expect(searches).toEqual([]);
+  it("does not read pools with next to nothing inside", async () => {
+    const { pools: found, left } = await readPools(MINT, pools([{ base: 1_000_000, quote: 10_000_000 }, { base: 1_000_000, quote: 9_000 }, { base: 1_000_000, quote: 0 }]));
+    expect(found).toHaveLength(1);
+    expect(left).toEqual({ pools: 1, part: 899, elsewhere: "0" });
+  });
+
+  it("stays with the unit that has the most of the token, and says what lies elsewhere", async () => {
+    const some = await readPools(MINT, pools([{ base: 3_000_000, quote: 1_000_000 }, { base: 2_000_000, quote: 9_000_000, unit: ODD }]));
+    expect([some.pools.map((p) => p.quoteMint), some.left.elsewhere]).toEqual([[WSOL], "2000000"]);
+    const most = await readPools(MINT, pools([{ base: 1_000_000, quote: 1_000_000 }, { base: 2_000_000, quote: 9_000_000, unit: ODD }]));
+    expect([most.pools.map((p) => p.quoteMint), most.left.elsewhere]).toEqual([[ODD], "1000000"]);
+  });
+
+  it("compares SOL and USDC at the price of SOL, which it hands on", async () => {
+    const orca = trades.find((x) => x.venue === "Orca Whirlpools")!;
+    const from = pools([{ base: 1_000_000, quote: 1_000_000_000 }, { base: 1_000_000, quote: 1_000_000_000, unit: USDC }]);
+    const withPrice: PoolSource = { ...from, accounts: async (list) => ({ ...(await from.accounts(list)), ...(list.includes(orca.pool) ? { [orca.pool]: unzipped(orca)[orca.pool] } : {}) }) };
+    const { pools: found, solRoot } = await readPools(MINT, withPrice);
+    expect(found.map((p) => p.quoteMint).sort()).toEqual([USDC, WSOL].sort());
+    // Base units of USDC for one of SOL: a tenth is 100 dollars for one SOL.
+    const price = (Number(solRoot) / 2 ** 64) ** 2 * 1000;
+    expect(price).toBeGreaterThan(20);
+    expect(price).toBeLessThan(1000);
+  });
+
+  it("finds a launch curve at Meteora by the mint, and forgets it once it is over", async () => {
+    const t = trades.find((x) => x.venue === "Meteora")!;
+    const known: Record<string, RawBytes> = { ...unzipped(t), [t.mint]: { owner: TOKEN, data: new Uint8Array(82) } };
+    expect((await readPools(t.mint, node(known))).pools.map((p) => [p.address, p.curve])).toEqual([[t.pool, true]]);
+    known[t.pool].data[305] = 1;
+    expect((await readPools(t.mint, node(known))).pools).toEqual([]);
+  });
+
+  it("knows which exchanges were looked through", () => {
+    for (const p of POOLS) expect(isReadExchange(p.program)).toBe(true);
+    for (const other of ["Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB", null, undefined]) expect(isReadExchange(other)).toBe(false);
   });
 });

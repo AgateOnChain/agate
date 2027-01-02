@@ -4,6 +4,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import Link from "@/components/Link";
 import { STONE_COLOURS } from "@/lib/agate/palette";
 import { bandPath, bandRadius, seedOf, stoneShape, type StoneShape } from "@/lib/agate/shape";
+import { isReadExchange } from "@/lib/solana/exchanges";
 import { DEX_PROGRAMS, labelFor } from "@/lib/solana/labels";
 import { formatCompact, parseUnits, shareText, shortAddress } from "@/lib/solana/format";
 import type { Concentration } from "@/lib/token/holders";
@@ -21,12 +22,11 @@ interface Props {
 }
 
 const ZERO = BigInt(0);
-/** How many accounts of exchanges the question about the pools names. The partner takes no more. */
-const EXCHANGES = 6;
 
-/** An account where a token is traded: a pool itself, or an address that signs for the pools of one program. */
-const isExchange = (programs: TokenView["meta"]["ownerPrograms"]) => (owner: string) => {
+/** An account of an exchange whose pools Agate cannot calculate with. */
+const isUnread = (programs: TokenView["meta"]["ownerPrograms"]) => (owner: string) => {
   const program = programs[owner];
+  if (isReadExchange(owner) || isReadExchange(program)) return false;
   const kind = labelFor(owner)?.kind;
   return (!!program && DEX_PROGRAMS.has(program)) || kind === "vault" || kind === "dex";
 };
@@ -37,18 +37,13 @@ const isExchange = (programs: TokenView["meta"]["ownerPrograms"]) => (owner: str
  */
 export function PressureTest({ mint, view, conc, holders }: Props) {
   const wallets = holders.wallets;
-  const exchange = useMemo(() => isExchange(view.meta.ownerPrograms), [view.meta.ownerPrograms]);
-  const at = useMemo(() => {
-    const accounts = conc?.groups.flatMap((g) => (g.owner && exchange(g.owner) ? g.accounts : [])) ?? [];
-    return accounts.slice(0, EXCHANGES).sort().join(",");
-  }, [conc, exchange]);
-  const { data, error, again } = usePool(mint, at, wallets.length > 0);
+  const { data, error, again } = usePool(mint, wallets.length > 0);
   /** The wallets that sell. Null until the reader chooses: then the largest ones do. */
   const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
   const [own, setOwn] = useState("");
 
   const trade = useMemo(() => (data ? market(data.pools, data.solRoot === null ? null : BigInt(data.solRoot)) : null), [data]);
-  const place = useMemo(() => (trade && conc ? standing(trade.pools.map((p) => ({ held: BigInt(p.held), holder: p.holder, curve: p.curve })), conc.groups, exchange) : null), [trade, conc, exchange]);
+  const place = useMemo(() => (data && trade && conc ? standing(trade.pools, data.left, conc.groups, isUnread(view.meta.ownerPrograms)) : null), [data, trade, conc, view.meta.ownerPrograms]);
 
   if (wallets.length === 0) return null;
 
@@ -175,8 +170,8 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
 
         <p className={`t-label ${styles.foot}`}>
           {poolsText(trade.paying)} before fees and without new buyers.
-          {place.others > ZERO && ` Other pools hold ${formatCompact(place.others, view.decimals)} ${view.symbol} and are not counted.`}
-          {!main.curve && " Pools too small to be among the largest accounts are left out."} It does not say that anyone will sell, and it is not advice.{" "}
+          {smallerText(data?.left)}
+          {place.others > ZERO && ` Other pools hold ${formatCompact(place.others, view.decimals)} ${view.symbol} and are not counted.`} It does not say that anyone will sell, and it is not advice.{" "}
           <Link href="/docs/methodology#pressure-test">How it is calculated</Link>
         </p>
       </div>
@@ -190,6 +185,13 @@ function poolsText(pools: { venue: string; curve: boolean }[]): string {
   const venues = [...new Set(pools.map((p) => p.venue))];
   const names = venues.length > 1 ? `${venues.slice(0, -1).join(", ")} and ${venues[venues.length - 1]}` : venues[0];
   return `Calculated with ${pools.length} pools at ${names} together as they are now,`;
+}
+
+/** Pools that were left out because there is little in them. */
+function smallerText(left: { pools: number; part: number } | undefined): string {
+  if (!left || left.pools === 0 || left.part < 1_000) return "";
+  const part = left.part < 10_000 ? "under 1%" : `${Math.round(left.part / 10_000)}%`;
+  return left.pools === 1 ? ` One smaller pool with ${part} of the money is left out.` : ` ${left.pools} smaller pools with ${part} of the money are left out.`;
 }
 
 /** What the reader's own amount brings now, and after the chosen wallets. Nothing typed here leaves the browser. */

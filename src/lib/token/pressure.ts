@@ -146,7 +146,6 @@ export const stepsOf = (ladder: Ladder): Steps => ladder.map((r) => [String(r.li
 
 /** A pool as the partner reads it, as far as the test needs it. */
 export interface PoolPart {
-  holder: string;
   curve: boolean;
   held: string;
   quoteMint: string;
@@ -207,36 +206,21 @@ export function market<P extends PoolPart>(pools: P[], solRoot: bigint | null): 
   return { main, pools: counted.map((c) => c.pool), paying: counted.filter((c) => reserve(c.ladder) * BigInt(1000) >= all).map((c) => c.pool), ladder, cut: counted.some((c) => c.pool.cut) };
 }
 
-const TWICE = BigInt(2);
-
-/** How sure it is that the counted pools are the ones that matter. */
+/** Whether the counted pools are the ones that matter. */
 export interface Standing {
-  /** What other known pools among the largest accounts hold. */
+  /** How much of the token lies in other pools that are known. */
   others: bigint;
-  /** No other pools can hold more of the token than these. */
   main: boolean;
 }
 
 /**
- * Whether the counted pools are the largest ones of the token. When it trades mostly somewhere else, a sum about
- * these pools would be right and still mislead, so then nothing is shown.
- *
- * `groups` are the largest accounts by owner. Pools smaller than all of them prove nothing: a larger one could be
- * just below the end of the list. A launch curve needs no proof, because there is no pool before it ends.
+ * When a token trades mostly somewhere else, a sum about the counted pools would be right and still mislead, so
+ * then nothing is shown. They have to hold at least as much of the token as all other known pools, and at least half
+ * of the money in pools of their unit. `groups` are the largest accounts by owner: exchanges Agate cannot calculate
+ * with show only there. A launch curve needs no proof, because there is no pool before it ends.
  */
-export function standing(pools: { held: bigint; holder: string; curve: boolean }[], groups: { owner: string | null; amount: bigint }[], isExchange: (owner: string) => boolean): Standing {
-  const held = new Map<string, bigint>();
-  for (const p of pools) held.set(p.holder, (held.get(p.holder) ?? ZERO) + p.held);
-  const total = pools.reduce((s, p) => s + p.held, ZERO);
-  const largest = pools.reduce((m, p) => (p.held > m ? p.held : m), ZERO);
-  let others = ZERO;
-  let least: bigint | null = null;
-  for (const g of groups) {
-    if (least === null || g.amount < least) least = g.amount;
-    if (!g.owner || !isExchange(g.owner)) continue;
-    const ours = held.get(g.owner) ?? ZERO;
-    // One address can sign for all pools of a program. What lies there beyond the counted ones belongs to others.
-    if (g.amount >= ours * TWICE) others += g.amount - ours;
-  }
-  return { others, main: pools.some((p) => p.curve) || (least !== null && largest >= least && others <= total) };
+export function standing(pools: { held: string; curve: boolean }[], left: { part: number; elsewhere: string }, groups: { owner: string | null; amount: bigint }[], isUnread: (owner: string) => boolean): Standing {
+  const held = pools.reduce((s, p) => s + BigInt(p.held), ZERO);
+  const others = groups.reduce((s, g) => (g.owner && isUnread(g.owner) ? s + g.amount : s), BigInt(left.elsewhere));
+  return { others, main: pools.some((p) => p.curve) || (others <= held && left.part <= 500_000) };
 }

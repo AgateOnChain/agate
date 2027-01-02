@@ -1,6 +1,7 @@
 import "server-only";
 import { address as toAddress, getAddressDecoder, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
 import { FINE, type Ladder, type Range } from "@/lib/token/pressure";
+import { CLMM_PROGRAM, DLMM_PROGRAM, WHIRLPOOL_PROGRAM } from "./exchanges";
 import type { RawBytes } from "./fetch";
 
 /**
@@ -11,11 +12,6 @@ import type { RawBytes } from "./fetch";
  * compared with sales on mainnet: what they paid is what these ranges give, less the fee.
  */
 
-export const AMM_V4_PROGRAM = "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8";
-export const CLMM_PROGRAM = "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK";
-export const WHIRLPOOL_PROGRAM = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
-export const DLMM_PROGRAM = "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo";
-export const DAMM_PROGRAM = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG";
 
 /** How many accounts with steps are read for one pool. They reach from today's price downwards. */
 export const STEP_ACCOUNTS = 48;
@@ -147,9 +143,9 @@ export function readDamm(address: string, d: Uint8Array, mint: string, holder: s
   };
 }
 
-/** A Meteora launch curve. Its settings name up to twenty prices and the liquidity below each. */
-export function readDbc(address: string, d: Uint8Array, mint: string, holder: string): (Shape & { open: boolean }) | null {
-  if (d.length < 424 || at(d, 136) !== mint) return null;
+/** A Meteora launch curve. Its settings name up to twenty prices and the liquidity below each. Null once the token has moved on to a pool. */
+export function readDbc(address: string, d: Uint8Array, mint: string, holder: string): Shape | null {
+  if (d.length < 424 || at(d, 136) !== mint || d[305] !== 0) return null;
   const config = at(d, 72);
   const now = u128(d, 280);
   return {
@@ -161,7 +157,6 @@ export function readDbc(address: string, d: Uint8Array, mint: string, holder: st
     paidIn: (accounts) => (accounts[config] && accounts[config].data.length >= 1048 ? at(accounts[config].data, 8) : null),
     held: u64(d, 232),
     needs: [config],
-    open: d[305] === 0,
     ladder(accounts) {
       const c = accounts[config]?.data;
       if (!c || c.length < 1048) return null;

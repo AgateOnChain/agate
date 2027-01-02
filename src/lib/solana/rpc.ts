@@ -171,6 +171,8 @@ export interface RpcOptions {
   retryNull?: boolean;
   /** Only ask providers with a key. For methods the public endpoints refuse: a refusal makes them rest. */
   keyedOnly?: boolean;
+  /** For a search over the accounts of a program: ask the public endpoint that allows it first, and spend a key only when that one is busy. */
+  search?: boolean;
 }
 
 interface JsonRpcResponse<T> {
@@ -284,8 +286,8 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
   // Keyed providers first. Among the rest, whichever is free soonest, so load spreads.
   const now = Date.now();
   let list = providers()
-    .filter((p) => p.keyed || !opts.keyedOnly)
-    .sort((a, b) => Number(b.keyed) - Number(a.keyed) || opening(a, method, now) - opening(b, method, now));
+    .filter((p) => p.keyed || (opts.search ? p.scans : !opts.keyedOnly))
+    .sort((a, b) => (opts.search ? Number(b.scans) - Number(a.scans) : 0) || Number(b.keyed) - Number(a.keyed) || opening(a, method, now) - opening(b, method, now));
   if (list.length === 0) throw new RpcError("PROVIDER_ERROR", "No Solana RPC provider is configured.");
 
   if (opts.fullHistory) {

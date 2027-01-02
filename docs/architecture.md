@@ -46,7 +46,7 @@ What can stand in a sealed question is the list below. Every one only reads and 
 | `/api/token/[mint]/holders` | The owners of the largest accounts |
 | `/api/token/[mint]/balances` | What the addresses in the picture hold now |
 | `/api/token/[mint]/launch` | The block a token from pump.fun, Raydium LaunchLab or bond.rip was created in |
-| `/api/token/[mint]/pool?at=` | The pools the token trades in and what they pay at which price, for the pressure test. `at` names up to six accounts of exchanges that hold it |
+| `/api/token/[mint]/pool` | The pools the token trades in and what they pay at which price, for the pressure test |
 | `/api/token/[mint]/price` | A price history from GeckoTerminal |
 | `/api/tx/[sig]` | One transaction as movements |
 

@@ -120,7 +120,7 @@ describe("several pools together", () => {
 describe("the pools of a token as one market", () => {
   const SOL = "So11111111111111111111111111111111111111112";
   const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-  const part = (name: string, ladder: Ladder, quoteMint: string, more: Partial<PoolPart> = {}) => ({ name, holder: name, curve: false, held: "1000000000", quoteMint, steps: stepsOf(ladder), cut: false, ...more });
+  const part = (name: string, ladder: Ladder, quoteMint: string, more: Partial<PoolPart> = {}) => ({ name, curve: false, held: "1000000000", quoteMint, steps: stepsOf(ladder), cut: false, ...more });
   // One SOL costs 100 USDC: 0.1 base units of USDC for one of SOL.
   const solRoot = BigInt(Math.round(Math.sqrt(0.1) * 2 ** 64));
   const inSol = part("sol", pool(1_000_000_000, 5_000_000_000), SOL);
@@ -170,31 +170,27 @@ describe("how far a price falls, as text", () => {
 });
 
 describe("whether the pools are the ones that count", () => {
-  const ours = { held: BigInt(100), holder: "pool", curve: false };
-  const exchange = (owner: string) => owner !== "wallet";
+  const ours = { held: "100", curve: false };
+  const all = { part: 0, elsewhere: "0" };
+  const unread = (owner: string) => owner.startsWith("other");
   const g = (owner: string, amount: number) => ({ owner, amount: BigInt(amount) });
 
-  it("is certain when they are among the largest accounts and no other pools hold more", () => {
-    expect(standing([ours], [g("pool", 100), g("wallet", 90), g("other", 40)], exchange)).toEqual({ others: BigInt(40), main: true });
-    expect(standing([ours], [g("other", 140), g("pool", 100), g("wallet", 90)], exchange).main).toBe(false);
+  it("is certain when they hold at least as much as all other known pools", () => {
+    expect(standing([ours], all, [g("pool", 100), g("wallet", 900), g("other", 40)], unread)).toEqual({ others: BigInt(40), main: true });
+    expect(standing([ours], all, [g("other", 70), g("other2", 70)], unread)).toEqual({ others: BigInt(140), main: false });
+    expect(standing([ours, ours], all, [g("other", 140)], unread).main).toBe(true);
   });
 
-  it("counts several pools together", () => {
-    const second = { held: BigInt(60), holder: "second", curve: false };
-    expect(standing([ours, second], [g("other", 140), g("pool", 100), g("wallet", 90), g("second", 60)], exchange)).toEqual({ others: BigInt(140), main: true });
+  it("counts pools that pay in something else", () => {
+    expect(standing([ours], { part: 0, elsewhere: "60" }, [g("other", 50)], unread)).toEqual({ others: BigInt(110), main: false });
   });
 
-  it("is not certain when every pool is smaller than every account in the list", () => {
-    expect(standing([ours], [g("wallet", 900), g("wallet", 800)], exchange).main).toBe(false);
-    expect(standing([ours], [], exchange).main).toBe(false);
-  });
-
-  it("counts what an address holds for other pools of the same program", () => {
-    expect(standing([ours], [g("pool", 350), g("wallet", 20)], exchange)).toEqual({ others: BigInt(250), main: false });
-    expect(standing([ours, { ...ours, held: BigInt(250) }], [g("pool", 350), g("wallet", 20)], exchange)).toEqual({ others: BigInt(0), main: true });
+  it("is not certain when most of the money lies in pools that were not read", () => {
+    expect(standing([ours], { part: 500_000, elsewhere: "0" }, [], unread).main).toBe(true);
+    expect(standing([ours], { part: 500_001, elsewhere: "0" }, [], unread).main).toBe(false);
   });
 
   it("needs no proof while the token is still sold from its curve", () => {
-    expect(standing([{ ...ours, curve: true }], [g("wallet", 900)], exchange).main).toBe(true);
+    expect(standing([{ ...ours, curve: true }], all, [g("other", 900)], unread).main).toBe(true);
   });
 });
