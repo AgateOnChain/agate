@@ -2,6 +2,16 @@
 
 What changed for people who use Agate or work on it. There is no numbered release yet. The preview is updated by hand and can be behind this list.
 
+## 2 January 2027
+
+### Added
+
+- An address on the site that leads nowhere opens a page with the search field instead of a bare error.
+
+### Fixed
+
+- Screen readers can tell the search field in the bar from the one on the page, and the sizes on the brand page are a valid list.
+
 ## 1 January 2027
 
 ### Added

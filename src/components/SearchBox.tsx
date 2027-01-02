@@ -163,6 +163,8 @@ export function SearchBox({ variant = "page", autoFocus, shortcut, placeholder }
     <form
       ref={wrapRef}
       role="search"
+      // The field in the bar stands on every page, often above another one. The name tells them apart.
+      aria-label={variant === "nav" ? "Site" : "Open an address"}
       className={[styles.box, styles[variant], expanded ? styles.open : ""].join(" ")}
       onSubmit={(e) => {
         e.preventDefault();

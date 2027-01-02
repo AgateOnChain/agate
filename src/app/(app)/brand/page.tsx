@@ -130,16 +130,16 @@ export default function Page() {
             <div>
               <dt>Smallest logo</dt>
               <dd>20 pixels tall on a screen. Below that, use the emblem alone.</dd>
-              <span className={styles.sample}>
+              <dd className={styles.sample}>
                 <Wordmark size={20} />
-              </span>
+              </dd>
             </div>
             <div>
               <dt>Smallest emblem</dt>
               <dd>16 pixels, the size of a browser tab icon.</dd>
-              <span className={styles.sample}>
+              <dd className={styles.sample}>
                 <Emblem size={16} />
-              </span>
+              </dd>
             </div>
           </dl>
         </div>

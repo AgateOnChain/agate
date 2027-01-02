@@ -13,8 +13,8 @@ const LINKS: SideLink[] = [
 export default function Layout({ children }: LayoutProps<"/legal">) {
   return (
     <div className={`page ${styles.reading}`}>
-      <Suspense fallback={<SideNavList label="Legal" links={LINKS} />}>
-        <SideNav label="Legal" links={LINKS} />
+      <Suspense fallback={<SideNavList label="Legal pages" links={LINKS} />}>
+        <SideNav label="Legal pages" links={LINKS} />
       </Suspense>
       <div className={styles.body}>{children}</div>
     </div>
