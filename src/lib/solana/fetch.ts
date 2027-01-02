@@ -179,12 +179,15 @@ export async function getRawAccounts(addresses: string[], opts: Opts = {}): Prom
   return out;
 }
 
-/** The accounts of a program that name an address at this place, with only a part of their bytes. */
+/** How much one search over the accounts of a program may send. About 5,000 pools, more than any token needs that is not money itself. */
+const SEARCH_BYTES = 2_000_000;
+
+/** The accounts of a program that name an address at this place, with only a part of their bytes. Throws `TooLargeError` where there are too many. */
 export async function findAccounts(program: string, size: number | null, offset: number, address: string, slice: { offset: number; length: number }, opts: Opts = {}): Promise<{ address: string; data: Uint8Array }[]> {
   const rows = await rpc<{ pubkey: string; account: { data: [string, string] } }[]>(
     "getProgramAccounts",
     [program, { encoding: "base64", commitment: "finalized", dataSlice: slice, filters: [...(size === null ? [] : [{ dataSize: size }]), { memcmp: { offset, bytes: address } }] }],
-    { signal: opts.signal, search: true },
+    { signal: opts.signal, search: true, maxBytes: SEARCH_BYTES },
   );
   return rows.map((r) => ({ address: r.pubkey, data: Uint8Array.from(atob(r.account.data[0]), (c) => c.charCodeAt(0)) }));
 }

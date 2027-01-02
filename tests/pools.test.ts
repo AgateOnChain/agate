@@ -7,6 +7,7 @@ import { NotFoundError, type RawBytes } from "@/lib/solana/fetch";
 import { TtlCache } from "@/lib/cache";
 import { isReadExchange, POOLS } from "@/lib/solana/exchanges";
 import { listPools, readPools, readShape, type PoolSides, type PoolSource } from "@/lib/solana/pools";
+import { RpcError, TooLargeError } from "@/lib/solana/rpc";
 import { bytes, product, root, tickRoot } from "@/lib/solana/ranges";
 import { ladderOf, sell } from "@/lib/token/pressure";
 import recordedTrades from "./fixtures/pools/trades.json";
@@ -81,7 +82,7 @@ describe("the pool of a token, found from its mint", () => {
 
   it("finds nothing when the pool is not there", async () => {
     const r = recorded("pumpswap");
-    expect(await readPools(r.mint, source(r, [r.expect.address]))).toEqual({ mint: r.mint, left: LEFT_NOTHING, solRoot: null, pools: [] });
+    expect(await readPools(r.mint, source(r, [r.expect.address]))).toEqual({ mint: r.mint, left: LEFT_NOTHING, tooMany: false, solRoot: null, pools: [] });
   });
 
   it("takes an account at the right address but of another program for no pool", async () => {
@@ -103,6 +104,45 @@ describe("the pool of a token, found from its mint", () => {
       await readPools(r.mint, from);
       expect(from.searched).toBe(0);
     }
+  });
+
+  it("asks nothing about the tokens others are paid in", async () => {
+    for (const mint of [WSOL, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]) {
+      const from = node({});
+      expect(await readPools(mint, from)).toMatchObject({ mint, tooMany: true, pools: [] });
+      expect([from.asked, from.searched]).toEqual([0, 0]);
+    }
+  });
+
+  it("says so when a token has too many pools, and does not search again for a while", async () => {
+    const r = recorded("pumpswap");
+    const lists = new TtlCache<Awaited<ReturnType<typeof listPools>>>(5);
+    const from = source(r);
+    from.search = async () => {
+      from.searched += 1;
+      throw new TooLargeError("too much");
+    };
+    expect(await readPools(r.mint, from, lists)).toMatchObject({ tooMany: true, pools: [] });
+    const { searched } = from;
+    expect(await readPools(r.mint, from, lists)).toMatchObject({ tooMany: true, pools: [] });
+    expect(from.searched).toBe(searched);
+
+    // The same for an answer that fits, but names more pools than can be looked into.
+    const many = source(r);
+    many.search = async (_program, _size, _offset, _address, slice) => Array.from({ length: 400 }, () => ({ address: r.expect.address, data: new Uint8Array(slice.length) }));
+    many.amounts = async () => {
+      throw new Error("no pool should be looked into");
+    };
+    expect(await readPools(r.mint, many)).toMatchObject({ tooMany: true, pools: [] });
+  });
+
+  it("does not take another failure for too many pools", async () => {
+    const r = recorded("pumpswap");
+    const from = source(r);
+    from.search = async () => {
+      throw new RpcError("TIMEOUT", "too slow");
+    };
+    await expect(readPools(r.mint, from)).rejects.toMatchObject({ code: "TIMEOUT" });
   });
 
   it("keeps the list of pools, and reads what is in them each time", async () => {

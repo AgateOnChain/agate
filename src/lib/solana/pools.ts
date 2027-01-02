@@ -1,6 +1,7 @@
 import "server-only";
 import { TtlCache } from "@/lib/cache";
 import { reserve, stepsOf, thinned, type Steps } from "@/lib/token/pressure";
+import { TooLargeError } from "./rpc";
 import { AMM_V4_AUTHORITY, AMM_V4_PROGRAM, CLMM_PROGRAM, CPMM_AUTHORITY, CPMM_PROGRAM, DAMM_AUTHORITY, DAMM_PROGRAM, DLMM_PROGRAM, POOLS, PUMPSWAP_PROGRAM, WHIRLPOOL_PROGRAM } from "./exchanges";
 import { findAccounts, getAmounts, getRawAccounts, getTokenInfo, NotFoundError, type RawBytes } from "./fetch";
 import { PROGRAMS } from "./labels";
@@ -18,10 +19,15 @@ import { BOND_PROGRAM, DBC_AUTHORITY, DBC_PROGRAM, LAUNCHLAB_AUTHORITY, LAUNCHLA
  */
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
+/** What other tokens are paid in. Nearly every pool names one of them, so no exchange is asked for theirs. */
+const MONEY = new Set([WSOL_MINT, USDC_MINT, USDT_MINT]);
 /** Orca's pool for SOL and USDC, where the price of SOL is read when a token has pools in both. */
 const SOL_PRICE_POOL = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
 /** How many pools of a token are read in full. */
 const READ = 8;
+/** With more pools than this, looking into each of them takes too many questions to a node. */
+const AT_MOST = 5_000;
 /** A pool with less than this part of the largest one is not worth a reading. */
 const TOO_SMALL = BigInt(1000);
 /** New pools are rare, so the list of a token's pools is kept for a while. What is in them is read every time. */
@@ -62,6 +68,8 @@ export interface PoolReading {
   /** Pools Agate can calculate with, the one with the most of the token first. */
   pools: PoolSides[];
   left: LeftOut;
+  /** The token has too many pools to look through them all, so none was read. */
+  tooMany: boolean;
   /** The root of what one base unit of SOL costs in base units of USDC, with 64 binary places. Only where pools pay in both. */
   solRoot: string | null;
 }
@@ -153,13 +161,24 @@ interface PoolList {
   curves: string[];
   pools: string[];
   left: LeftOut;
+  tooMany: boolean;
 }
 
 const NOTHING_LEFT: LeftOut = { pools: 0, part: 0, elsewhere: "0" };
+const TOO_MANY: PoolList = { curves: [], pools: [], left: NOTHING_LEFT, tooMany: true };
 const sum = (list: bigint[]): bigint => list.reduce((s, n) => s + n, ZERO);
 
 /** Every pool of the exchanges that names the mint, and which of them are worth reading. */
 export async function listPools(mint: string, source: PoolSource): Promise<PoolList> {
+  try {
+    return await searchPools(mint, source);
+  } catch (err) {
+    if (err instanceof TooLargeError) return TOO_MANY;
+    throw err;
+  }
+}
+
+async function searchPools(mint: string, source: PoolSource): Promise<PoolList> {
   const sides = POOLS.flatMap((p) => ([0, 1] as const).map((side) => ({ ...p, side })));
   const [curves, price, ...found] = await Promise.all([
     source.search(DBC_PROGRAM, 424, 136, mint, { offset: 0, length: 0 }),
@@ -171,6 +190,7 @@ export async function listPools(mint: string, source: PoolSource): Promise<PoolL
     }),
   ]);
   const all = found.flat();
+  if (all.length > AT_MOST) return TOO_MANY;
   const root = solRootOf(price[SOL_PRICE_POOL]);
   // SOL and USDC are compared by what a pool can pay. Nothing is known about the worth of other units, so there it is what the pool holds of the token.
   const isCash = (quote: string) => quote === WSOL_MINT || (quote === USDC_MINT && root !== null);
@@ -194,7 +214,7 @@ export async function listPools(mint: string, source: PoolSource): Promise<PoolL
   const inCash = cash ? await source.amounts(cash.read.map((p) => p.base)) : {};
   const held = new Map(picked.map((u) => [u, u.unit === "cash" ? sum(Object.values(inCash)) : sum(u.pools.map((p) => p.size))]));
   const main = [...picked].filter((u) => u.read.length > 0).sort((a, b) => (held.get(a)! > held.get(b)! ? -1 : held.get(a)! < held.get(b)! ? 1 : 0))[0];
-  if (!main) return { curves: curves.map((c) => c.address), pools: [], left: NOTHING_LEFT };
+  if (!main) return { curves: curves.map((c) => c.address), pools: [], left: NOTHING_LEFT, tooMany: false };
   const total = sum(main.pools.map((p) => p.size));
   return {
     curves: curves.map((c) => c.address),
@@ -204,6 +224,7 @@ export async function listPools(mint: string, source: PoolSource): Promise<PoolL
       part: Number(((total - sum(main.read.map((p) => p.size))) * BigInt(1_000_000)) / total),
       elsewhere: String(sum(picked.filter((u) => u !== main).map((u) => held.get(u)!))),
     },
+    tooMany: false,
   };
 }
 
@@ -211,6 +232,7 @@ const solRootOf = (a: RawBytes | null | undefined): bigint | null => (a?.owner =
 
 /** `lists` keeps which pools a token has. Without it they are looked up each time. */
 export async function readPools(mint: string, source: PoolSource, lists?: TtlCache<PoolList>): Promise<PoolReading> {
+  if (MONEY.has(mint)) return { mint, left: NOTHING_LEFT, tooMany: true, solRoot: null, pools: [] };
   const where = await launchCandidates(mint);
   if (!where) throw new NotFoundError("This is not a valid Solana address.");
   const known = lists?.get(mint)?.value;
@@ -225,6 +247,7 @@ export async function readPools(mint: string, source: PoolSource, lists?: TtlCac
   const second = named.length > 0 ? await source.accounts(named) : {};
   let open = (await shapes([where.pump, ...where.launchLab, ...named, ...(known?.curves ?? [])], { ...first, ...second })).slice(0, 1);
   let left = NOTHING_LEFT;
+  let tooMany = false;
   if (open.length === 0) {
     const list = known ?? (await listPools(mint, source));
     if (!known) lists?.set(mint, list, KEPT_MS);
@@ -232,7 +255,7 @@ export async function readPools(mint: string, source: PoolSource, lists?: TtlCac
     open = (await shapes(list.curves, accounts)).slice(0, 1);
     if (open.length === 0) {
       open = await shapes(list.pools, accounts);
-      left = list.left;
+      ({ left, tooMany } = list);
     }
   }
 
@@ -254,6 +277,7 @@ export async function readPools(mint: string, source: PoolSource, lists?: TtlCac
   return {
     mint,
     left,
+    tooMany,
     solRoot: solRootOf(priced)?.toString() ?? null,
     pools: ready.flatMap((p) => {
       const unit = units.get(p.quoteMint)!;

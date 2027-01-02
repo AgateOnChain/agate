@@ -12,7 +12,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 
 ### Changed
 
-- The pressure test asks every exchange it reads for all pools of a token. Before, it only knew pools among the token's largest accounts, so widely held tokens were missing some or had no result. What is left out is named below the result.
+- The pressure test asks every exchange it reads for all pools of a token. Before, it only knew pools among the token's largest accounts, so widely held tokens were missing some or had no result. What is left out is named below the result. Tokens with more than about 5,000 pools, and the ones other tokens are paid in, such as SOL and USDC, get no result.
 
 ### Fixed
 

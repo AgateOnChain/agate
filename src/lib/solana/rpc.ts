@@ -27,6 +27,14 @@ export class RpcError extends Error {
   }
 }
 
+/** An answer with more bytes than the caller wants to take. Another provider would send the same, so none is asked. */
+export class TooLargeError extends RpcError {
+  constructor(detail: string) {
+    super("PROVIDER_ERROR", "There is more to read here than Agate can take at once.", undefined, detail);
+    this.name = "TooLargeError";
+  }
+}
+
 const PROVIDER_FAILED = "The Solana RPC provider could not answer this request. Try again in a moment.";
 
 /** How many calls may start within a stretch of time: of one method, and of all together. */
@@ -173,6 +181,8 @@ export interface RpcOptions {
   keyedOnly?: boolean;
   /** For a search over the accounts of a program: ask the public endpoint that allows it first, and spend a key only when that one is busy. */
   search?: boolean;
+  /** Stop reading an answer after this many bytes and throw `TooLargeError`. For questions whose answer can have any size. */
+  maxBytes?: number;
 }
 
 interface JsonRpcResponse<T> {
@@ -189,7 +199,26 @@ function isRateLimit(status: number, body?: JsonRpcResponse<unknown>): boolean {
   return RATE_LIMIT_CODES.has(e.code) || /rate limit|too many requests/i.test(e.message);
 }
 
-async function callOnce<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal): Promise<T> {
+/** Reads an answer and counts its bytes as they arrive. What a server says about the size beforehand is not relied on. */
+async function readUpTo(res: Response, max: number, what: string): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      throw new TooLargeError(`${what} sent more than ${max} bytes`);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+async function callOnce<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal, maxBytes?: number): Promise<T> {
   await acquire(p, method);
   try {
     const res = await fetch(p.url, {
@@ -201,8 +230,9 @@ async function callOnce<T>(p: Provider, method: string, params: unknown[], signa
     });
     let body: JsonRpcResponse<T> | undefined;
     try {
-      body = (await res.json()) as JsonRpcResponse<T>;
-    } catch {
+      body = (maxBytes === undefined ? await res.json() : JSON.parse(await readUpTo(res, maxBytes, `${p.name} on ${method}`))) as JsonRpcResponse<T>;
+    } catch (err) {
+      if (err instanceof TooLargeError) throw err;
       body = undefined;
     }
     if (isRateLimit(res.status, body)) {
@@ -226,10 +256,10 @@ async function callOnce<T>(p: Provider, method: string, params: unknown[], signa
  * A public endpoint is many machines, and each counts for itself. One may refuse a call while the endpoint as a
  * whole is well within its limits, so the call is sent again and usually meets another machine.
  */
-async function call<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal): Promise<T> {
+async function call<T>(p: Provider, method: string, params: unknown[], signal: AbortSignal, maxBytes?: number): Promise<T> {
   for (let left = p.again; ; left--) {
     try {
-      return await callOnce<T>(p, method, params, signal);
+      return await callOnce<T>(p, method, params, signal, maxBytes);
     } catch (err) {
       if (left <= 0 || !(err instanceof RpcError) || err.code !== "PROVIDER_LIMIT" || !err.retryAfter) throw err;
       await sleep(250);
@@ -315,7 +345,7 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
         await sleep(Math.min(p.coolUntil - now, 1500));
       }
       try {
-        const result = await call<T>(p, method, params, signal);
+        const result = await call<T>(p, method, params, signal, opts.maxBytes);
         if (result === null && opts.retryNull) {
           saidNull.add(p);
           continue;
@@ -324,7 +354,7 @@ export async function rpc<T>(method: string, params: unknown[], opts: RpcOptions
         return result;
       } catch (err) {
         if (err instanceof RpcError) {
-          if (err.code === "INVALID_INPUT") throw err;
+          if (err.code === "INVALID_INPUT" || err instanceof TooLargeError) throw err;
           if (err.code === "PROVIDER_LIMIT") {
             sawLimit = true;
             p.coolUntil = Date.now() + (p.keyed ? 800 : 2500);

@@ -95,6 +95,50 @@ describe("choosing a provider", () => {
   });
 });
 
+describe("an answer of any size", () => {
+  /** A provider that would go on sending for ever, and says nothing about the size. */
+  const endless = (state: { sent: number; stopped: boolean }) => () =>
+    Promise.resolve(
+      new Response(
+        new ReadableStream<Uint8Array>({
+          pull(c) {
+            state.sent += 1_000;
+            c.enqueue(new Uint8Array(1_000).fill(32));
+          },
+          cancel() {
+            state.stopped = true;
+          },
+        }),
+      ),
+    );
+
+  it("stops reading at the limit and asks nobody else", async () => {
+    const state = { sent: 0, stopped: false };
+    let asks = 0;
+    vi.stubGlobal("fetch", () => ((asks += 1), endless(state)()));
+    const { rpc, TooLargeError } = await load();
+    const error = await failure(rpc("getProgramAccounts", [], { maxBytes: 10_000 }));
+    expect(error).toBeInstanceOf(TooLargeError);
+    expect(error.message).not.toContain("helius");
+    expect(state.stopped).toBe(true);
+    expect(state.sent).toBeLessThan(15_000);
+    expect(asks).toBe(1);
+  });
+
+  it("reads an answer below the limit as always, also with letters that take several bytes", async () => {
+    rules[FIRST] = () => result("Köln ◎");
+    const { rpc } = await load();
+    await expect(rpc("getProgramAccounts", [], { maxBytes: 10_000 })).resolves.toBe("Köln ◎");
+  });
+
+  it("still asks the next provider when one is busy", async () => {
+    rules[FIRST] = () => limited;
+    rules[SECOND] = () => result(7);
+    const { rpc } = await load();
+    await expect(rpc("getProgramAccounts", [], { maxBytes: 10_000 })).resolves.toBe(7);
+  });
+});
+
 describe("a provider that limits or fails", () => {
   it("asks the next provider when one is rate limited, and lets the limited one rest", async () => {
     rules[FIRST] = () => limited;

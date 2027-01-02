@@ -49,13 +49,15 @@ export function PressureTest({ mint, view, conc, holders }: Props) {
 
   const why = error
     ? error
-    : data && !trade
-      ? `${view.symbol} has no pool this test can calculate with yet.`
-      : place && !place.main
-        ? `${view.symbol} trades in more or larger pools than this test can calculate with yet.`
-        : !trade || !place
-          ? "Reading the pools."
-          : null;
+    : data?.tooMany
+      ? `${view.symbol} is traded in too many pools for this test to look through them all.`
+      : data && !trade
+        ? `${view.symbol} has no pool this test can calculate with yet.`
+        : place && !place.main
+          ? `${view.symbol} trades in more or larger pools than this test can calculate with yet.`
+          : !trade || !place
+            ? "Reading the pools."
+            : null;
   if (why || !trade || !place) {
     return (
       <section className={`page ${styles.section}`} aria-labelledby="pressure-test">
