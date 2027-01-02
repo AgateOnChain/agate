@@ -21,6 +21,7 @@ What changed for people who use Agate or work on it. There is no numbered releas
 ### Fixed
 
 - A token that left its launch curve at Meteora is tested against its new pool, no longer against the empty curve.
+- The curve a token is launched from is no longer named as another pool below the result of the pressure test.
 - Screen readers can tell the search field in the bar from the one on the page, and the sizes on the brand page are a valid list.
 
 ## 1 January 2027

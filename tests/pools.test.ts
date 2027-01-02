@@ -5,7 +5,7 @@ import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 import { NotFoundError, type RawBytes } from "@/lib/solana/fetch";
 import { TtlCache } from "@/lib/cache";
-import { isReadExchange, POOLS } from "@/lib/solana/exchanges";
+import { DBC_AUTHORITY, DBC_PROGRAM, isReadExchange, POOLS } from "@/lib/solana/exchanges";
 import { listPools, readPools, readShape, type PoolSides, type PoolSource } from "@/lib/solana/pools";
 import { RpcError, TooLargeError } from "@/lib/solana/rpc";
 import { bytes, product, root, tickRoot } from "@/lib/solana/ranges";
@@ -296,6 +296,12 @@ describe("all pools of a token", () => {
 
   it("knows which exchanges were looked through", () => {
     for (const p of POOLS) expect(isReadExchange(p.program)).toBe(true);
+    // A launch curve that was read is not one of the other pools, also where one address holds the tokens of all curves.
+    for (const name of ["pump-curve", "launchlab"]) {
+      const { holder, address } = recorded(name).expect;
+      expect(isReadExchange(holder === address ? recorded(name).accounts[address].owner : holder)).toBe(true);
+    }
+    for (const a of [DBC_PROGRAM, DBC_AUTHORITY]) expect(isReadExchange(a)).toBe(true);
     for (const other of ["Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB", null, undefined]) expect(isReadExchange(other)).toBe(false);
   });
 });

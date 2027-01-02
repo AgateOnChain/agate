@@ -1,5 +1,6 @@
 import "server-only";
 import { address as toAddress, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
+import { DBC_AUTHORITY, DBC_PROGRAM, LAUNCHLAB_AUTHORITY, LAUNCHLAB_PROGRAM, PUMP_PROGRAM } from "./exchanges";
 
 /**
  * Where a token was launched.
@@ -9,13 +10,7 @@ import { address as toAddress, getAddressEncoder, getProgramDerivedAddress } fro
  * the mint.
  */
 
-export const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
-export const LAUNCHLAB_PROGRAM = "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj";
-export const DBC_PROGRAM = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
-
-/** One address per program signs for the tokens of all its curves. Each is derived from the fixed text beside it. */
-export const LAUNCHLAB_AUTHORITY = "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh"; // "vault_auth_seed"
-export const DBC_AUTHORITY = "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM"; // "pool_authority"
+export { DBC_AUTHORITY, DBC_PROGRAM, LAUNCHLAB_AUTHORITY, LAUNCHLAB_PROGRAM, PUMP_PROGRAM };
 
 /** What a token can be paired with on Raydium LaunchLab: SOL, USD1, USDC and USDT. */
 export const LAUNCHLAB_QUOTES = [

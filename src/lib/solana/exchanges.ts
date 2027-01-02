@@ -11,6 +11,15 @@ export const WHIRLPOOL_PROGRAM = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
 export const DLMM_PROGRAM = "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo";
 export const DAMM_PROGRAM = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG";
 
+/** The programs of launch curves. */
+export const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+export const LAUNCHLAB_PROGRAM = "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj";
+export const DBC_PROGRAM = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
+
+/** One address per program signs for the tokens of all its curves. Each is derived from the fixed text beside it. */
+export const LAUNCHLAB_AUTHORITY = "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh"; // "vault_auth_seed"
+export const DBC_AUTHORITY = "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM"; // "pool_authority"
+
 /** Each signs for the tokens of every pool of its program. */
 export const CPMM_AUTHORITY = "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL";
 export const AMM_V4_AUTHORITY = "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1";
@@ -35,6 +44,7 @@ export const POOLS: Places[] = [
   { program: DAMM_PROGRAM, size: 1112, mints: [168, 200], vaults: [232, 264] },
 ];
 
-const READ = new Set([...POOLS.map((p) => p.program), CPMM_AUTHORITY, AMM_V4_AUTHORITY, DAMM_AUTHORITY]);
-/** Whether the pools of this program, or those this address signs for, were all looked through. */
+const CURVES = [PUMP_PROGRAM, LAUNCHLAB_PROGRAM, LAUNCHLAB_AUTHORITY, DBC_PROGRAM, DBC_AUTHORITY];
+const READ = new Set([...POOLS.map((p) => p.program), CPMM_AUTHORITY, AMM_V4_AUTHORITY, DAMM_AUTHORITY, ...CURVES]);
+/** Whether the pools or curves of this program, or those this address signs for, were all looked through. */
 export const isReadExchange = (address: string | null | undefined): boolean => !!address && READ.has(address);
